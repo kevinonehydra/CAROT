@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ArrowLeft, ArrowRight, Building2, MapPin, User, Hash, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Building2, MapPin, User, Hash, Loader2, LocateFixed } from 'lucide-react';
 import { TEMPLATE_SECTIONS } from '@/data/template-sections';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth-context';
@@ -19,8 +19,36 @@ const NewAudit = () => {
   const [projectNumber, setProjectNumber] = useState('');
   const [dcName, setDcName] = useState('');
   const [location, setLocation] = useState('');
+  const [coordinates, setCoordinates] = useState<{ lat: number; lng: number } | null>(null);
+  const [geoLoading, setGeoLoading] = useState(false);
   const [preparedBy, setPreparedBy] = useState(profile?.full_name || '');
   const [loading, setLoading] = useState(false);
+
+  const handleGetLocation = () => {
+    if (!navigator.geolocation) {
+      toast({ title: 'Not supported', description: 'Geolocation is not supported by your browser.', variant: 'destructive' });
+      return;
+    }
+    setGeoLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords;
+        setCoordinates({ lat: latitude, lng: longitude });
+        setLocation(prev => {
+          const coordStr = `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+          // Append coords if location text exists, otherwise just coords
+          return prev.trim() ? `${prev.trim()} (${coordStr})` : coordStr;
+        });
+        setGeoLoading(false);
+        toast({ title: 'Location captured', description: `${latitude.toFixed(6)}, ${longitude.toFixed(6)}` });
+      },
+      (err) => {
+        setGeoLoading(false);
+        toast({ title: 'Location error', description: err.message, variant: 'destructive' });
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
   const [selectedSections, setSelectedSections] = useState<string[]>(
     TEMPLATE_SECTIONS.map(t => t.id)
   );
@@ -129,7 +157,25 @@ const NewAudit = () => {
                 <Label className="font-mono text-xs text-muted-foreground flex items-center gap-2">
                   <MapPin className="w-3 h-3" /> Location
                 </Label>
-                <Input value={location} onChange={e => setLocation(e.target.value)} placeholder="Johannesburg, SA" className="font-mono text-sm bg-card" />
+                <div className="flex gap-2">
+                  <Input value={location} onChange={e => setLocation(e.target.value)} placeholder="Johannesburg, SA" className="font-mono text-sm bg-card flex-1" />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    onClick={handleGetLocation}
+                    disabled={geoLoading}
+                    className="shrink-0"
+                    title="Get GPS coordinates"
+                  >
+                    {geoLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <LocateFixed className="w-4 h-4 text-primary" />}
+                  </Button>
+                </div>
+                {coordinates && (
+                  <p className="text-[10px] font-mono text-primary">
+                    📍 {coordinates.lat.toFixed(6)}, {coordinates.lng.toFixed(6)}
+                  </p>
+                )}
               </div>
               <div className="space-y-2">
                 <Label className="font-mono text-xs text-muted-foreground flex items-center gap-2">
