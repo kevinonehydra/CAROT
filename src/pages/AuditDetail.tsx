@@ -1,24 +1,80 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, Camera, FileText, Shield, Layers } from 'lucide-react';
-import { getAudit, subscribeToAudits, getAudits } from '@/lib/audit-store';
+import { ArrowLeft, Camera, FileText, Shield } from 'lucide-react';
 import { SectionsList } from '@/components/SectionsList';
 import { SectionEditor } from '@/components/SectionEditor';
 import { EvidenceCapture } from '@/components/EvidenceCapture';
-import { AuditSection } from '@/data/template-sections';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/lib/auth-context';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import type { AuditSection } from '@/data/template-sections';
 
 const AuditDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState('sections');
+  const { profile } = useAuth();
+  const queryClient = useQueryClient();
   const [activeSection, setActiveSection] = useState<AuditSection | null>(null);
   const [captureSection, setCaptureSection] = useState<AuditSection | null>(null);
 
-  useSyncExternalStore(subscribeToAudits, getAudits);
-  const audit = id ? getAudit(id) : undefined;
+  const { data: audit, isLoading } = useQuery({
+    queryKey: ['audit', id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('audits')
+        .select('*')
+        .eq('id', id!)
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!id,
+  });
+
+  const { data: evidenceFiles = [] } = useQuery({
+    queryKey: ['evidence', id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('evidence_files')
+        .select('*')
+        .eq('audit_id', id!);
+      return data || [];
+    },
+    enabled: !!id,
+  });
+
+  const updateSectionMutation = useMutation({
+    mutationFn: async ({ sectionId, subsectionId, content }: { sectionId: string; subsectionId: string; content: string }) => {
+      if (!audit) return;
+      const sections = (audit.sections as any[]).map((s: any) => {
+        if (s.id !== sectionId) return s;
+        return {
+          ...s,
+          subsections: s.subsections.map((sub: any) =>
+            sub.id === subsectionId ? { ...sub, content } : sub
+          ),
+        };
+      });
+      const { error } = await supabase
+        .from('audits')
+        .update({ sections })
+        .eq('id', audit.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['audit', id] });
+    },
+  });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="animate-spin w-6 h-6 border-2 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
 
   if (!audit) {
     return (
@@ -34,17 +90,33 @@ const AuditDetail = () => {
     );
   }
 
-  const filledSections = audit.sections.filter(s =>
+  const sections = audit.sections as any as AuditSection[];
+  const filledSections = sections.filter(s =>
     s.subsections.some(sub => sub.content.trim() !== '')
   ).length;
+
+  // Convert evidence files for legacy media format
+  const mediaFiles = evidenceFiles.map((ef: any) => ({
+    id: ef.id,
+    type: ef.file_type as 'video' | 'photo' | 'audio',
+    url: '',
+    timestamp: new Date(ef.created_at),
+    sectionId: ef.section_id || '',
+    fileName: ef.file_name,
+  }));
+
+  const handleUpdateContent = (sectionId: string, subsectionId: string, content: string) => {
+    updateSectionMutation.mutate({ sectionId, subsectionId, content });
+  };
 
   if (activeSection) {
     return (
       <SectionEditor
-        audit={audit}
+        auditId={audit.id}
         section={activeSection}
         onBack={() => setActiveSection(null)}
         onCapture={() => setCaptureSection(activeSection)}
+        onUpdateContent={handleUpdateContent}
       />
     );
   }
@@ -67,18 +139,18 @@ const AuditDetail = () => {
       <main className="container py-6 space-y-6">
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
           <h2 className="font-mono text-lg font-bold text-foreground">
-            {audit.projectNumber}_{audit.dcName}
+            {audit.project_number}_{audit.dc_name}
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">{audit.revision} · {audit.location}</p>
 
           <div className="flex gap-4 mt-4 text-[10px] font-mono tracking-wider">
             <div className="bg-card border border-border rounded px-3 py-2">
               <span className="text-muted-foreground">SECTIONS</span>
-              <span className="ml-2 text-foreground font-bold">{filledSections}/{audit.sections.length}</span>
+              <span className="ml-2 text-foreground font-bold">{filledSections}/{sections.length}</span>
             </div>
             <div className="bg-card border border-border rounded px-3 py-2">
               <span className="text-muted-foreground">EVIDENCE</span>
-              <span className="ml-2 text-foreground font-bold">{audit.mediaFiles.length}</span>
+              <span className="ml-2 text-foreground font-bold">{evidenceFiles.length}</span>
             </div>
             <div className="bg-card border border-primary/20 rounded px-3 py-2">
               <span className="text-primary">STATUS</span>
@@ -88,8 +160,8 @@ const AuditDetail = () => {
         </motion.div>
 
         <SectionsList
-          sections={audit.sections}
-          mediaFiles={audit.mediaFiles}
+          sections={sections}
+          mediaFiles={mediaFiles}
           onSelect={setActiveSection}
           onCapture={setCaptureSection}
         />
@@ -100,7 +172,10 @@ const AuditDetail = () => {
           auditId={audit.id}
           sectionId={captureSection.id}
           sectionTitle={captureSection.title}
-          onClose={() => setCaptureSection(null)}
+          onClose={() => {
+            setCaptureSection(null);
+            queryClient.invalidateQueries({ queryKey: ['evidence', id] });
+          }}
         />
       )}
     </div>

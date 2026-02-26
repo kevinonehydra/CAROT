@@ -1,18 +1,18 @@
 import { AuditSection } from '@/data/template-sections';
-import { Audit } from '@/types/audit';
-import { updateSectionContent } from '@/lib/audit-store';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { ArrowLeft, Camera, Eye, FileWarning, AlertTriangle, Lightbulb, ClipboardList } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { LucideIcon } from 'lucide-react';
 import { StandardsReference } from '@/components/StandardsReference';
+import { useState } from 'react';
 
 interface SectionEditorProps {
-  audit: Audit;
+  auditId: string;
   section: AuditSection;
   onBack: () => void;
   onCapture: () => void;
+  onUpdateContent: (sectionId: string, subsectionId: string, content: string) => void;
 }
 
 const SUBSECTION_META: Record<string, { icon: LucideIcon; hint: string }> = {
@@ -23,8 +23,21 @@ const SUBSECTION_META: Record<string, { icon: LucideIcon; hint: string }> = {
   'summary': { icon: FileWarning, hint: 'Overall assessment of this area (shown in blue in the final report).' },
 };
 
-export function SectionEditor({ audit, section, onBack, onCapture }: SectionEditorProps) {
-  const evidenceCount = audit.mediaFiles.filter(m => m.sectionId === section.id).length;
+export function SectionEditor({ auditId, section, onBack, onCapture, onUpdateContent }: SectionEditorProps) {
+  // Local state for immediate feedback
+  const [localContent, setLocalContent] = useState<Record<string, string>>(() => {
+    const initial: Record<string, string> = {};
+    section.subsections.forEach(sub => { initial[sub.id] = sub.content; });
+    return initial;
+  });
+
+  const handleChange = (subsectionId: string, content: string) => {
+    setLocalContent(prev => ({ ...prev, [subsectionId]: content }));
+  };
+
+  const handleBlur = (subsectionId: string) => {
+    onUpdateContent(section.id, subsectionId, localContent[subsectionId] || '');
+  };
 
   return (
     <div className="min-h-screen bg-background bg-grid">
@@ -35,7 +48,7 @@ export function SectionEditor({ audit, section, onBack, onCapture }: SectionEdit
           </Button>
           <Button size="sm" onClick={onCapture} className="gap-2 font-mono text-xs">
             <Camera className="w-3.5 h-3.5" />
-            Capture ({evidenceCount})
+            Capture Evidence
           </Button>
         </div>
       </header>
@@ -46,7 +59,6 @@ export function SectionEditor({ audit, section, onBack, onCapture }: SectionEdit
           <h2 className="font-mono text-lg font-bold text-foreground">{section.title}</h2>
         </motion.div>
 
-        {/* Standards Requirements Panel */}
         <StandardsReference sectionId={section.id} />
 
         {section.subsections.map((sub, i) => {
@@ -70,8 +82,9 @@ export function SectionEditor({ audit, section, onBack, onCapture }: SectionEdit
               <p className="text-[10px] text-muted-foreground">{meta.hint}</p>
               <Textarea
                 placeholder={`Enter ${sub.title.toLowerCase()}...`}
-                value={sub.content}
-                onChange={e => updateSectionContent(audit.id, section.id, sub.id, e.target.value)}
+                value={localContent[sub.id] ?? ''}
+                onChange={e => handleChange(sub.id, e.target.value)}
+                onBlur={() => handleBlur(sub.id)}
                 className={`font-mono text-xs bg-muted/30 min-h-[100px] resize-none ${
                   sub.type === 'summary' ? 'border-primary/20' : ''
                 }`}
