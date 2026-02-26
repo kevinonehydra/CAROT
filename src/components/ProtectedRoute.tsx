@@ -1,9 +1,15 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/lib/auth-context';
 import { Loader2 } from 'lucide-react';
 
-export function ProtectedRoute({ children }: { children: React.ReactNode }) {
+type ProtectedRouteProps = {
+  children: React.ReactNode;
+  allowNoOrganization?: boolean;
+};
+
+export function ProtectedRoute({ children, allowNoOrganization = false }: ProtectedRouteProps) {
   const { user, profile, loading } = useAuth();
+  const location = useLocation();
 
   if (loading) {
     return (
@@ -17,10 +23,16 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
     return <Navigate to="/auth" replace />;
   }
 
-  // If user has no org, send to onboarding
-  if (profile && !profile.organization_id) {
+  // Redirect users without an organization, except when already on onboarding route
+  if (!allowNoOrganization && profile && !profile.organization_id && location.pathname !== '/onboarding') {
     return <Navigate to="/onboarding" replace />;
+  }
+
+  // Prevent onboarded users from revisiting onboarding page
+  if (allowNoOrganization && profile?.organization_id) {
+    return <Navigate to="/" replace />;
   }
 
   return <>{children}</>;
 }
+

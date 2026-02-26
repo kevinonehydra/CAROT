@@ -26,7 +26,7 @@ const App = () => (
           <Routes>
             <Route path="/auth" element={<Auth />} />
             <Route path="/reset-password" element={<ResetPassword />} />
-            <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
+            <Route path="/onboarding" element={<ProtectedRoute allowNoOrganization><Onboarding /></ProtectedRoute>} />
             <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
             <Route path="/audit/new" element={<ProtectedRoute><NewAudit /></ProtectedRoute>} />
             <Route path="/audit/:id" element={<ProtectedRoute><AuditDetail /></ProtectedRoute>} />
