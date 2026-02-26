@@ -4,6 +4,9 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
+import NewAudit from "./pages/NewAudit";
+import AuditDetail from "./pages/AuditDetail";
+import AuditReport from "./pages/AuditReport";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -16,7 +19,9 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+          <Route path="/audit/new" element={<NewAudit />} />
+          <Route path="/audit/:id" element={<AuditDetail />} />
+          <Route path="/audit/:id/report" element={<AuditReport />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
