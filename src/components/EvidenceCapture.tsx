@@ -2,17 +2,17 @@ import { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Camera, Video, X, Upload, Mic } from 'lucide-react';
-import { addMediaToRoom } from '@/lib/audit-store';
+import { addMediaFile } from '@/lib/audit-store';
 import { MediaFile } from '@/types/audit';
 
 interface EvidenceCaptureProps {
   auditId: string;
-  roomId: string;
-  roomName: string;
+  sectionId: string;
+  sectionTitle: string;
   onClose: () => void;
 }
 
-export function EvidenceCapture({ auditId, roomId, roomName, onClose }: EvidenceCaptureProps) {
+export function EvidenceCapture({ auditId, sectionId, sectionTitle, onClose }: EvidenceCaptureProps) {
   const photoInputRef = useRef<HTMLInputElement>(null);
   const videoInputRef = useRef<HTMLInputElement>(null);
 
@@ -24,10 +24,10 @@ export function EvidenceCapture({ auditId, roomId, roomName, onClose }: Evidence
         type: type === 'photo' ? 'photo' : 'video',
         url: URL.createObjectURL(file),
         timestamp: new Date(),
-        roomId,
+        sectionId,
         fileName: file.name,
       };
-      addMediaToRoom(auditId, roomId, mediaFile);
+      addMediaFile(auditId, sectionId, mediaFile);
     });
     onClose();
   };
@@ -50,7 +50,7 @@ export function EvidenceCapture({ auditId, roomId, roomName, onClose }: Evidence
         <div className="flex items-center justify-between">
           <div>
             <h3 className="font-mono text-sm font-bold text-foreground">Capture Evidence</h3>
-            <p className="text-[10px] font-mono text-muted-foreground mt-0.5">{roomName}</p>
+            <p className="text-[10px] font-mono text-muted-foreground mt-0.5">{sectionTitle}</p>
           </div>
           <Button variant="ghost" size="sm" onClick={onClose}>
             <X className="w-4 h-4" />
@@ -83,8 +83,7 @@ export function EvidenceCapture({ auditId, roomId, roomName, onClose }: Evidence
           </button>
 
           <button
-            onClick={() => {}}
-            className="bg-muted border border-border rounded-lg p-6 flex flex-col items-center gap-2 hover:border-primary/30 hover:bg-primary/5 transition-all opacity-50"
+            className="bg-muted border border-border rounded-lg p-6 flex flex-col items-center gap-2 opacity-50 cursor-not-allowed"
           >
             <Mic className="w-6 h-6 text-muted-foreground" />
             <span className="font-mono text-[10px] text-foreground">Audio Note</span>
@@ -92,7 +91,6 @@ export function EvidenceCapture({ auditId, roomId, roomName, onClose }: Evidence
           </button>
         </div>
 
-        {/* Hidden file inputs */}
         <input
           ref={photoInputRef}
           type="file"
