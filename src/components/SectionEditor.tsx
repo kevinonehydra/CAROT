@@ -1,11 +1,15 @@
 import { AuditSection } from '@/data/template-sections';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { ArrowLeft, Camera, Eye, FileWarning, AlertTriangle, Lightbulb, ClipboardList } from 'lucide-react';
+import { ArrowLeft, Camera, Eye, FileWarning, AlertTriangle, Lightbulb, ClipboardList, Sparkles, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { LucideIcon } from 'lucide-react';
 import { StandardsReference } from '@/components/StandardsReference';
 import { useState } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+import { useQuery } from '@tanstack/react-query';
+import { STANDARDS_BY_SECTION } from '@/data/standards-reference';
 
 interface SectionEditorProps {
   auditId: string;
@@ -23,12 +27,36 @@ const SUBSECTION_META: Record<string, { icon: LucideIcon; hint: string }> = {
   'summary': { icon: FileWarning, hint: 'Overall assessment of this area (shown in blue in the final report).' },
 };
 
+const SUBSECTION_TYPE_TO_FIELD: Record<string, string> = {
+  'observations': 'observations',
+  'risk-assessment': 'riskAssessment',
+  'short-term': 'shortTermRecommendations',
+  'long-term': 'longTermRecommendations',
+  'summary': 'summary',
+};
+
 export function SectionEditor({ auditId, section, onBack, onCapture, onUpdateContent }: SectionEditorProps) {
+  const { toast } = useToast();
+  const [analyzing, setAnalyzing] = useState(false);
+
   // Local state for immediate feedback
   const [localContent, setLocalContent] = useState<Record<string, string>>(() => {
     const initial: Record<string, string> = {};
     section.subsections.forEach(sub => { initial[sub.id] = sub.content; });
     return initial;
+  });
+
+  // Fetch evidence files for this section
+  const { data: evidenceFiles = [] } = useQuery({
+    queryKey: ['evidence', auditId, section.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('evidence_files')
+        .select('*')
+        .eq('audit_id', auditId)
+        .eq('section_id', section.id);
+      return data || [];
+    },
   });
 
   const handleChange = (subsectionId: string, content: string) => {
@@ -39,6 +67,73 @@ export function SectionEditor({ auditId, section, onBack, onCapture, onUpdateCon
     onUpdateContent(section.id, subsectionId, localContent[subsectionId] || '');
   };
 
+  const handleAIAnalysis = async () => {
+    setAnalyzing(true);
+    toast({ title: '🤖 AI Analysis Started', description: 'Analyzing evidence against Uptime & TIA-942 standards...' });
+
+    try {
+      // Get public URLs for evidence images/photos
+      const imageUrls: string[] = [];
+      for (const ef of evidenceFiles) {
+        if (ef.file_type === 'photo' || ef.file_type === 'video') {
+          const { data: urlData } = supabase.storage.from('evidence').getPublicUrl(ef.storage_path);
+          if (urlData?.publicUrl) {
+            imageUrls.push(urlData.publicUrl);
+          }
+        }
+      }
+
+      // Get standards for this section
+      const sectionStandards = STANDARDS_BY_SECTION[section.id];
+      const standards = sectionStandards?.requirements || [];
+
+      const { data, error } = await supabase.functions.invoke('analyze-evidence', {
+        body: {
+          auditId,
+          sectionId: section.id,
+          sectionTitle: section.title,
+          standards,
+          evidenceUrls: imageUrls,
+        },
+      });
+
+      if (error) throw error;
+
+      if (data?.error) {
+        toast({ title: 'AI Error', description: data.error, variant: 'destructive' });
+        setAnalyzing(false);
+        return;
+      }
+
+      const findings = data?.findings;
+      if (!findings) {
+        toast({ title: 'No findings', description: 'AI returned no structured findings.', variant: 'destructive' });
+        setAnalyzing(false);
+        return;
+      }
+
+      // Map AI findings to subsections
+      const updates: Record<string, string> = {};
+      for (const sub of section.subsections) {
+        const fieldKey = SUBSECTION_TYPE_TO_FIELD[sub.type];
+        if (fieldKey && findings[fieldKey]) {
+          updates[sub.id] = findings[fieldKey];
+          // Update local state
+          setLocalContent(prev => ({ ...prev, [sub.id]: findings[fieldKey] }));
+          // Persist
+          onUpdateContent(section.id, sub.id, findings[fieldKey]);
+        }
+      }
+
+      toast({ title: '✅ AI Analysis Complete', description: `Generated findings for ${Object.keys(updates).length} subsections.` });
+    } catch (err: any) {
+      console.error('AI analysis error:', err);
+      toast({ title: 'Analysis Failed', description: err.message || 'Unknown error', variant: 'destructive' });
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background bg-grid">
       <header className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
@@ -46,10 +141,22 @@ export function SectionEditor({ auditId, section, onBack, onCapture, onUpdateCon
           <Button variant="ghost" size="sm" onClick={onBack} className="gap-2 font-mono text-xs">
             <ArrowLeft className="w-3.5 h-3.5" /> Back
           </Button>
-          <Button size="sm" onClick={onCapture} className="gap-2 font-mono text-xs">
-            <Camera className="w-3.5 h-3.5" />
-            Capture Evidence
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleAIAnalysis}
+              disabled={analyzing}
+              className="gap-2 font-mono text-xs border-primary/30 text-primary hover:bg-primary/10"
+            >
+              {analyzing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+              {analyzing ? 'Analyzing...' : 'AI Analyze'}
+            </Button>
+            <Button size="sm" onClick={onCapture} className="gap-2 font-mono text-xs">
+              <Camera className="w-3.5 h-3.5" />
+              Capture
+            </Button>
+          </div>
         </div>
       </header>
 
@@ -57,6 +164,11 @@ export function SectionEditor({ auditId, section, onBack, onCapture, onUpdateCon
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
           <p className="text-[10px] font-mono text-primary tracking-widest uppercase">Section {section.number}</p>
           <h2 className="font-mono text-lg font-bold text-foreground">{section.title}</h2>
+          {evidenceFiles.length > 0 && (
+            <p className="text-[10px] font-mono text-muted-foreground mt-1">
+              📎 {evidenceFiles.length} evidence file(s) captured · AI analysis will use these
+            </p>
+          )}
         </motion.div>
 
         <StandardsReference sectionId={section.id} />
