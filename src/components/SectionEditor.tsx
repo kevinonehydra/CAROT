@@ -6,6 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { ArrowLeft, Camera, Eye, FileWarning, AlertTriangle, Lightbulb, ClipboardList } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { LucideIcon } from 'lucide-react';
+import { StandardsReference } from '@/components/StandardsReference';
 
 interface SectionEditorProps {
   audit: Audit;
@@ -44,6 +45,9 @@ export function SectionEditor({ audit, section, onBack, onCapture }: SectionEdit
           <p className="text-[10px] font-mono text-primary tracking-widest uppercase">Section {section.number}</p>
           <h2 className="font-mono text-lg font-bold text-foreground">{section.title}</h2>
         </motion.div>
+
+        {/* Standards Requirements Panel */}
+        <StandardsReference sectionId={section.id} />
 
         {section.subsections.map((sub, i) => {
           const meta = SUBSECTION_META[sub.type] || { icon: Eye, hint: '' };
