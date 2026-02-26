@@ -1,5 +1,6 @@
 // Standards requirements mapped to each audit section
-// Extracted from: Uptime Tier Standard: Topology, TIA-942, TIA-942-A, TIA-607-B, TIA-758-B,
+// Extracted from: Uptime Tier Standard: Topology, Tier Classifications & Performance,
+// Tier Requirements for Power, TIA-942, TIA-942-A, TIA-607-B, TIA-758-B,
 // Continuous Cooling, Engine-Generator Ratings, Makeup Water, Next-Gen Resiliency
 
 export interface StandardRequirement {
@@ -50,10 +51,19 @@ export const STANDARDS_BY_SECTION: Record<string, SectionStandards> = {
         tierRelevance: 'All Tiers',
         reference: 'Uptime Tier Standard §2.10',
       },
+      {
+        id: 'ss-5',
+        standard: 'uptime',
+        title: 'Sustainability & Human Factors',
+        requirement: 'Site availability is a combination of design topology and sustainability. 70% or more of all site failures involve people—2/3 management error, 1/3 human error. Site selection must consider lifecycle effectiveness, staffing, training, and maintenance practices.',
+        tierRelevance: 'All Tiers',
+        reference: 'Tier Classifications Paper §Sustainability',
+      },
     ],
     pdfReferences: [
       { name: 'TIA-942', path: '/standards/TIA-942.pdf' },
       { name: 'Uptime Tier Standard', path: '/standards/Uptime_Tier_Standard_Topology.pdf' },
+      { name: 'Tier Classifications & Performance', path: '/standards/Tier_Classifications_Performance.pdf' },
     ],
   },
 
@@ -105,10 +115,27 @@ export const STANDARDS_BY_SECTION: Record<string, SectionStandards> = {
         requirement: 'The data center shall include dedicated space for IT systems, environmental controls, fire protection, physical security, and telecommunications infrastructure. Relationship to other building spaces must be clearly defined.',
         reference: 'TIA-942 §3',
       },
+      {
+        id: 'os-4',
+        standard: 'uptime',
+        title: 'Tier Performance Table',
+        requirement: 'Tier I: N capacity, 1 path, no redundancy (99.671%). Tier II: N+1 components, 1 path (99.741%). Tier III: N+1, 1 active + 1 alternate, concurrently maintainable (99.982%). Tier IV: N after any failure, 2 active paths, fault tolerant, compartmentalized (99.995%).',
+        tierRelevance: 'All Tiers',
+        reference: 'Tier Classifications Paper §Figure 1',
+      },
+      {
+        id: 'os-5',
+        standard: 'uptime',
+        title: 'Third-Party Certification',
+        requirement: 'Self-proclaimed Tier claims are often inaccurate. Independent certification by Uptime Institute validates that what was designed and built matches what the owner intended. At least 5-7 interacting problems are typically required before a downtime failure occurs.',
+        tierRelevance: 'All Tiers',
+        reference: 'Tier Classifications Paper §Certification',
+      },
     ],
     pdfReferences: [
       { name: 'Uptime Tier Standard', path: '/standards/Uptime_Tier_Standard_Topology.pdf' },
       { name: 'TIA-942', path: '/standards/TIA-942.pdf' },
+      { name: 'Tier Classifications & Performance', path: '/standards/Tier_Classifications_Performance.pdf' },
     ],
   },
 
@@ -138,10 +165,27 @@ export const STANDARDS_BY_SECTION: Record<string, SectionStandards> = {
         tierRelevance: 'Tier I-IV',
         reference: 'Uptime Tier Standard §2.9 Table 1',
       },
+      {
+        id: 'mv-4',
+        standard: 'uptime',
+        title: 'Onsite Power as Primary Source',
+        requirement: 'Onsite power generation is the only source of truly reliable power—completely within the span of control of the organization with no conflicting business goals. Disruptions to utility power are not considered a failure but an anticipated operational condition.',
+        tierRelevance: 'All Tiers',
+        reference: 'Tier Requirements for Power §Predictable Performance',
+      },
+      {
+        id: 'mv-5',
+        standard: 'uptime',
+        title: 'Trading Cost vs Reliability',
+        requirement: 'Most Tier compliant data centers use public utility for economic reasons. Tier compliance assures the data center meets requirements for reliable power and cooling regardless of external utility status. Must be capable of operating indefinitely when outside utility is unavailable.',
+        tierRelevance: 'All Tiers',
+        reference: 'Tier Requirements for Power §Trading off Cost vs Reliability',
+      },
     ],
     pdfReferences: [
       { name: 'Uptime Tier Standard', path: '/standards/Uptime_Tier_Standard_Topology.pdf' },
       { name: 'TIA-942', path: '/standards/TIA-942.pdf' },
+      { name: 'Tier Requirements for Power', path: '/standards/Tier_Requirements_Power.pdf' },
     ],
   },
 
@@ -230,11 +274,20 @@ export const STANDARDS_BY_SECTION: Record<string, SectionStandards> = {
         tierRelevance: 'Tier III/IV',
         reference: 'Uptime Tier Standard §2.5.1',
       },
+      {
+        id: 'gen-6',
+        standard: 'uptime',
+        title: 'Autonomous Fail-Over Required',
+        requirement: 'Tier certified data centers can combine onsite reliable power with more economical utility power for cost-efficiency, but must provide autonomous fail-over. Generator systems must automatically start and assume load without human intervention.',
+        tierRelevance: 'All Tiers',
+        reference: 'Tier Requirements for Power §Situation',
+      },
     ],
     pdfReferences: [
       { name: 'Uptime Tier Standard', path: '/standards/Uptime_Tier_Standard_Topology.pdf' },
       { name: 'Engine-Generator Ratings 2023', path: '/standards/Engine_Generator_Ratings_2023.pdf' },
       { name: 'Engine-Generator Ratings 2017', path: '/standards/Engine_Generator_Ratings_2017.pdf' },
+      { name: 'Tier Requirements for Power', path: '/standards/Tier_Requirements_Power.pdf' },
     ],
   },
 
@@ -589,11 +642,29 @@ export const STANDARDS_BY_SECTION: Record<string, SectionStandards> = {
         requirement: 'All power distribution equipment shall be bonded per TIA-607-B. Equipment bonding conductor (EBC) required. Bonding between telecommunications and electrical grounding systems.',
         reference: 'TIA-607-B §6-7',
       },
+      {
+        id: 'pd-4',
+        standard: 'uptime',
+        title: 'Dual Power for Fault Tolerance',
+        requirement: 'Tier IV requires all computer hardware to have dual power inputs per Uptime Fault Tolerant Power Compliance Specifications. Point-of-use switches required for equipment without dual inputs. Majority of electrical failures occur between UPS and computer equipment.',
+        tierRelevance: 'Tier IV',
+        reference: 'Tier Classifications Paper §Tier IV',
+      },
+      {
+        id: 'pd-5',
+        standard: 'uptime',
+        title: 'Compartmentalization Required',
+        requirement: 'Complementary systems and distribution paths must be physically separated (compartmentalized) to prevent any single event from impacting both systems or paths simultaneously. Fire suppression activation or EPO may still cause disruption.',
+        tierRelevance: 'Tier IV',
+        reference: 'Tier Classifications Paper §Tier IV',
+      },
     ],
     pdfReferences: [
       { name: 'Uptime Tier Standard', path: '/standards/Uptime_Tier_Standard_Topology.pdf' },
       { name: 'TIA-942', path: '/standards/TIA-942.pdf' },
       { name: 'TIA-607-B', path: '/standards/TIA-607-B.pdf' },
+      { name: 'Tier Classifications & Performance', path: '/standards/Tier_Classifications_Performance.pdf' },
+      { name: 'Tier Requirements for Power', path: '/standards/Tier_Requirements_Power.pdf' },
     ],
   },
 
