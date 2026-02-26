@@ -5,33 +5,35 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ArrowLeft, ArrowRight, Building2, MapPin, User, Layers } from 'lucide-react';
-import { STANDARD_ROOMS } from '@/types/audit';
+import { ArrowLeft, ArrowRight, Building2, MapPin, User, Hash } from 'lucide-react';
+import { TEMPLATE_SECTIONS } from '@/data/template-sections';
 import { createAudit } from '@/lib/audit-store';
 
 const NewAudit = () => {
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
-  const [name, setName] = useState('');
-  const [facilityName, setFacilityName] = useState('');
+  const [projectNumber, setProjectNumber] = useState('');
+  const [dcName, setDcName] = useState('');
   const [location, setLocation] = useState('');
-  const [auditor, setAuditor] = useState('');
-  const [selectedRooms, setSelectedRooms] = useState<string[]>([]);
+  const [preparedBy, setPreparedBy] = useState('');
+  const [selectedSections, setSelectedSections] = useState<string[]>(
+    TEMPLATE_SECTIONS.map(t => t.id)
+  );
 
-  const toggleRoom = (room: string) => {
-    setSelectedRooms(prev =>
-      prev.includes(room) ? prev.filter(r => r !== room) : [...prev, room]
+  const toggleSection = (id: string) => {
+    setSelectedSections(prev =>
+      prev.includes(id) ? prev.filter(r => r !== id) : [...prev, id]
     );
   };
 
   const handleCreate = () => {
-    const audit = createAudit(name, facilityName, location, auditor, selectedRooms);
+    const audit = createAudit(projectNumber, dcName, preparedBy, location, selectedSections);
     navigate(`/audit/${audit.id}`);
   };
 
   const canProceed = step === 1
-    ? name && facilityName && location && auditor
-    : selectedRooms.length > 0;
+    ? projectNumber && dcName && location && preparedBy
+    : selectedSections.length > 0;
 
   return (
     <div className="min-h-screen bg-background bg-grid">
@@ -54,68 +56,69 @@ const NewAudit = () => {
           <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="space-y-6">
             <div>
               <h2 className="font-mono text-lg font-bold text-foreground mb-1">Facility Details</h2>
-              <p className="text-xs text-muted-foreground">Enter the data center information</p>
+              <p className="text-xs text-muted-foreground">MPT Audit Report Setup</p>
             </div>
 
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label className="font-mono text-xs text-muted-foreground flex items-center gap-2">
-                  <Layers className="w-3 h-3" /> Audit Name
+                  <Hash className="w-3 h-3" /> Project Number
                 </Label>
-                <Input value={name} onChange={e => setName(e.target.value)} placeholder="Q1 2026 Annual Audit" className="font-mono text-sm bg-card" />
+                <Input value={projectNumber} onChange={e => setProjectNumber(e.target.value)} placeholder="MPT0001" className="font-mono text-sm bg-card" />
               </div>
               <div className="space-y-2">
                 <Label className="font-mono text-xs text-muted-foreground flex items-center gap-2">
-                  <Building2 className="w-3 h-3" /> Facility Name
+                  <Building2 className="w-3 h-3" /> Data Centre Name
                 </Label>
-                <Input value={facilityName} onChange={e => setFacilityName(e.target.value)} placeholder="Equinix DC-5" className="font-mono text-sm bg-card" />
+                <Input value={dcName} onChange={e => setDcName(e.target.value)} placeholder="Project DC Name" className="font-mono text-sm bg-card" />
               </div>
               <div className="space-y-2">
                 <Label className="font-mono text-xs text-muted-foreground flex items-center gap-2">
                   <MapPin className="w-3 h-3" /> Location
                 </Label>
-                <Input value={location} onChange={e => setLocation(e.target.value)} placeholder="Ashburn, VA" className="font-mono text-sm bg-card" />
+                <Input value={location} onChange={e => setLocation(e.target.value)} placeholder="Johannesburg, SA" className="font-mono text-sm bg-card" />
               </div>
               <div className="space-y-2">
                 <Label className="font-mono text-xs text-muted-foreground flex items-center gap-2">
-                  <User className="w-3 h-3" /> Auditor Name
+                  <User className="w-3 h-3" /> Prepared By
                 </Label>
-                <Input value={auditor} onChange={e => setAuditor(e.target.value)} placeholder="John Mitchell" className="font-mono text-sm bg-card" />
+                <Input value={preparedBy} onChange={e => setPreparedBy(e.target.value)} placeholder="Name & Surname" className="font-mono text-sm bg-card" />
               </div>
             </div>
 
             <Button onClick={() => setStep(2)} disabled={!canProceed} className="w-full gap-2 font-mono text-xs">
-              Select Rooms <ArrowRight className="w-3.5 h-3.5" />
+              Select Audit Sections <ArrowRight className="w-3.5 h-3.5" />
             </Button>
           </motion.div>
         ) : (
           <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-6">
             <div>
-              <h2 className="font-mono text-lg font-bold text-foreground mb-1">Select Areas to Audit</h2>
-              <p className="text-xs text-muted-foreground">Choose the rooms and areas you'll be inspecting</p>
+              <h2 className="font-mono text-lg font-bold text-foreground mb-1">Audit Sections</h2>
+              <p className="text-xs text-muted-foreground">Select areas to include (per MPT template)</p>
             </div>
 
             <div className="space-y-2">
-              {STANDARD_ROOMS.map(room => (
+              {TEMPLATE_SECTIONS.map(section => (
                 <label
-                  key={room}
+                  key={section.id}
                   className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-all ${
-                    selectedRooms.includes(room)
+                    selectedSections.includes(section.id)
                       ? 'border-primary/40 bg-primary/5 glow-primary'
                       : 'border-border bg-card hover:border-border'
                   }`}
                 >
                   <Checkbox
-                    checked={selectedRooms.includes(room)}
-                    onCheckedChange={() => toggleRoom(room)}
+                    checked={selectedSections.includes(section.id)}
+                    onCheckedChange={() => toggleSection(section.id)}
                   />
-                  <span className="font-mono text-xs text-foreground">{room}</span>
+                  <span className="font-mono text-xs text-muted-foreground w-6">{section.number}.</span>
+                  <span className="font-mono text-xs text-foreground">{section.title}</span>
                 </label>
               ))}
             </div>
 
             <div className="flex gap-3">
-              <Button variant="outline" onClick={() => setSelectedRooms(STANDARD_ROOMS)} className="flex-1 font-mono text-xs">
+              <Button variant="outline" onClick={() => setSelectedSections(TEMPLATE_SECTIONS.map(t => t.id))} className="flex-1 font-mono text-xs">
                 Select All
               </Button>
               <Button onClick={handleCreate} disabled={!canProceed} className="flex-1 gap-2 font-mono text-xs">
