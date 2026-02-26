@@ -27,59 +27,51 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
-  const fetchingRef = useRef(false);
-  const initializedRef = useRef(false);
+  const initialized = useRef(false);
 
   const fetchProfile = useCallback(async (userId: string) => {
-    if (fetchingRef.current) return;
-    fetchingRef.current = true;
-    try {
-      const { data } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('user_id', userId)
-        .maybeSingle();
-      setProfile(data);
-    } finally {
-      fetchingRef.current = false;
-    }
+    const { data } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('user_id', userId)
+      .maybeSingle();
+    setProfile(data);
+    return data;
   }, []);
 
   const refreshProfile = useCallback(async () => {
     if (user) {
-      fetchingRef.current = false; // Allow refresh
       await fetchProfile(user.id);
     }
   }, [user, fetchProfile]);
 
   useEffect(() => {
+    // Set up auth listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-        if (session?.user) {
-          setTimeout(() => fetchProfile(session.user.id), 0);
+      async (_event, newSession) => {
+        // Only handle events after initial load
+        if (!initialized.current) return;
+        
+        setSession(newSession);
+        setUser(newSession?.user ?? null);
+        if (newSession?.user) {
+          // Use setTimeout to avoid Supabase auth deadlock
+          setTimeout(() => fetchProfile(newSession.user.id), 0);
         } else {
           setProfile(null);
-        }
-        if (initializedRef.current) {
-          setLoading(false);
         }
       }
     );
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        fetchProfile(session.user.id).then(() => {
-          initializedRef.current = true;
-          setLoading(false);
-        });
-      } else {
-        initializedRef.current = true;
-        setLoading(false);
+    // THEN get initial session
+    supabase.auth.getSession().then(async ({ data: { session: initialSession } }) => {
+      setSession(initialSession);
+      setUser(initialSession?.user ?? null);
+      if (initialSession?.user) {
+        await fetchProfile(initialSession.user.id);
       }
+      initialized.current = true;
+      setLoading(false);
     });
 
     return () => subscription.unsubscribe();
