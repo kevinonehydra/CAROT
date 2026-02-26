@@ -8,6 +8,7 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import Index from "./pages/Index";
 import NewAudit from "./pages/NewAudit";
 import AuditDetail from "./pages/AuditDetail";
+import Settings from "./pages/Settings";
 import AuditReport from "./pages/AuditReport";
 import Auth from "./pages/Auth";
 import ResetPassword from "./pages/ResetPassword";
@@ -31,6 +32,7 @@ const App = () => (
             <Route path="/audit/new" element={<ProtectedRoute><NewAudit /></ProtectedRoute>} />
             <Route path="/audit/:id" element={<ProtectedRoute><AuditDetail /></ProtectedRoute>} />
             <Route path="/audit/:id/report" element={<ProtectedRoute><AuditReport /></ProtectedRoute>} />
+            <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
