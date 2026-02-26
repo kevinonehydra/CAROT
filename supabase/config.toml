@@ -1,1 +1,4 @@
 project_id = "ldbusbusurkvurmtitaa"
+
+[functions.analyze-evidence]
+verify_jwt = false
