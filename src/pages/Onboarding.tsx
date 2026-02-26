@@ -46,10 +46,7 @@ const Onboarding = () => {
       return;
     }
 
-    // Give user admin role for their org
-    // The default 'member' role was set on signup, add 'admin' too
-    await supabase.from('user_roles').insert({ user_id: user.id, role: 'admin' });
-
+    // Admin role is now auto-assigned by database trigger when org is linked
     await refreshProfile();
     setLoading(false);
     navigate('/', { replace: true });
