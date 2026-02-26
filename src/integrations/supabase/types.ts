@@ -14,16 +14,261 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      audit_team_members: {
+        Row: {
+          audit_id: string
+          created_at: string
+          email: string | null
+          id: string
+          is_lead: boolean | null
+          name: string
+          role: string
+          sort_order: number | null
+        }
+        Insert: {
+          audit_id: string
+          created_at?: string
+          email?: string | null
+          id?: string
+          is_lead?: boolean | null
+          name: string
+          role?: string
+          sort_order?: number | null
+        }
+        Update: {
+          audit_id?: string
+          created_at?: string
+          email?: string | null
+          id?: string
+          is_lead?: boolean | null
+          name?: string
+          role?: string
+          sort_order?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_team_members_audit_id_fkey"
+            columns: ["audit_id"]
+            isOneToOne: false
+            referencedRelation: "audits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audits: {
+        Row: {
+          conclusion: Json | null
+          created_at: string
+          created_by: string | null
+          dc_name: string
+          document_control: Json | null
+          documents_provided: Json | null
+          executive_summary: Json | null
+          id: string
+          issue_date: string | null
+          location: string
+          organization_id: string
+          prepared_by: string
+          project_number: string
+          revision: string | null
+          sections: Json | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          conclusion?: Json | null
+          created_at?: string
+          created_by?: string | null
+          dc_name: string
+          document_control?: Json | null
+          documents_provided?: Json | null
+          executive_summary?: Json | null
+          id?: string
+          issue_date?: string | null
+          location: string
+          organization_id: string
+          prepared_by: string
+          project_number: string
+          revision?: string | null
+          sections?: Json | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          conclusion?: Json | null
+          created_at?: string
+          created_by?: string | null
+          dc_name?: string
+          document_control?: Json | null
+          documents_provided?: Json | null
+          executive_summary?: Json | null
+          id?: string
+          issue_date?: string | null
+          location?: string
+          organization_id?: string
+          prepared_by?: string
+          project_number?: string
+          revision?: string | null
+          sections?: Json | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audits_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      evidence_files: {
+        Row: {
+          audit_id: string
+          caption: string | null
+          created_at: string
+          file_name: string
+          file_size_bytes: number | null
+          file_type: string
+          id: string
+          section_id: string | null
+          storage_path: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          audit_id: string
+          caption?: string | null
+          created_at?: string
+          file_name: string
+          file_size_bytes?: number | null
+          file_type: string
+          id?: string
+          section_id?: string | null
+          storage_path: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          audit_id?: string
+          caption?: string | null
+          created_at?: string
+          file_name?: string
+          file_size_bytes?: number | null
+          file_type?: string
+          id?: string
+          section_id?: string | null
+          storage_path?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "evidence_files_audit_id_fkey"
+            columns: ["audit_id"]
+            isOneToOne: false
+            referencedRelation: "audits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organizations: {
+        Row: {
+          created_at: string
+          id: string
+          logo_url: string | null
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          logo_url?: string | null
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          logo_url?: string | null
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+          organization_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          organization_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          organization_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_user_org_id: { Args: { _user_id: string }; Returns: string }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "member" | "viewer"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +395,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "member", "viewer"],
+    },
   },
 } as const

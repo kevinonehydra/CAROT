@@ -5,17 +5,22 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ArrowLeft, ArrowRight, Building2, MapPin, User, Hash } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Building2, MapPin, User, Hash, Loader2 } from 'lucide-react';
 import { TEMPLATE_SECTIONS } from '@/data/template-sections';
-import { createAudit } from '@/lib/audit-store';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/lib/auth-context';
+import { useToast } from '@/hooks/use-toast';
 
 const NewAudit = () => {
   const navigate = useNavigate();
+  const { user, profile } = useAuth();
+  const { toast } = useToast();
   const [step, setStep] = useState(1);
   const [projectNumber, setProjectNumber] = useState('');
   const [dcName, setDcName] = useState('');
   const [location, setLocation] = useState('');
-  const [preparedBy, setPreparedBy] = useState('');
+  const [preparedBy, setPreparedBy] = useState(profile?.full_name || '');
+  const [loading, setLoading] = useState(false);
   const [selectedSections, setSelectedSections] = useState<string[]>(
     TEMPLATE_SECTIONS.map(t => t.id)
   );
@@ -26,9 +31,57 @@ const NewAudit = () => {
     );
   };
 
-  const handleCreate = () => {
-    const audit = createAudit(projectNumber, dcName, preparedBy, location, selectedSections);
-    navigate(`/audit/${audit.id}`);
+  const handleCreate = async () => {
+    if (!user || !profile?.organization_id) return;
+    setLoading(true);
+
+    // Build sections JSON from template
+    const sections = TEMPLATE_SECTIONS
+      .filter(t => selectedSections.includes(t.id))
+      .map(t => ({
+        id: t.id,
+        number: t.number,
+        title: t.title,
+        subsections: [
+          { id: `${t.id}-obs`, title: 'Site Observations', type: 'observations', content: '', evidence: [] },
+          { id: `${t.id}-risk`, title: 'Risk Assessment', type: 'risk-assessment', content: '', evidence: [] },
+          { id: `${t.id}-short`, title: 'Short-Term Recommendations', type: 'short-term', content: '', evidence: [] },
+          { id: `${t.id}-long`, title: 'Medium to Long-Term Recommendations', type: 'long-term', content: '', evidence: [] },
+          { id: `${t.id}-summary`, title: 'Overall Summary', type: 'summary', content: '', evidence: [] },
+        ],
+      }));
+
+    const { data, error } = await supabase
+      .from('audits')
+      .insert({
+        organization_id: profile.organization_id,
+        created_by: user.id,
+        project_number: projectNumber,
+        dc_name: dcName,
+        prepared_by: preparedBy,
+        location,
+        sections,
+      })
+      .select()
+      .single();
+
+    if (error) {
+      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+      setLoading(false);
+      return;
+    }
+
+    // Add creator as lead team member
+    await supabase.from('audit_team_members').insert({
+      audit_id: data.id,
+      name: preparedBy,
+      role: 'Lead Auditor',
+      email: user.email,
+      is_lead: true,
+    });
+
+    setLoading(false);
+    navigate(`/audit/${data.id}`);
   };
 
   const canProceed = step === 1
@@ -121,8 +174,8 @@ const NewAudit = () => {
               <Button variant="outline" onClick={() => setSelectedSections(TEMPLATE_SECTIONS.map(t => t.id))} className="flex-1 font-mono text-xs">
                 Select All
               </Button>
-              <Button onClick={handleCreate} disabled={!canProceed} className="flex-1 gap-2 font-mono text-xs">
-                Start Audit <ArrowRight className="w-3.5 h-3.5" />
+              <Button onClick={handleCreate} disabled={!canProceed || loading} className="flex-1 gap-2 font-mono text-xs">
+                {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <>Start Audit <ArrowRight className="w-3.5 h-3.5" /></>}
               </Button>
             </div>
           </motion.div>
