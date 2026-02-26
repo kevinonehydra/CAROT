@@ -24,7 +24,7 @@ const Onboarding = () => {
     // Create org
     const { data: org, error: orgError } = await supabase
       .from('organizations')
-      .insert({ name: orgName })
+      .insert({ name: orgName, created_by: user.id })
       .select()
       .single();
 
