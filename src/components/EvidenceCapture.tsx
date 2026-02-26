@@ -2,8 +2,9 @@ import { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Camera, Video, X, Upload, Mic } from 'lucide-react';
-import { addMediaFile } from '@/lib/audit-store';
-import { MediaFile } from '@/types/audit';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/lib/auth-context';
+import { useToast } from '@/hooks/use-toast';
 
 interface EvidenceCaptureProps {
   auditId: string;
@@ -15,20 +16,43 @@ interface EvidenceCaptureProps {
 export function EvidenceCapture({ auditId, sectionId, sectionTitle, onClose }: EvidenceCaptureProps) {
   const photoInputRef = useRef<HTMLInputElement>(null);
   const videoInputRef = useRef<HTMLInputElement>(null);
+  const { user, profile } = useAuth();
+  const { toast } = useToast();
 
-  const handleFileCapture = (files: FileList | null, type: 'photo' | 'video') => {
-    if (!files) return;
-    Array.from(files).forEach(file => {
-      const mediaFile: MediaFile = {
-        id: crypto.randomUUID(),
-        type: type === 'photo' ? 'photo' : 'video',
-        url: URL.createObjectURL(file),
-        timestamp: new Date(),
-        sectionId,
-        fileName: file.name,
-      };
-      addMediaFile(auditId, sectionId, mediaFile);
-    });
+  const handleFileCapture = async (files: FileList | null, type: 'photo' | 'video') => {
+    if (!files || !user || !profile?.organization_id) return;
+
+    for (const file of Array.from(files)) {
+      const fileExt = file.name.split('.').pop();
+      const storagePath = `${profile.organization_id}/${auditId}/${crypto.randomUUID()}.${fileExt}`;
+
+      // Upload to storage
+      const { error: uploadError } = await supabase.storage
+        .from('evidence')
+        .upload(storagePath, file);
+
+      if (uploadError) {
+        toast({ title: 'Upload failed', description: uploadError.message, variant: 'destructive' });
+        continue;
+      }
+
+      // Record in evidence_files table
+      const { error: dbError } = await supabase.from('evidence_files').insert({
+        audit_id: auditId,
+        section_id: sectionId,
+        file_name: file.name,
+        file_type: type,
+        storage_path: storagePath,
+        file_size_bytes: file.size,
+        uploaded_by: user.id,
+      });
+
+      if (dbError) {
+        toast({ title: 'Error saving record', description: dbError.message, variant: 'destructive' });
+      }
+    }
+
+    toast({ title: 'Evidence uploaded', description: `${files.length} file(s) uploaded successfully.` });
     onClose();
   };
 
