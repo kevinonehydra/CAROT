@@ -16,7 +16,7 @@ const Settings = () => {
   const { profile, refreshProfile } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [orgName, setOrgName] = useState('');
+  const [orgName, setOrgName] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
   const { data: org, isLoading } = useQuery({
@@ -29,11 +29,14 @@ const Settings = () => {
         .eq('id', profile.organization_id)
         .maybeSingle();
       if (error) throw error;
-      if (data) setOrgName(data.name);
       return data;
     },
     enabled: !!profile?.organization_id,
   });
+
+  // Only set orgName from fetched data if user hasn't edited yet
+  const displayName = orgName !== null ? orgName : (org?.name ?? '');
+  const hasChanges = displayName !== (org?.name ?? '');
 
   const updateOrgMutation = useMutation({
     mutationFn: async (name: string) => {
@@ -45,6 +48,7 @@ const Settings = () => {
       if (error) throw error;
     },
     onSuccess: () => {
+      setOrgName(null); // Reset to track from server again
       queryClient.invalidateQueries({ queryKey: ['organization'] });
       toast({ title: 'Updated', description: 'Organization name saved.' });
     },
@@ -147,14 +151,14 @@ const Settings = () => {
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  updateOrgMutation.mutate(orgName);
+                  updateOrgMutation.mutate(displayName);
                 }}
                 className="space-y-3"
               >
                 <div className="space-y-2">
                   <Label className="font-mono text-xs text-muted-foreground">Organization Name</Label>
                   <Input
-                    value={orgName}
+                    value={displayName}
                     onChange={(e) => setOrgName(e.target.value)}
                     className="font-mono text-sm bg-card h-10"
                     required
@@ -163,7 +167,7 @@ const Settings = () => {
                 <Button
                   type="submit"
                   size="sm"
-                  disabled={updateOrgMutation.isPending || orgName === org?.name}
+                  disabled={updateOrgMutation.isPending || !hasChanges}
                   className="gap-2 font-mono text-xs"
                 >
                   {updateOrgMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
