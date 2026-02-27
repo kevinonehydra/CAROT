@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Plus, FileText, Activity, Shield, LogOut, User, Building2 } from 'lucide-react';
+import { Plus, FileText, Activity, Shield, LogOut, User, Building2, ArrowRight } from 'lucide-react';
 import { StatsCard } from '@/components/StatsCard';
+import { RadarHero } from '@/components/RadarHero';
 import { motion } from 'framer-motion';
 import { useAuth } from '@/lib/auth-context';
 import { supabase } from '@/integrations/supabase/client';
@@ -71,36 +72,37 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background bg-grid">
-      <header className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="container flex items-center justify-between h-16">
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="border-b border-border/50 bg-background/80 backdrop-blur-xl sticky top-0 z-50">
+        <div className="container flex items-center justify-between h-14">
           <div className="flex items-center gap-3">
             {org?.logo_url ? (
-              <img src={org.logo_url} alt={org.name} className="w-8 h-8 rounded object-contain" />
+              <img src={org.logo_url} alt={org.name} className="w-7 h-7 rounded object-contain" />
             ) : (
-              <div className="w-8 h-8 rounded bg-primary/20 flex items-center justify-center glow-primary">
-                <Shield className="w-4 h-4 text-primary" />
+              <div className="w-7 h-7 rounded-md bg-primary/10 flex items-center justify-center border border-primary/20">
+                <Shield className="w-3.5 h-3.5 text-primary" />
               </div>
             )}
             <div>
-              <h1 className="text-sm font-mono font-bold tracking-wider text-foreground">
+              <h1 className="text-xs font-mono font-semibold tracking-wider text-foreground">
                 {org?.name || 'DC AUDIT'}
               </h1>
-              <p className="text-[10px] font-mono text-muted-foreground tracking-widest uppercase">
+              <p className="text-[9px] font-mono text-muted-foreground tracking-[0.2em] uppercase">
                 MPT · Uptime · TIA-942
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            <Button onClick={() => navigate('/audit/new')} size="sm" className="gap-2 font-mono text-xs">
-              <Plus className="w-3.5 h-3.5" />
+          <div className="flex items-center gap-2">
+            <Button onClick={() => navigate('/audit/new')} size="sm" className="gap-1.5 font-mono text-[11px] h-8 px-3">
+              <Plus className="w-3 h-3" />
               New Audit
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" className="gap-2 font-mono text-xs">
-                  <div className="w-7 h-7 rounded-full bg-primary/20 flex items-center justify-center">
-                    <User className="w-3.5 h-3.5 text-primary" />
+                <Button variant="ghost" size="icon" className="h-8 w-8">
+                  <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20">
+                    <User className="w-3 h-3 text-primary" />
                   </div>
                 </Button>
               </DropdownMenuTrigger>
@@ -123,10 +125,68 @@ const Dashboard = () => {
         </div>
       </header>
 
+      {/* Hero Section with Radar */}
+      <section className="relative overflow-hidden border-b border-border/30">
+        {/* Subtle grid background */}
+        <div className="absolute inset-0 bg-grid opacity-30" />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background" />
+
+        <div className="container relative">
+          <div className="grid md:grid-cols-2 gap-8 items-center py-6">
+            {/* Left: Text */}
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6 }}
+              className="space-y-4"
+            >
+              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full border border-border bg-card/50 backdrop-blur-sm">
+                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                <span className="text-[10px] font-mono text-muted-foreground tracking-wider uppercase">
+                  {stats.inProgress > 0 ? `${stats.inProgress} audit${stats.inProgress > 1 ? 's' : ''} in progress` : 'System Ready'}
+                </span>
+              </div>
+              <h2 className="text-2xl md:text-3xl font-mono font-bold text-foreground leading-tight tracking-tight">
+                Data Center
+                <br />
+                <span className="text-gradient-primary">Audit Platform</span>
+              </h2>
+              <p className="text-sm text-muted-foreground leading-relaxed max-w-md">
+                Comprehensive facility assessments against Uptime Institute Tier Standards, 
+                TIA-942, and industry best practices.
+              </p>
+              <div className="flex items-center gap-3 pt-2">
+                <Button onClick={() => navigate('/audit/new')} size="sm" className="gap-2 font-mono text-xs h-9">
+                  <Plus className="w-3.5 h-3.5" />
+                  Start Audit
+                </Button>
+                {audits.length > 0 && (
+                  <Button onClick={() => document.getElementById('audits-section')?.scrollIntoView({ behavior: 'smooth' })} variant="ghost" size="sm" className="gap-2 font-mono text-xs h-9 text-muted-foreground">
+                    View Audits
+                    <ArrowRight className="w-3 h-3" />
+                  </Button>
+                )}
+              </div>
+            </motion.div>
+
+            {/* Right: Radar */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+            >
+              <RadarHero />
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Stats */}
       <main className="container py-8 space-y-8">
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
           className="grid grid-cols-2 md:grid-cols-4 gap-3"
         >
           <StatsCard label="Total Audits" value={stats.total} icon={FileText} />
@@ -135,40 +195,48 @@ const Dashboard = () => {
           <StatsCard label="Evidence Files" value={stats.evidence} icon={FileText} />
         </motion.div>
 
-        <div>
-          <h2 className="text-xs font-mono font-semibold text-muted-foreground tracking-widest uppercase mb-4">
-            Recent Audits
-          </h2>
-          <div className="space-y-3">
+        {/* Audits List */}
+        <div id="audits-section">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-[10px] font-mono font-semibold text-muted-foreground tracking-[0.2em] uppercase">
+              Recent Audits
+            </h2>
+            {audits.length > 0 && (
+              <span className="text-[10px] font-mono text-muted-foreground">{audits.length} total</span>
+            )}
+          </div>
+          <div className="space-y-2">
             {audits.length === 0 ? (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="border border-dashed border-border rounded-lg p-12 text-center">
-                <Shield className="w-10 h-10 text-muted-foreground mx-auto mb-4" />
-                <p className="text-sm text-muted-foreground font-mono">No audits yet</p>
-                <Button onClick={() => navigate('/audit/new')} variant="outline" size="sm" className="mt-4 font-mono text-xs">
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="border border-dashed border-border/50 rounded-lg p-12 text-center">
+                <Shield className="w-8 h-8 text-muted-foreground/40 mx-auto mb-3" />
+                <p className="text-xs text-muted-foreground font-mono mb-3">No audits yet</p>
+                <Button onClick={() => navigate('/audit/new')} variant="outline" size="sm" className="font-mono text-[11px]">
                   Start Your First Audit
                 </Button>
               </motion.div>
             ) : (
               audits.map((audit: any, i: number) => (
-                <motion.div key={audit.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
+                <motion.div key={audit.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 + i * 0.04 }}>
                   <button
                     onClick={() => navigate(`/audit/${audit.id}`)}
-                    className="w-full bg-card border border-border rounded-lg p-4 hover:border-primary/30 hover:glow-primary transition-all text-left group"
+                    className="w-full bg-card/50 border border-border/50 rounded-lg p-4 hover:bg-card hover:border-primary/20 transition-all duration-200 text-left group"
                   >
-                    <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-start justify-between mb-2">
                       <div>
-                        <h3 className="font-mono text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
+                        <h3 className="font-mono text-sm font-medium text-foreground group-hover:text-primary transition-colors">
                           {audit.project_number}_{audit.dc_name}
                         </h3>
-                        <p className="text-xs text-muted-foreground mt-0.5">{audit.revision}</p>
+                        <p className="text-[10px] text-muted-foreground mt-0.5 font-mono">{audit.revision}</p>
                       </div>
-                      <Badge variant="outline" className={`text-[10px] font-mono uppercase tracking-wider ${statusColors[audit.status] || ''}`}>
+                      <Badge variant="outline" className={`text-[9px] font-mono uppercase tracking-wider border ${statusColors[audit.status] || ''}`}>
                         {audit.status}
                       </Badge>
                     </div>
-                    <div className="flex items-center gap-4 text-[10px] font-mono text-muted-foreground">
+                    <div className="flex items-center gap-4 text-[10px] font-mono text-muted-foreground/70">
                       <span>{audit.location}</span>
+                      <span className="w-px h-3 bg-border" />
                       <span>{new Date(audit.created_at).toLocaleDateString()}</span>
+                      <span className="w-px h-3 bg-border" />
                       <span>{audit.prepared_by}</span>
                     </div>
                   </button>
