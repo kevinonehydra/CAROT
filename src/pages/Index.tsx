@@ -125,59 +125,61 @@ const Dashboard = () => {
         </div>
       </header>
 
-      {/* Hero Section with Radar */}
+      {/* Hero Section with Radar — full width centered */}
       <section className="relative overflow-hidden border-b border-border/30">
-        {/* Subtle grid background */}
         <div className="absolute inset-0 bg-grid opacity-30" />
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background" />
 
-        <div className="container relative">
-          <div className="grid md:grid-cols-2 gap-8 items-center py-6">
-            {/* Left: Text */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6 }}
-              className="space-y-4"
-            >
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full border border-border bg-card/50 backdrop-blur-sm">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                <span className="text-[10px] font-mono text-muted-foreground tracking-wider uppercase">
-                  {stats.inProgress > 0 ? `${stats.inProgress} audit${stats.inProgress > 1 ? 's' : ''} in progress` : 'System Ready'}
-                </span>
-              </div>
-              <h2 className="text-2xl md:text-3xl font-mono font-bold text-foreground leading-tight tracking-tight">
-                Data Center
-                <br />
-                <span className="text-gradient-primary">Audit Platform</span>
-              </h2>
-              <p className="text-sm text-muted-foreground leading-relaxed max-w-md">
-                Comprehensive facility assessments against Uptime Institute Tier Standards, 
-                TIA-942, and industry best practices.
-              </p>
-              <div className="flex items-center gap-3 pt-2">
-                <Button onClick={() => navigate('/audit/new')} size="sm" className="gap-2 font-mono text-xs h-9">
-                  <Plus className="w-3.5 h-3.5" />
-                  Start Audit
-                </Button>
-                {audits.length > 0 && (
-                  <Button onClick={() => document.getElementById('audits-section')?.scrollIntoView({ behavior: 'smooth' })} variant="ghost" size="sm" className="gap-2 font-mono text-xs h-9 text-muted-foreground">
-                    View Audits
-                    <ArrowRight className="w-3 h-3" />
-                  </Button>
-                )}
-              </div>
-            </motion.div>
+        <div className="container relative flex flex-col items-center py-10 md:py-16">
+          {/* Status badge */}
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+            className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full border border-border bg-card/50 backdrop-blur-sm mb-6"
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+            <span className="text-[10px] font-mono text-muted-foreground tracking-wider uppercase">
+              {stats.inProgress > 0 ? `${stats.inProgress} audit${stats.inProgress > 1 ? 's' : ''} in progress` : 'System Ready'}
+            </span>
+          </motion.div>
 
-            {/* Right: Radar */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-            >
-              <RadarHero />
-            </motion.div>
-          </div>
+          {/* Radar — centered and large */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.85 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8 }}
+          >
+            <RadarHero />
+          </motion.div>
+
+          {/* Title + CTA below radar */}
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            className="text-center space-y-3 mt-6"
+          >
+            <h2 className="text-2xl md:text-3xl font-mono font-bold text-foreground leading-tight tracking-tight">
+              Data Center <span className="text-gradient-primary">Audit Platform</span>
+            </h2>
+            <p className="text-sm text-muted-foreground leading-relaxed max-w-lg mx-auto">
+              Comprehensive facility assessments against Uptime Institute Tier Standards, 
+              TIA-942, and industry best practices.
+            </p>
+            <div className="flex items-center justify-center gap-3 pt-2">
+              <Button onClick={() => navigate('/audit/new')} size="sm" className="gap-2 font-mono text-xs h-9">
+                <Plus className="w-3.5 h-3.5" />
+                Start Audit
+              </Button>
+              {audits.length > 0 && (
+                <Button onClick={() => document.getElementById('audits-section')?.scrollIntoView({ behavior: 'smooth' })} variant="ghost" size="sm" className="gap-2 font-mono text-xs h-9 text-muted-foreground">
+                  View Audits
+                  <ArrowRight className="w-3 h-3" />
+                </Button>
+              )}
+            </div>
+          </motion.div>
         </div>
       </section>
 
