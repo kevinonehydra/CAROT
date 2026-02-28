@@ -2,7 +2,6 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Plus, FileText, Activity, Shield, LogOut, User, Building2, ArrowRight } from 'lucide-react';
 import { StatsCard } from '@/components/StatsCard';
-import { RadarHero } from '@/components/RadarHero';
 import { motion } from 'framer-motion';
 import { useAuth } from '@/lib/auth-context';
 import { supabase } from '@/integrations/supabase/client';
@@ -125,13 +124,12 @@ const Dashboard = () => {
         </div>
       </header>
 
-      {/* Hero Section with Radar — full width centered */}
+      {/* Hero Section */}
       <section className="relative overflow-hidden border-b border-border/30">
         <div className="absolute inset-0 bg-grid opacity-30" />
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background" />
 
-        <div className="container relative flex flex-col items-center py-10 md:py-16">
-          {/* Status badge */}
+        <div className="container relative flex flex-col items-center py-12 md:py-20">
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -144,30 +142,20 @@ const Dashboard = () => {
             </span>
           </motion.div>
 
-          {/* Radar — centered and large */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.85 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8 }}
-          >
-            <RadarHero />
-          </motion.div>
-
-          {/* Title + CTA below radar */}
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="text-center space-y-3 mt-6"
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="text-center space-y-3"
           >
-            <h2 className="text-2xl md:text-3xl font-mono font-bold text-foreground leading-tight tracking-tight">
+            <h2 className="text-3xl md:text-4xl font-mono font-bold text-foreground leading-tight tracking-tight">
               Data Center <span className="text-gradient-primary">Audit Platform</span>
             </h2>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-lg mx-auto">
               Comprehensive facility assessments against Uptime Institute Tier Standards, 
               TIA-942, and industry best practices.
             </p>
-            <div className="flex items-center justify-center gap-3 pt-2">
+            <div className="flex items-center justify-center gap-3 pt-4">
               <Button onClick={() => navigate('/audit/new')} size="sm" className="gap-2 font-mono text-xs h-9">
                 <Plus className="w-3.5 h-3.5" />
                 Start Audit
