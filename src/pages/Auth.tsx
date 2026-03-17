@@ -90,10 +90,7 @@ const Auth = () => {
           transition={{ duration: 0.6 }}
           className="relative z-10 text-center px-12"
         >
-          <div className="w-20 h-20 rounded-2xl bg-primary/20 flex items-center justify-center mx-auto mb-8 glow-primary-strong">
-            <Shield className="w-10 h-10 text-primary" />
-          </div>
-          <h1 className="font-mono text-3xl font-bold text-foreground mb-3">DC AUDIT</h1>
+          <h1 className="font-mono text-3xl font-bold text-foreground mb-3">TIVA</h1>
           <p className="text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
             Enterprise-grade data centre auditing platform. Aligned with TIA-942, Uptime Institute Tier standards, and industry best practice.
           </p>
@@ -116,11 +113,8 @@ const Auth = () => {
         >
           {/* Mobile logo */}
           <div className="lg:hidden flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center glow-primary">
-              <Shield className="w-5 h-5 text-primary" />
-            </div>
             <div>
-              <h1 className="font-mono text-lg font-bold text-foreground">DC AUDIT</h1>
+              <h1 className="font-mono text-lg font-bold text-foreground">TIVA</h1>
               <p className="text-[10px] font-mono text-muted-foreground">Enterprise Auditing Platform</p>
             </div>
           </div>
