@@ -143,7 +143,7 @@ export function SectionsList({ sections, mediaFiles, onSelect, onCapture, onTogg
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-semibold text-foreground">{category.name}</span>
                   <span className="text-[10px] font-mono text-muted-foreground">
-                    {filledCount}/{categorySections.length}
+                    {filledCount}/{requiredSections.length}
                   </span>
                 </div>
                 {/* Progress bar */}
