@@ -176,6 +176,7 @@ const Dashboard = () => {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
+          id="tour-stats"
           className="grid grid-cols-2 md:grid-cols-4 gap-3"
         >
           <StatsCard label="Total Audits" value={stats.total} icon={FileText} />
