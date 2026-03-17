@@ -76,16 +76,12 @@ const Dashboard = () => {
       <header className="border-b border-border/50 bg-background/80 backdrop-blur-xl sticky top-0 z-50">
         <div className="container flex items-center justify-between h-14">
           <div className="flex items-center gap-3">
-            {org?.logo_url ? (
+            {org?.logo_url && (
               <img src={org.logo_url} alt={org.name} className="w-7 h-7 rounded object-contain" />
-            ) : (
-              <div className="w-7 h-7 rounded-md bg-primary/10 flex items-center justify-center border border-primary/20">
-                <Shield className="w-3.5 h-3.5 text-primary" />
-              </div>
             )}
             <div>
               <h1 className="text-xs font-mono font-semibold tracking-wider text-foreground">
-                {org?.name || 'DC AUDIT'}
+                {org?.name || 'TIVA'}
               </h1>
               <p className="text-[9px] font-mono text-muted-foreground tracking-[0.2em] uppercase">
                 MPT · Uptime · TIA-942
