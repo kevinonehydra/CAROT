@@ -136,25 +136,72 @@ const AuditDetail = () => {
         </div>
       </header>
 
-      <main className="container py-6 space-y-6">
+      <main className="container max-w-3xl py-6 space-y-6">
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-          <h2 className="font-mono text-lg font-bold text-foreground">
+          <h2 className="text-xl font-bold text-foreground tracking-tight">
             {audit.project_number}_{audit.dc_name}
           </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">{audit.revision} · {audit.location}</p>
+          <p className="text-xs text-muted-foreground mt-1">{audit.revision} · {audit.location}</p>
 
-          <div className="flex gap-4 mt-4 text-[10px] font-mono tracking-wider">
-            <div className="bg-card border border-border rounded px-3 py-2">
-              <span className="text-muted-foreground">SECTIONS</span>
-              <span className="ml-2 text-foreground font-bold">{filledSections}/{sections.length}</span>
+          <div className="grid grid-cols-3 gap-3 mt-5">
+            {/* Progress Ring - Sections */}
+            <div className="bg-card border border-border rounded-xl p-4 flex flex-col items-center">
+              <div className="relative w-12 h-12">
+                <svg className="w-12 h-12 -rotate-90" viewBox="0 0 48 48">
+                  <circle cx="24" cy="24" r="20" fill="none" stroke="hsl(var(--muted))" strokeWidth="3" />
+                  <circle
+                    cx="24" cy="24" r="20" fill="none"
+                    stroke="hsl(var(--primary))"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeDasharray={`${(filledSections / sections.length) * 125.6} 125.6`}
+                  />
+                </svg>
+                <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-foreground">
+                  {filledSections}
+                </span>
+              </div>
+              <span className="text-[10px] font-mono text-muted-foreground mt-2 tracking-wider">SECTIONS</span>
+              <span className="text-[10px] text-muted-foreground">{filledSections}/{sections.length}</span>
             </div>
-            <div className="bg-card border border-border rounded px-3 py-2">
-              <span className="text-muted-foreground">EVIDENCE</span>
-              <span className="ml-2 text-foreground font-bold">{evidenceFiles.length}</span>
+
+            {/* Evidence Counter */}
+            <div className="bg-card border border-border rounded-xl p-4 flex flex-col items-center">
+              <div className="relative w-12 h-12">
+                <svg className="w-12 h-12 -rotate-90" viewBox="0 0 48 48">
+                  <circle cx="24" cy="24" r="20" fill="none" stroke="hsl(var(--muted))" strokeWidth="3" />
+                  <circle
+                    cx="24" cy="24" r="20" fill="none"
+                    stroke="hsl(var(--accent-foreground))"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeDasharray={`${Math.min((evidenceFiles.length / Math.max(sections.length, 1)) * 125.6, 125.6)} 125.6`}
+                  />
+                </svg>
+                <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-foreground">
+                  {evidenceFiles.length}
+                </span>
+              </div>
+              <span className="text-[10px] font-mono text-muted-foreground mt-2 tracking-wider">EVIDENCE</span>
+              <span className="text-[10px] text-muted-foreground">files captured</span>
             </div>
-            <div className="bg-card border border-primary/20 rounded px-3 py-2">
-              <span className="text-primary">STATUS</span>
-              <span className="ml-2 text-foreground font-bold uppercase">{audit.status}</span>
+
+            {/* Status Badge */}
+            <div className="bg-card border border-primary/20 rounded-xl p-4 flex flex-col items-center justify-center">
+              <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                audit.status === 'completed' ? 'bg-emerald-400/10' :
+                audit.status === 'in-progress' ? 'bg-amber-400/10' : 'bg-muted/30'
+              }`}>
+                <div className={`w-3 h-3 rounded-full ${
+                  audit.status === 'completed' ? 'bg-emerald-400' :
+                  audit.status === 'in-progress' ? 'bg-amber-400 animate-pulse' : 'bg-muted-foreground'
+                }`} />
+              </div>
+              <span className="text-[10px] font-mono text-muted-foreground mt-2 tracking-wider">STATUS</span>
+              <span className={`text-[11px] font-semibold uppercase ${
+                audit.status === 'completed' ? 'text-emerald-400' :
+                audit.status === 'in-progress' ? 'text-amber-400' : 'text-muted-foreground'
+              }`}>{audit.status}</span>
             </div>
           </div>
         </motion.div>
