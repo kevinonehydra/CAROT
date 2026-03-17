@@ -1,0 +1,62 @@
+/* Driver.js tour overrides */
+.driver-popover.tiva-tour-popover {
+  background: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  border: 1px solid hsl(var(--border));
+  border-radius: 12px;
+  box-shadow: 0 20px 40px -12px hsl(var(--primary) / 0.15);
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
+}
+
+.driver-popover.tiva-tour-popover .driver-popover-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
+}
+
+.driver-popover.tiva-tour-popover .driver-popover-description {
+  font-size: 12px;
+  color: hsl(var(--muted-foreground));
+  line-height: 1.6;
+  font-family: inherit;
+}
+
+.driver-popover.tiva-tour-popover .driver-popover-progress-text {
+  font-size: 10px;
+  color: hsl(var(--muted-foreground));
+}
+
+.driver-popover.tiva-tour-popover .driver-popover-prev-btn {
+  background: transparent;
+  color: hsl(var(--muted-foreground));
+  border: 1px solid hsl(var(--border));
+  border-radius: 6px;
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
+  padding: 6px 14px;
+}
+
+.driver-popover.tiva-tour-popover .driver-popover-next-btn,
+.driver-popover.tiva-tour-popover .driver-popover-close-btn-text {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border: none;
+  border-radius: 6px;
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
+  padding: 6px 14px;
+  text-shadow: none;
+}
+
+.driver-popover.tiva-tour-popover .driver-popover-next-btn:hover,
+.driver-popover.tiva-tour-popover .driver-popover-close-btn-text:hover {
+  background: hsl(var(--primary) / 0.9);
+}
+
+.driver-popover.tiva-tour-popover .driver-popover-arrow-side-left .driver-popover-arrow,
+.driver-popover.tiva-tour-popover .driver-popover-arrow-side-right .driver-popover-arrow,
+.driver-popover.tiva-tour-popover .driver-popover-arrow-side-top .driver-popover-arrow,
+.driver-popover.tiva-tour-popover .driver-popover-arrow-side-bottom .driver-popover-arrow {
+  border-color: hsl(var(--border));
+}

@@ -7,6 +7,8 @@ import { useAuth } from '@/lib/auth-context';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
+import { useOnboardingTour } from '@/hooks/use-onboarding-tour';
+import '@/styles/tour.css';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,6 +21,7 @@ import {
 const Dashboard = () => {
   const navigate = useNavigate();
   const { user, profile, signOut } = useAuth();
+  useOnboardingTour();
 
   const { data: audits = [] } = useQuery({
     queryKey: ['audits'],
@@ -89,13 +92,13 @@ const Dashboard = () => {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Button onClick={() => navigate('/audit/new')} size="sm" className="gap-1.5 font-mono text-[11px] h-8 px-3">
+            <Button id="tour-new-audit" onClick={() => navigate('/audit/new')} size="sm" className="gap-1.5 font-mono text-[11px] h-8 px-3">
               <Plus className="w-3 h-3" />
               New Audit
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8">
+                <Button id="tour-user-menu" variant="ghost" size="icon" className="h-8 w-8">
                   <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20">
                     <User className="w-3 h-3 text-primary" />
                   </div>
@@ -173,6 +176,7 @@ const Dashboard = () => {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
+          id="tour-stats"
           className="grid grid-cols-2 md:grid-cols-4 gap-3"
         >
           <StatsCard label="Total Audits" value={stats.total} icon={FileText} />
@@ -182,7 +186,7 @@ const Dashboard = () => {
         </motion.div>
 
         {/* Audits List */}
-        <div id="audits-section">
+        <div id="tour-audits-list">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-[10px] font-mono font-semibold text-muted-foreground tracking-[0.2em] uppercase">
               Recent Audits
