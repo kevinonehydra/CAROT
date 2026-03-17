@@ -177,6 +177,8 @@ const Settings = () => {
               </form>
             </CardContent>
           </Card>
+          {/* Team Management */}
+          <TeamManagement />
         </motion.div>
       </main>
     </div>
