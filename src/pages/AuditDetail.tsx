@@ -167,12 +167,12 @@ const AuditDetail = () => {
                     strokeDasharray={`${(filledSections / sections.length) * 125.6} 125.6`}
                   />
                 </svg>
-                <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-foreground">
+              <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-foreground">
                   {filledSections}
                 </span>
               </div>
               <span className="text-[10px] font-mono text-muted-foreground mt-2 tracking-wider">SECTIONS</span>
-              <span className="text-[10px] text-muted-foreground">{filledSections}/{sections.length}</span>
+              <span className="text-[10px] text-muted-foreground">{filledSections}/{requiredSections.length}</span>
             </div>
 
             {/* Evidence Counter */}
