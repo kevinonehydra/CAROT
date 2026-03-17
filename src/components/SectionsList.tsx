@@ -15,6 +15,7 @@ interface SectionsListProps {
   mediaFiles: MediaFile[];
   onSelect: (section: AuditSection) => void;
   onCapture: (section: AuditSection) => void;
+  onToggleRequired?: (sectionId: string, notRequired: boolean) => void;
 }
 
 // Category definitions with icons and section IDs
