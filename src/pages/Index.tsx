@@ -7,6 +7,8 @@ import { useAuth } from '@/lib/auth-context';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
+import { useOnboardingTour } from '@/hooks/use-onboarding-tour';
+import '@/styles/tour.css';
 import {
   DropdownMenu,
   DropdownMenuContent,
