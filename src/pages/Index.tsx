@@ -232,6 +232,20 @@ const Dashboard = () => {
           </div>
         </div>
       </main>
+
+      <footer className="border-t border-border py-4">
+        <p className="text-center text-[10px] font-mono text-muted-foreground/60 tracking-wider">
+          Engineered by{' '}
+          <a
+            href="https://www.linkedin.com/in/kevin-c-667ab8176/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary/70 hover:text-primary transition-colors"
+          >
+            Kevin Chabangu
+          </a>
+        </p>
+      </footer>
     </div>
   );
 };
