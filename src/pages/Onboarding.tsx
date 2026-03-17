@@ -4,10 +4,11 @@ import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Building2, ArrowRight, Loader2 } from 'lucide-react';
+import { Building2, ArrowRight, Loader2, UserCheck } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth-context';
 import { useToast } from '@/hooks/use-toast';
+import { useQuery } from '@tanstack/react-query';
 
 const Onboarding = () => {
   const [orgName, setOrgName] = useState('');
@@ -16,12 +17,54 @@ const Onboarding = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
 
+  // Check if user has a pending invitation
+  const { data: invitation, isLoading: checkingInvite } = useQuery({
+    queryKey: ['my-invitation', user?.email],
+    queryFn: async () => {
+      if (!user?.email) return null;
+      const { data } = await supabase
+        .from('invitations')
+        .select('*, organizations(name)')
+        .eq('status', 'pending')
+        .limit(1)
+        .maybeSingle();
+      return data;
+    },
+    enabled: !!user?.email,
+  });
+
+  const handleAcceptInvite = async () => {
+    if (!user || !invitation) return;
+    setLoading(true);
+
+    // Link profile to the invited org
+    const { error: profileError } = await supabase
+      .from('profiles')
+      .update({ organization_id: invitation.organization_id })
+      .eq('user_id', user.id);
+
+    if (profileError) {
+      toast({ title: 'Error', description: profileError.message, variant: 'destructive' });
+      setLoading(false);
+      return;
+    }
+
+    // Mark invitation as accepted
+    await supabase
+      .from('invitations')
+      .update({ status: 'accepted' })
+      .eq('id', invitation.id);
+
+    await refreshProfile();
+    setLoading(false);
+    navigate('/', { replace: true });
+  };
+
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
     setLoading(true);
 
-    // Create org
     const { data: org, error: orgError } = await supabase
       .from('organizations')
       .insert({ name: orgName, created_by: user.id })
@@ -34,7 +77,6 @@ const Onboarding = () => {
       return;
     }
 
-    // Link profile to org
     const { error: profileError } = await supabase
       .from('profiles')
       .update({ organization_id: org.id })
@@ -46,11 +88,46 @@ const Onboarding = () => {
       return;
     }
 
-    // Admin role is now auto-assigned by database trigger when org is linked
     await refreshProfile();
     setLoading(false);
     navigate('/', { replace: true });
   };
+
+  if (checkingInvite) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-6 h-6 text-primary animate-spin" />
+      </div>
+    );
+  }
+
+  // Show accept invitation view if user has a pending invite
+  if (invitation) {
+    const orgName = (invitation as any).organizations?.name || 'an organization';
+    return (
+      <div className="min-h-screen bg-background bg-grid flex items-center justify-center p-6">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md space-y-8">
+          <div className="text-center">
+            <div className="w-14 h-14 rounded-xl bg-primary/20 flex items-center justify-center mx-auto mb-4 glow-primary">
+              <UserCheck className="w-7 h-7 text-primary" />
+            </div>
+            <h2 className="font-mono text-xl font-bold text-foreground">You've Been Invited</h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              You've been invited to join <span className="text-foreground font-medium">{orgName}</span>
+            </p>
+          </div>
+
+          <Button
+            onClick={handleAcceptInvite}
+            disabled={loading}
+            className="w-full gap-2 font-mono text-xs h-11"
+          >
+            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <>Join Organization <ArrowRight className="w-3.5 h-3.5" /></>}
+          </Button>
+        </motion.div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background bg-grid flex items-center justify-center p-6">
