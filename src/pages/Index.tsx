@@ -21,6 +21,7 @@ import {
 const Dashboard = () => {
   const navigate = useNavigate();
   const { user, profile, signOut } = useAuth();
+  useOnboardingTour();
 
   const { data: audits = [] } = useQuery({
     queryKey: ['audits'],
