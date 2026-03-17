@@ -113,7 +113,8 @@ export function SectionsList({ sections, mediaFiles, onSelect, onCapture, onTogg
 
         if (categorySections.length === 0) return null;
 
-        const filledCount = categorySections.filter(s =>
+        const requiredSections = categorySections.filter(s => !(s as any).notRequired);
+        const filledCount = requiredSections.filter(s =>
           s.subsections.some(sub => sub.content.trim() !== '')
         ).length;
         const totalEvidence = categorySections.reduce((sum, s) => {
@@ -121,7 +122,7 @@ export function SectionsList({ sections, mediaFiles, onSelect, onCapture, onTogg
         }, 0);
         const isExpanded = expandedCategories.has(category.name);
         const CategoryIcon = category.icon;
-        const progress = categorySections.length > 0 ? (filledCount / categorySections.length) * 100 : 0;
+        const progress = requiredSections.length > 0 ? (filledCount / requiredSections.length) * 100 : 0;
 
         return (
           <motion.div
