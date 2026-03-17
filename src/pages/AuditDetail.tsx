@@ -91,7 +91,8 @@ const AuditDetail = () => {
   }
 
   const sections = audit.sections as any as AuditSection[];
-  const filledSections = sections.filter(s =>
+  const requiredSections = sections.filter(s => !(s as any).notRequired);
+  const filledSections = requiredSections.filter(s =>
     s.subsections.some(sub => sub.content.trim() !== '')
   ).length;
 
