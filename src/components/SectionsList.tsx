@@ -86,7 +86,7 @@ const SECTION_CATEGORIES = [
   },
 ];
 
-export function SectionsList({ sections, mediaFiles, onSelect, onCapture }: SectionsListProps) {
+export function SectionsList({ sections, mediaFiles, onSelect, onCapture, onToggleRequired }: SectionsListProps) {
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
     new Set(SECTION_CATEGORIES.map(c => c.name))
   );
