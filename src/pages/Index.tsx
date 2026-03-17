@@ -98,7 +98,7 @@ const Dashboard = () => {
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8">
+                <Button id="tour-user-menu" variant="ghost" size="icon" className="h-8 w-8">
                   <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20">
                     <User className="w-3 h-3 text-primary" />
                   </div>
