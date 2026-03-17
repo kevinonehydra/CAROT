@@ -221,6 +221,7 @@ const AuditDetail = () => {
           mediaFiles={mediaFiles}
           onSelect={setActiveSection}
           onCapture={setCaptureSection}
+          onToggleRequired={handleToggleRequired}
         />
       </main>
 

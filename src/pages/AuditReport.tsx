@@ -200,7 +200,7 @@ const AuditReport = () => {
         )}
 
         {/* Audit Sections */}
-        {sections.map(section => {
+        {sections.filter(s => !(s as any).notRequired).map(section => {
           const obs = section.subsections.find(s => s.type === 'observations');
           const risk = section.subsections.find(s => s.type === 'risk-assessment');
           const shortTerm = section.subsections.find(s => s.type === 'short-term');
