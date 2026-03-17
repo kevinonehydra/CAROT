@@ -164,7 +164,7 @@ const AuditDetail = () => {
                     stroke="hsl(var(--primary))"
                     strokeWidth="3"
                     strokeLinecap="round"
-                    strokeDasharray={`${(filledSections / sections.length) * 125.6} 125.6`}
+                    strokeDasharray={`${(requiredSections.length > 0 ? filledSections / requiredSections.length : 0) * 125.6} 125.6`}
                   />
                 </svg>
               <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-foreground">
