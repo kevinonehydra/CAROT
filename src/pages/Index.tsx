@@ -92,7 +92,7 @@ const Dashboard = () => {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Button onClick={() => navigate('/audit/new')} size="sm" className="gap-1.5 font-mono text-[11px] h-8 px-3">
+            <Button id="tour-new-audit" onClick={() => navigate('/audit/new')} size="sm" className="gap-1.5 font-mono text-[11px] h-8 px-3">
               <Plus className="w-3 h-3" />
               New Audit
             </Button>
