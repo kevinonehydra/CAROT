@@ -15,6 +15,7 @@ interface SectionsListProps {
   mediaFiles: MediaFile[];
   onSelect: (section: AuditSection) => void;
   onCapture: (section: AuditSection) => void;
+  onToggleRequired?: (sectionId: string, notRequired: boolean) => void;
 }
 
 // Category definitions with icons and section IDs
@@ -85,7 +86,7 @@ const SECTION_CATEGORIES = [
   },
 ];
 
-export function SectionsList({ sections, mediaFiles, onSelect, onCapture }: SectionsListProps) {
+export function SectionsList({ sections, mediaFiles, onSelect, onCapture, onToggleRequired }: SectionsListProps) {
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
     new Set(SECTION_CATEGORIES.map(c => c.name))
   );
@@ -112,7 +113,8 @@ export function SectionsList({ sections, mediaFiles, onSelect, onCapture }: Sect
 
         if (categorySections.length === 0) return null;
 
-        const filledCount = categorySections.filter(s =>
+        const requiredSections = categorySections.filter(s => !(s as any).notRequired);
+        const filledCount = requiredSections.filter(s =>
           s.subsections.some(sub => sub.content.trim() !== '')
         ).length;
         const totalEvidence = categorySections.reduce((sum, s) => {
@@ -120,7 +122,7 @@ export function SectionsList({ sections, mediaFiles, onSelect, onCapture }: Sect
         }, 0);
         const isExpanded = expandedCategories.has(category.name);
         const CategoryIcon = category.icon;
-        const progress = categorySections.length > 0 ? (filledCount / categorySections.length) * 100 : 0;
+        const progress = requiredSections.length > 0 ? (filledCount / requiredSections.length) * 100 : 0;
 
         return (
           <motion.div
@@ -141,7 +143,7 @@ export function SectionsList({ sections, mediaFiles, onSelect, onCapture }: Sect
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-semibold text-foreground">{category.name}</span>
                   <span className="text-[10px] font-mono text-muted-foreground">
-                    {filledCount}/{categorySections.length}
+                    {filledCount}/{requiredSections.length}
                   </span>
                 </div>
                 {/* Progress bar */}
@@ -178,6 +180,7 @@ export function SectionsList({ sections, mediaFiles, onSelect, onCapture }: Sect
                 >
                   <div className="px-3 pb-3 space-y-1">
                     {categorySections.map((section) => {
+                      const isNotRequired = !!(section as any).notRequired;
                       const hasFilled = section.subsections.some(s => s.content.trim() !== '');
                       const sectionEvidence = mediaFiles.filter(m => m.sectionId === section.id).length;
                       const filledSubs = section.subsections.filter(s => s.content.trim() !== '').length;
@@ -187,13 +190,19 @@ export function SectionsList({ sections, mediaFiles, onSelect, onCapture }: Sect
                         <div
                           key={section.id}
                           className={`rounded-lg p-3 flex items-center gap-3 transition-all duration-150 cursor-pointer group
-                            ${hasFilled
-                              ? 'bg-muted/20 border border-emerald-400/10 hover:border-emerald-400/30'
-                              : 'bg-muted/10 border border-transparent hover:border-primary/20 hover:bg-muted/20'
+                            ${isNotRequired
+                              ? 'bg-muted/5 border border-dashed border-border/50 opacity-50'
+                              : hasFilled
+                                ? 'bg-muted/20 border border-emerald-400/10 hover:border-emerald-400/30'
+                                : 'bg-muted/10 border border-transparent hover:border-primary/20 hover:bg-muted/20'
                             }`}
-                          onClick={() => onSelect(section)}
+                          onClick={() => !isNotRequired && onSelect(section)}
                         >
-                          {hasFilled ? (
+                          {isNotRequired ? (
+                            <div className="w-4 h-4 rounded-full border border-muted-foreground/30 shrink-0 flex items-center justify-center">
+                              <span className="text-[8px] text-muted-foreground">—</span>
+                            </div>
+                          ) : hasFilled ? (
                             <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
                           ) : (
                             <Circle className="w-4 h-4 text-muted-foreground/40 shrink-0" />
@@ -202,31 +211,58 @@ export function SectionsList({ sections, mediaFiles, onSelect, onCapture }: Sect
                           <div className="flex-1 min-w-0">
                             <div className="flex items-baseline gap-2">
                               <span className="font-mono text-[10px] text-muted-foreground/60">{section.number}</span>
-                              <span className="text-[13px] font-medium text-foreground truncate block">
+                              <span className={`text-[13px] font-medium truncate block ${isNotRequired ? 'text-muted-foreground line-through' : 'text-foreground'}`}>
                                 {section.title}
                               </span>
-                            </div>
-                            <div className="flex items-center gap-3 mt-1">
-                              <span className="text-[10px] text-muted-foreground">
-                                {filledSubs}/{totalSubs} fields
-                              </span>
-                              {sectionEvidence > 0 && (
-                                <span className="text-[10px] text-muted-foreground">
-                                  📎 {sectionEvidence} evidence
-                                </span>
+                              {isNotRequired && (
+                                <span className="text-[9px] font-mono text-muted-foreground bg-muted/30 px-1.5 py-0.5 rounded">N/R</span>
                               )}
                             </div>
+                            {!isNotRequired && (
+                              <div className="flex items-center gap-3 mt-1">
+                                <span className="text-[10px] text-muted-foreground">
+                                  {filledSubs}/{totalSubs} fields
+                                </span>
+                                {sectionEvidence > 0 && (
+                                  <span className="text-[10px] text-muted-foreground">
+                                    📎 {sectionEvidence} evidence
+                                  </span>
+                                )}
+                              </div>
+                            )}
                           </div>
 
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={(e) => { e.stopPropagation(); onCapture(section); }}
-                            className="shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
-                          >
-                            <Camera className="w-3.5 h-3.5" />
-                          </Button>
-                          <ChevronRight className="w-4 h-4 text-muted-foreground/30 group-hover:text-foreground shrink-0 transition-colors" />
+                          {onToggleRequired && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onToggleRequired(section.id, !isNotRequired);
+                              }}
+                              className={`shrink-0 text-[9px] font-mono px-2 h-7 ${
+                                isNotRequired
+                                  ? 'opacity-100 text-primary hover:text-primary'
+                                  : 'opacity-0 group-hover:opacity-100 text-muted-foreground'
+                              } transition-opacity`}
+                            >
+                              {isNotRequired ? 'Restore' : 'N/R'}
+                            </Button>
+                          )}
+
+                          {!isNotRequired && (
+                            <>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={(e) => { e.stopPropagation(); onCapture(section); }}
+                                className="shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                              >
+                                <Camera className="w-3.5 h-3.5" />
+                              </Button>
+                              <ChevronRight className="w-4 h-4 text-muted-foreground/30 group-hover:text-foreground shrink-0 transition-colors" />
+                            </>
+                          )}
                         </div>
                       );
                     })}
