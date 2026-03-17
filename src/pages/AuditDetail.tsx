@@ -110,6 +110,15 @@ const AuditDetail = () => {
     updateSectionMutation.mutate({ sectionId, subsectionId, content });
   };
 
+  const handleToggleRequired = async (sectionId: string, notRequired: boolean) => {
+    if (!audit) return;
+    const updatedSections = (audit.sections as any[]).map((s: any) =>
+      s.id === sectionId ? { ...s, notRequired } : s
+    );
+    await supabase.from('audits').update({ sections: updatedSections }).eq('id', audit.id);
+    queryClient.invalidateQueries({ queryKey: ['audit', id] });
+  };
+
   if (activeSection) {
     return (
       <SectionEditor
