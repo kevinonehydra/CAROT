@@ -186,7 +186,8 @@ const Dashboard = () => {
         </motion.div>
 
         {/* Audits List */}
-        <div id="audits-section">
+        <div id="audits-section" className="tour-audits-wrapper">
+          <div id="tour-audits-list">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-[10px] font-mono font-semibold text-muted-foreground tracking-[0.2em] uppercase">
               Recent Audits
