@@ -113,11 +113,8 @@ const Auth = () => {
         >
           {/* Mobile logo */}
           <div className="lg:hidden flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center glow-primary">
-              <Shield className="w-5 h-5 text-primary" />
-            </div>
             <div>
-              <h1 className="font-mono text-lg font-bold text-foreground">DC AUDIT</h1>
+              <h1 className="font-mono text-lg font-bold text-foreground">TIVA</h1>
               <p className="text-[10px] font-mono text-muted-foreground">Enterprise Auditing Platform</p>
             </div>
           </div>
