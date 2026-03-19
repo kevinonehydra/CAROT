@@ -101,6 +101,13 @@ const Auth = () => {
               </div>
             ))}
           </div>
+          <Button
+            variant="ghost"
+            onClick={() => navigate('/about')}
+            className="mt-8 font-mono text-xs text-muted-foreground hover:text-primary"
+          >
+            Learn more about TIVA →
+          </Button>
         </motion.div>
       </div>
 
