@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, Shield, Target, Users, Layers, BarChart3, Zap } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Shield, Target, Users, Layers, BarChart3, Zap, Clock, FileOutput, TrendingUp } from 'lucide-react';
 
 const fadeUp = {
   initial: { opacity: 0, y: 20 },
