@@ -90,6 +90,9 @@ const About = () => {
                 Start Your Free Trial <ArrowRight className="w-3.5 h-3.5" />
               </Button>
             </div>
+            <div className="flex items-center justify-center pt-4">
+              <PageNarrator text={ABOUT_PAGE_TEXT} />
+            </div>
           </motion.div>
         </div>
       </section>
