@@ -101,6 +101,13 @@ const Auth = () => {
               </div>
             ))}
           </div>
+          <Button
+            variant="ghost"
+            onClick={() => navigate('/about')}
+            className="mt-8 font-mono text-xs text-muted-foreground hover:text-primary"
+          >
+            Learn more about TIVA →
+          </Button>
         </motion.div>
       </div>
 
@@ -112,11 +119,19 @@ const Auth = () => {
           className="w-full max-w-md space-y-8"
         >
           {/* Mobile logo */}
-          <div className="lg:hidden flex items-center gap-3 mb-4">
+          <div className="lg:hidden flex items-center justify-between mb-4">
             <div>
               <h1 className="font-mono text-lg font-bold text-foreground">TIVA</h1>
               <p className="text-[10px] font-mono text-muted-foreground">Enterprise Auditing Platform</p>
             </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => navigate('/about')}
+              className="font-mono text-[11px] text-muted-foreground hover:text-primary"
+            >
+              About
+            </Button>
           </div>
 
           <div>
