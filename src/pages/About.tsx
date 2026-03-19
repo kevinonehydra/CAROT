@@ -77,8 +77,8 @@ const About = () => {
           <motion.div {...fadeUp} className="text-center space-y-6">
             <SectionLabel>For Data Centre Auditors</SectionLabel>
             <h1 className="text-3xl md:text-5xl font-mono font-bold text-foreground leading-[1.15] tracking-tight">
-              Get From PO to{' '}
-              <span className="text-gradient-primary">Delivered Report — Faster</span>
+              Audit More.{' '}
+              <span className="text-gradient-primary">Admin Less.</span>
             </h1>
             <p className="text-base md:text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto">
               You receive the purchase order, mobilise to site, collect evidence, and deliver
