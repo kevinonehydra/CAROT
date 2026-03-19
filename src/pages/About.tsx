@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, Shield, Target, Users, Layers, BarChart3, Zap } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Shield, Target, Users, Layers, BarChart3, Zap, Clock, FileOutput, TrendingUp } from 'lucide-react';
 
 const fadeUp = {
   initial: { opacity: 0, y: 20 },
@@ -171,36 +171,36 @@ const About = () => {
         </div>
       </section>
 
-      {/* Who This Is For */}
+      {/* Speed / Output Acceleration */}
       <section className="py-20 md:py-28 border-b border-border/30">
         <div className="container max-w-4xl">
           <motion.div {...fadeUp} className="mb-12">
-            <SectionLabel>Who This Is For</SectionLabel>
+            <SectionLabel>Speed</SectionLabel>
             <SectionHeading>
-              Built for Teams That Deliver Critical Infrastructure
+              From Evidence to Audit-Ready Output — Faster
             </SectionHeading>
+            <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
+              The biggest bottleneck in audit delivery isn't the assessment itself — it's the weeks
+              spent collecting evidence, structuring documentation, and manually compiling reports.
+              TIVA compresses that timeline.
+            </p>
           </motion.div>
-          <motion.div {...staggerContainer} className="grid sm:grid-cols-2 gap-4">
+          <motion.div {...staggerContainer} className="grid sm:grid-cols-3 gap-4">
             {[
               {
-                icon: Shield,
-                title: 'Data Centre Owners',
-                desc: 'Preparing facilities for Uptime Institute Tier Certification or TIA-942 compliance validation.',
+                icon: Clock,
+                title: 'Cut Preparation Time',
+                desc: 'Structured templates and automated evidence mapping replace weeks of manual document assembly.',
               },
               {
-                icon: Users,
-                title: 'Engineering Firms',
-                desc: 'Conducting independent audits, assessments, and certification readiness reviews for clients.',
+                icon: FileOutput,
+                title: 'Accelerate Report Delivery',
+                desc: 'Generate consistent, audit-ready reports directly from captured evidence — no more starting from blank documents.',
               },
               {
-                icon: Layers,
-                title: 'Infrastructure Developers',
-                desc: 'Building new facilities with certification requirements integrated from design through commissioning.',
-              },
-              {
-                icon: BarChart3,
-                title: 'Operations Teams',
-                desc: 'Maintaining ongoing compliance validation and operational readiness across facility portfolios.',
+                icon: TrendingUp,
+                title: 'Deliver More Audits',
+                desc: 'Remove the manual bottleneck so your team can take on more engagements without adding headcount.',
               },
             ].map((item, i) => (
               <motion.div
@@ -212,6 +212,81 @@ const About = () => {
                   <item.icon className="w-4.5 h-4.5 text-primary" />
                 </div>
                 <h3 className="font-mono text-sm font-semibold text-foreground">{item.title}</h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Who This Is For */}
+      <section className="py-20 md:py-28 border-b border-border/30 bg-card/30">
+        <div className="container max-w-4xl">
+          <motion.div {...fadeUp} className="mb-12">
+            <SectionLabel>Built For</SectionLabel>
+            <SectionHeading>
+              The Auditor's Operating System
+            </SectionHeading>
+            <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
+              TIVA is built for the person doing the work — the auditor, the engineer, the
+              compliance lead who needs to move from evidence to deliverable with speed and
+              precision.
+            </p>
+          </motion.div>
+
+          {/* Primary user — auditor/engineer */}
+          <motion.div {...fadeUp} className="mb-6">
+            <div className="bg-primary/5 border-2 border-primary/20 rounded-lg p-8 space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-md bg-primary/15 border border-primary/30 flex items-center justify-center">
+                  <Target className="w-5 h-5 text-primary" />
+                </div>
+                <div>
+                  <span className="text-[9px] font-mono font-semibold tracking-[0.2em] uppercase text-primary">Primary User</span>
+                  <h3 className="font-mono text-base font-bold text-foreground">Auditors & Engineers</h3>
+                </div>
+              </div>
+              <p className="text-sm text-foreground/80 leading-relaxed">
+                You collect evidence, evaluate infrastructure, and produce deliverables under
+                tight deadlines. TIVA gives you the structure to work faster — pre-built audit
+                frameworks, standards-mapped templates, and automated report generation so you
+                spend less time on formatting and more time on assessment.
+              </p>
+            </div>
+          </motion.div>
+
+          {/* Secondary audiences */}
+          <motion.div {...staggerContainer} className="grid sm:grid-cols-3 gap-4">
+            {[
+              {
+                icon: Shield,
+                title: 'DC Owners',
+                label: 'Stakeholder',
+                desc: 'Gain visibility into certification readiness across your facilities before engaging formal audit bodies.',
+              },
+              {
+                icon: Users,
+                title: 'Engineering Firms',
+                label: 'Stakeholder',
+                desc: 'Deliver more audits with consistent quality — scale your practice without proportionally scaling your team.',
+              },
+              {
+                icon: Layers,
+                title: 'Operators & Developers',
+                label: 'Stakeholder',
+                desc: 'Integrate compliance requirements from design through commissioning and into ongoing operations.',
+              },
+            ].map((item, i) => (
+              <motion.div
+                key={i}
+                {...staggerItem}
+                className="bg-background/60 border border-border/40 rounded-lg p-5 space-y-3"
+              >
+                <span className="text-[9px] font-mono text-muted-foreground tracking-[0.15em] uppercase">{item.label}</span>
+                <div className="flex items-center gap-2">
+                  <item.icon className="w-4 h-4 text-primary" />
+                  <h3 className="font-mono text-sm font-semibold text-foreground">{item.title}</h3>
+                </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
               </motion.div>
             ))}
