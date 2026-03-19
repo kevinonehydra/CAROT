@@ -262,7 +262,7 @@ const About = () => {
             {[
               { icon: Zap, title: 'Faster Turnaround', desc: 'Compress the time from site visit to delivered report. Spend your time on assessment, not administration.' },
               { icon: CheckCircle2, title: 'Consistent Quality', desc: 'Every engagement follows the same structured methodology. No more variance between auditors or between projects.' },
-              { icon: BarChart3, title: 'Fewer Surprises', desc: 'Catch compliance gaps before your client's formal certification assessment — not during it.' },
+              { icon: BarChart3, title: 'Fewer Surprises', desc: 'Catch compliance gaps before your client\u2019s formal certification assessment \u2014 not during it.' },
               { icon: TrendingUp, title: 'Scale Your Practice', desc: 'Deliver more audits with the same team. Each engagement takes less time, so you can take on more work.' },
             ].map((item, i) => (
               <motion.div
