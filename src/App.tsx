@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/lib/auth-context";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { AuditorRoute } from "@/components/AuditorRoute";
 import Index from "./pages/Index";
 import NewAudit from "./pages/NewAudit";
 import AuditDetail from "./pages/AuditDetail";
@@ -13,6 +14,9 @@ import AuditReport from "./pages/AuditReport";
 import Auth from "./pages/Auth";
 import ResetPassword from "./pages/ResetPassword";
 import Onboarding from "./pages/Onboarding";
+import PortalSelect from "./pages/PortalSelect";
+import AuditorGate from "./pages/AuditorGate";
+import AuditeeDashboard from "./pages/AuditeeDashboard";
 import NotFound from "./pages/NotFound";
 import About from "./pages/About";
 
