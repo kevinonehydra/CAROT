@@ -34,11 +34,15 @@ const App = () => (
             <Route path="/auth" element={<Auth />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/onboarding" element={<ProtectedRoute allowNoOrganization><Onboarding /></ProtectedRoute>} />
-            <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
-            <Route path="/audit/new" element={<ProtectedRoute><NewAudit /></ProtectedRoute>} />
-            <Route path="/audit/:id" element={<ProtectedRoute><AuditDetail /></ProtectedRoute>} />
-            <Route path="/audit/:id/report" element={<ProtectedRoute><AuditReport /></ProtectedRoute>} />
-            <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+            <Route path="/portal" element={<ProtectedRoute><PortalSelect /></ProtectedRoute>} />
+            <Route path="/auditor/gate" element={<ProtectedRoute><AuditorGate /></ProtectedRoute>} />
+            <Route path="/auditor/dashboard" element={<ProtectedRoute><AuditorRoute><Index /></AuditorRoute></ProtectedRoute>} />
+            <Route path="/audit/new" element={<ProtectedRoute><AuditorRoute><NewAudit /></AuditorRoute></ProtectedRoute>} />
+            <Route path="/audit/:id" element={<ProtectedRoute><AuditorRoute><AuditDetail /></AuditorRoute></ProtectedRoute>} />
+            <Route path="/audit/:id/report" element={<ProtectedRoute><AuditorRoute><AuditReport /></AuditorRoute></ProtectedRoute>} />
+            <Route path="/settings" element={<ProtectedRoute><AuditorRoute><Settings /></AuditorRoute></ProtectedRoute>} />
+            <Route path="/auditee" element={<ProtectedRoute><AuditeeDashboard /></ProtectedRoute>} />
+            <Route path="/" element={<ProtectedRoute><PortalSelect /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
