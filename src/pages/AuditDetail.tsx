@@ -172,6 +172,25 @@ const AuditDetail = () => {
         </div>
       </header>
 
+      {bulkState.running && (
+        <div className="bg-primary/10 border-b border-primary/20 px-4 py-2">
+          <div className="container max-w-3xl flex items-center gap-3">
+            <Loader2 className="w-4 h-4 animate-spin text-primary" />
+            <div className="flex-1">
+              <p className="text-xs font-mono text-primary">
+                AI Analyzing: {bulkState.current} ({bulkState.completed}/{bulkState.total})
+              </p>
+              <div className="w-full bg-muted rounded-full h-1.5 mt-1">
+                <div
+                  className="bg-primary h-1.5 rounded-full transition-all duration-500"
+                  style={{ width: `${bulkState.total > 0 ? (bulkState.completed / bulkState.total) * 100 : 0}%` }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       <main className="container max-w-3xl py-6 space-y-6">
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
           <h2 className="text-xl font-bold text-foreground tracking-tight">
