@@ -97,6 +97,15 @@ const AuditDetail = () => {
     s.subsections.some(sub => sub.content.trim() !== '')
   ).length;
 
+  const { state: bulkState, runBulkAnalysis } = useBulkAIAnalysis(audit.id);
+
+  const sectionsWithEvidenceNoContent = sections.filter(section => {
+    if ((section as any).notRequired) return false;
+    const hasEvidence = evidenceFiles.some(ef => ef.section_id === section.id);
+    const hasContent = section.subsections.some(sub => sub.content.trim() !== '');
+    return hasEvidence && !hasContent;
+  }).length;
+
   // Convert evidence files for legacy media format
   const mediaFiles = evidenceFiles.map((ef: any) => ({
     id: ef.id,
