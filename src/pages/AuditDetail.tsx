@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Camera, FileText, Shield } from 'lucide-react';
+import { ArrowLeft, Camera, FileText, Shield, Sparkles, Loader2 } from 'lucide-react';
 import { SectionsList } from '@/components/SectionsList';
 import { SectionEditor } from '@/components/SectionEditor';
 import { EvidenceCapture } from '@/components/EvidenceCapture';
@@ -10,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth-context';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { AuditSection } from '@/data/template-sections';
+import { useBulkAIAnalysis } from '@/hooks/use-bulk-ai-analysis';
 
 const AuditDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -96,6 +97,15 @@ const AuditDetail = () => {
     s.subsections.some(sub => sub.content.trim() !== '')
   ).length;
 
+  const { state: bulkState, runBulkAnalysis } = useBulkAIAnalysis(audit.id);
+
+  const sectionsWithEvidenceNoContent = sections.filter(section => {
+    if ((section as any).notRequired) return false;
+    const hasEvidence = evidenceFiles.some(ef => ef.section_id === section.id);
+    const hasContent = section.subsections.some(sub => sub.content.trim() !== '');
+    return hasEvidence && !hasContent;
+  }).length;
+
   // Convert evidence files for legacy media format
   const mediaFiles = evidenceFiles.map((ef: any) => ({
     id: ef.id,
@@ -139,12 +149,47 @@ const AuditDetail = () => {
             <ArrowLeft className="w-3.5 h-3.5" />
             Dashboard
           </Button>
-          <Button size="sm" onClick={() => navigate(`/audit/${audit.id}/report`)} className="gap-2 font-mono text-xs">
-            <FileText className="w-3.5 h-3.5" />
-            Generate Report
-          </Button>
+          <div className="flex gap-2">
+            {sectionsWithEvidenceNoContent > 0 && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => runBulkAnalysis(sections, evidenceFiles, audit.sections as any[])}
+                disabled={bulkState.running}
+                className="gap-2 font-mono text-xs border-primary/30 text-primary hover:bg-primary/10"
+              >
+                {bulkState.running ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                {bulkState.running
+                  ? `Analyzing ${bulkState.completed}/${bulkState.total}...`
+                  : `AI Analyze All (${sectionsWithEvidenceNoContent})`}
+              </Button>
+            )}
+            <Button size="sm" onClick={() => navigate(`/audit/${audit.id}/report`)} className="gap-2 font-mono text-xs">
+              <FileText className="w-3.5 h-3.5" />
+              Generate Report
+            </Button>
+          </div>
         </div>
       </header>
+
+      {bulkState.running && (
+        <div className="bg-primary/10 border-b border-primary/20 px-4 py-2">
+          <div className="container max-w-3xl flex items-center gap-3">
+            <Loader2 className="w-4 h-4 animate-spin text-primary" />
+            <div className="flex-1">
+              <p className="text-xs font-mono text-primary">
+                AI Analyzing: {bulkState.current} ({bulkState.completed}/{bulkState.total})
+              </p>
+              <div className="w-full bg-muted rounded-full h-1.5 mt-1">
+                <div
+                  className="bg-primary h-1.5 rounded-full transition-all duration-500"
+                  style={{ width: `${bulkState.total > 0 ? (bulkState.completed / bulkState.total) * 100 : 0}%` }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <main className="container max-w-3xl py-6 space-y-6">
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
