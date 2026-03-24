@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Camera, FileText, Shield } from 'lucide-react';
+import { ArrowLeft, Camera, FileText, Shield, Sparkles, Loader2 } from 'lucide-react';
 import { SectionsList } from '@/components/SectionsList';
 import { SectionEditor } from '@/components/SectionEditor';
 import { EvidenceCapture } from '@/components/EvidenceCapture';
@@ -10,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth-context';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { AuditSection } from '@/data/template-sections';
+import { useBulkAIAnalysis } from '@/hooks/use-bulk-ai-analysis';
 
 const AuditDetail = () => {
   const { id } = useParams<{ id: string }>();
