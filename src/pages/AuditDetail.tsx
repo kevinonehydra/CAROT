@@ -19,6 +19,7 @@ const AuditDetail = () => {
   const queryClient = useQueryClient();
   const [activeSection, setActiveSection] = useState<AuditSection | null>(null);
   const [captureSection, setCaptureSection] = useState<AuditSection | null>(null);
+  const { state: bulkState, runBulkAnalysis } = useBulkAIAnalysis(id || '');
 
   const { data: audit, isLoading } = useQuery({
     queryKey: ['audit', id],
@@ -97,7 +98,7 @@ const AuditDetail = () => {
     s.subsections.some(sub => sub.content.trim() !== '')
   ).length;
 
-  const { state: bulkState, runBulkAnalysis } = useBulkAIAnalysis(audit.id);
+  
 
   const sectionsWithEvidenceNoContent = sections.filter(section => {
     if ((section as any).notRequired) return false;
