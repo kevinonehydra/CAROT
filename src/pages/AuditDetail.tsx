@@ -149,10 +149,26 @@ const AuditDetail = () => {
             <ArrowLeft className="w-3.5 h-3.5" />
             Dashboard
           </Button>
-          <Button size="sm" onClick={() => navigate(`/audit/${audit.id}/report`)} className="gap-2 font-mono text-xs">
-            <FileText className="w-3.5 h-3.5" />
-            Generate Report
-          </Button>
+          <div className="flex gap-2">
+            {sectionsWithEvidenceNoContent > 0 && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => runBulkAnalysis(sections, evidenceFiles, audit.sections as any[])}
+                disabled={bulkState.running}
+                className="gap-2 font-mono text-xs border-primary/30 text-primary hover:bg-primary/10"
+              >
+                {bulkState.running ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                {bulkState.running
+                  ? `Analyzing ${bulkState.completed}/${bulkState.total}...`
+                  : `AI Analyze All (${sectionsWithEvidenceNoContent})`}
+              </Button>
+            )}
+            <Button size="sm" onClick={() => navigate(`/audit/${audit.id}/report`)} className="gap-2 font-mono text-xs">
+              <FileText className="w-3.5 h-3.5" />
+              Generate Report
+            </Button>
+          </div>
         </div>
       </header>
 
