@@ -199,8 +199,8 @@ serve(async (req) => {
     let findings: any;
 
     if (aiEndpointUrl) {
-      // ── SELF-HOSTED MODE (Ollama / LLaVA) ──
-      console.log(`Using self-hosted AI at: ${aiEndpointUrl}`);
+      // ── SELF-HOSTED MODE (Ollama / LLaVA) — with fallback ──
+      console.log(`Trying self-hosted AI at: ${aiEndpointUrl}`);
       const aiApiKey = Deno.env.get("AI_API_KEY");
 
       // Convert image URLs to base64 for Ollama
@@ -212,10 +212,25 @@ serve(async (req) => {
         }
       }
 
-      findings = await callOllama(aiEndpointUrl, systemPrompt, userText, base64Images, aiApiKey);
+      try {
+        findings = await callOllama(aiEndpointUrl, systemPrompt, userText, base64Images, aiApiKey);
+      } catch (ollamaErr: any) {
+        console.warn(`Ollama failed (${ollamaErr.message}), falling back to Lovable AI`);
+        // Fall through to Lovable AI
+        const userContent: any[] = [{ type: "text", text: userText }];
+        if (evidenceUrls && evidenceUrls.length > 0) {
+          for (const url of evidenceUrls.slice(0, 10)) {
+            userContent.push({ type: "image_url", image_url: { url } });
+          }
+        }
+        if (!evidenceUrls || evidenceUrls.length === 0) {
+          userContent.push({ type: "text", text: "No visual evidence provided." });
+        }
+        findings = await callLovableAI(systemPrompt, userContent);
+      }
     } else {
-      // ── LOVABLE AI MODE (development/testing) ──
-      console.log("Using Lovable AI gateway (dev mode)");
+      // ── LOVABLE AI MODE ──
+      console.log("Using Lovable AI gateway");
 
       const userContent: any[] = [{ type: "text", text: userText }];
       if (evidenceUrls && evidenceUrls.length > 0) {
@@ -223,7 +238,7 @@ serve(async (req) => {
           userContent.push({ type: "image_url", image_url: { url } });
         }
       }
-      if (evidenceUrls?.length === 0 || !evidenceUrls) {
+      if (!evidenceUrls || evidenceUrls.length === 0) {
         userContent.push({ type: "text", text: "No visual evidence provided." });
       }
 
