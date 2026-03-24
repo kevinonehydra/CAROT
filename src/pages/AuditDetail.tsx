@@ -97,7 +97,7 @@ const AuditDetail = () => {
     s.subsections.some(sub => sub.content.trim() !== '')
   ).length;
 
-  const { state: bulkState, runBulkAnalysis } = useBulkAIAnalysis(audit.id);
+  
 
   const sectionsWithEvidenceNoContent = sections.filter(section => {
     if ((section as any).notRequired) return false;
