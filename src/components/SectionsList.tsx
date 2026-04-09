@@ -5,7 +5,7 @@ import {
   Camera, CheckCircle, Circle, ChevronRight, ChevronDown,
   MapPin, Shield, Building2, Zap, Fuel, Droplets, Flame,
   Thermometer, DoorOpen, Server, Wrench, Truck, Package,
-  Monitor, Lock, BatteryCharging, CircuitBoard, Wind
+  Monitor, Lock, BatteryCharging, CircuitBoard, Wind, Puzzle
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState } from 'react';
