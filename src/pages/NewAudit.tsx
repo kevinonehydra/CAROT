@@ -250,6 +250,32 @@ const NewAudit = () => {
               ))}
             </div>
 
+            {/* Custom sections */}
+            {customSections.length > 0 && (
+              <div className="space-y-2">
+                <h3 className="font-mono text-xs text-muted-foreground tracking-widest uppercase">Custom Sections</h3>
+                {customSections.map(cs => (
+                  <div
+                    key={cs.id}
+                    className="flex items-center gap-3 p-3 rounded-lg border border-accent/40 bg-accent/5"
+                  >
+                    <span className="font-mono text-xs text-foreground flex-1">{cs.title}</span>
+                    <span className="text-[10px] text-muted-foreground">{cs.subsectionTypes.length} fields</span>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-6 w-6 shrink-0"
+                      onClick={() => removeCustomSection(cs.id)}
+                    >
+                      <X className="w-3 h-3" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <AddCustomSection onAdd={handleAddCustom} />
+
             <div className="flex gap-3">
               <Button variant="outline" onClick={() => setSelectedSections(TEMPLATE_SECTIONS.map(t => t.id))} className="flex-1 font-mono text-xs">
                 Select All
