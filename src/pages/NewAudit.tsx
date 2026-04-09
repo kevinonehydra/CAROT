@@ -5,11 +5,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ArrowLeft, ArrowRight, Building2, MapPin, User, Hash, Loader2, LocateFixed } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Building2, MapPin, User, Hash, Loader2, LocateFixed, X } from 'lucide-react';
 import { TEMPLATE_SECTIONS } from '@/data/template-sections';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth-context';
 import { useToast } from '@/hooks/use-toast';
+import { AddCustomSection, type CustomSectionData } from '@/components/AddCustomSection';
 
 const NewAudit = () => {
   const navigate = useNavigate();
