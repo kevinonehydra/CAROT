@@ -51,6 +51,7 @@ export const TEMPLATE_SECTIONS: Omit<AuditSection, 'subsections'>[] = [
   { id: 'pre-action', number: 30, title: 'Pre-Action Fire Suppression Area' },
   { id: 'fire-pump', number: 31, title: 'Fire Pump House' },
   { id: 'fire-cylinder', number: 32, title: 'Fire Suppression Cylinder Area' },
+  { id: 'distribution-boards-room', number: 33, title: 'Distribution Boards Room' },
 ];
 
 export function createEmptySection(template: Omit<AuditSection, 'subsections'>): AuditSection {
