@@ -131,6 +131,34 @@ const AuditDetail = () => {
     queryClient.invalidateQueries({ queryKey: ['audit', id] });
   };
 
+  const SUBSECTION_LABELS: Record<string, string> = {
+    'observations': 'Site Observations',
+    'risk-assessment': 'Risk Assessment',
+    'short-term': 'Short-Term Recommendations',
+    'long-term': 'Medium to Long-Term Recommendations',
+    'summary': 'Overall Summary',
+  };
+
+  const handleAddCustomSection = async (customSection: CustomSectionData) => {
+    if (!audit) return;
+    const newSection = {
+      id: customSection.id,
+      number: 100 + (audit.sections as any[]).filter((s: any) => s.isCustom).length,
+      title: customSection.title,
+      isCustom: true,
+      subsections: customSection.subsectionTypes.map(type => ({
+        id: `${customSection.id}-${type}`,
+        title: SUBSECTION_LABELS[type] || type,
+        type,
+        content: '',
+        evidence: [],
+      })),
+    };
+    const updatedSections = [...(audit.sections as any[]), newSection];
+    await supabase.from('audits').update({ sections: updatedSections }).eq('id', audit.id);
+    queryClient.invalidateQueries({ queryKey: ['audit', id] });
+  };
+
   if (activeSection) {
     return (
       <SectionEditor
