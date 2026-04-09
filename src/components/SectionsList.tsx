@@ -123,7 +123,7 @@ export function SectionsList({ sections, mediaFiles, onSelect, onCapture, onTogg
         TIVA Audit Sections
       </h3>
 
-      {SECTION_CATEGORIES.map((category) => {
+      {categories.map((category) => {
         const categorySections = category.sectionIds
           .map(id => sections.find(s => s.id === id))
           .filter(Boolean) as AuditSection[];
