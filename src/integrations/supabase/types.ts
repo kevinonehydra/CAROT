@@ -123,6 +123,36 @@ export type Database = {
           },
         ]
       }
+      custom_sections: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          organization_id: string
+          subsection_types: string[]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          id?: string
+          organization_id: string
+          subsection_types?: string[]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          organization_id?: string
+          subsection_types?: string[]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       email_send_log: {
         Row: {
           created_at: string
