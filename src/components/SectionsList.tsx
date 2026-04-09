@@ -5,7 +5,7 @@ import {
   Camera, CheckCircle, Circle, ChevronRight, ChevronDown,
   MapPin, Shield, Building2, Zap, Fuel, Droplets, Flame,
   Thermometer, DoorOpen, Server, Wrench, Truck, Package,
-  Monitor, Lock, BatteryCharging, CircuitBoard, Wind
+  Monitor, Lock, BatteryCharging, CircuitBoard, Wind, Puzzle
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState } from 'react';
@@ -86,9 +86,26 @@ const SECTION_CATEGORIES = [
   },
 ];
 
+function getCategoriesForSections(sections: AuditSection[]) {
+  const customSections = sections.filter(s => (s as any).isCustom);
+  const categories = [...SECTION_CATEGORIES];
+  if (customSections.length > 0) {
+    categories.push({
+      name: 'Custom Sections',
+      icon: Puzzle,
+      color: 'text-indigo-400',
+      bgColor: 'bg-indigo-400/10',
+      borderColor: 'border-indigo-400/20',
+      sectionIds: customSections.map(s => s.id),
+    });
+  }
+  return categories;
+}
+
 export function SectionsList({ sections, mediaFiles, onSelect, onCapture, onToggleRequired }: SectionsListProps) {
+  const categories = getCategoriesForSections(sections);
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
-    new Set(SECTION_CATEGORIES.map(c => c.name))
+    new Set(categories.map(c => c.name))
   );
 
   const toggleCategory = (name: string) => {
@@ -106,7 +123,7 @@ export function SectionsList({ sections, mediaFiles, onSelect, onCapture, onTogg
         TIVA Audit Sections
       </h3>
 
-      {SECTION_CATEGORIES.map((category) => {
+      {categories.map((category) => {
         const categorySections = category.sectionIds
           .map(id => sections.find(s => s.id === id))
           .filter(Boolean) as AuditSection[];

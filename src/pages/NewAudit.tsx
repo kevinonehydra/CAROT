@@ -5,11 +5,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ArrowLeft, ArrowRight, Building2, MapPin, User, Hash, Loader2, LocateFixed } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Building2, MapPin, User, Hash, Loader2, LocateFixed, X } from 'lucide-react';
 import { TEMPLATE_SECTIONS } from '@/data/template-sections';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth-context';
 import { useToast } from '@/hooks/use-toast';
+import { AddCustomSection, type CustomSectionData } from '@/components/AddCustomSection';
 
 const NewAudit = () => {
   const navigate = useNavigate();
@@ -52,6 +53,7 @@ const NewAudit = () => {
   const [selectedSections, setSelectedSections] = useState<string[]>(
     TEMPLATE_SECTIONS.map(t => t.id)
   );
+  const [customSections, setCustomSections] = useState<CustomSectionData[]>([]);
 
   const toggleSection = (id: string) => {
     setSelectedSections(prev =>
@@ -59,12 +61,28 @@ const NewAudit = () => {
     );
   };
 
+  const handleAddCustom = (section: CustomSectionData) => {
+    setCustomSections(prev => [...prev, section]);
+  };
+
+  const removeCustomSection = (id: string) => {
+    setCustomSections(prev => prev.filter(s => s.id !== id));
+  };
+
   const handleCreate = async () => {
     if (!user || !profile?.organization_id) return;
     setLoading(true);
 
     // Build sections JSON from template
-    const sections = TEMPLATE_SECTIONS
+    const SUBSECTION_LABELS: Record<string, string> = {
+      'observations': 'Site Observations',
+      'risk-assessment': 'Risk Assessment',
+      'short-term': 'Short-Term Recommendations',
+      'long-term': 'Medium to Long-Term Recommendations',
+      'summary': 'Overall Summary',
+    };
+
+    const templateSections = TEMPLATE_SECTIONS
       .filter(t => selectedSections.includes(t.id))
       .map(t => ({
         id: t.id,
@@ -78,6 +96,22 @@ const NewAudit = () => {
           { id: `${t.id}-summary`, title: 'Overall Summary', type: 'summary', content: '', evidence: [] },
         ],
       }));
+
+    const customSectionsMapped = customSections.map((cs, idx) => ({
+      id: cs.id,
+      number: 100 + idx,
+      title: cs.title,
+      isCustom: true,
+      subsections: cs.subsectionTypes.map(type => ({
+        id: `${cs.id}-${type}`,
+        title: SUBSECTION_LABELS[type] || type,
+        type,
+        content: '',
+        evidence: [],
+      })),
+    }));
+
+    const sections = [...templateSections, ...customSectionsMapped];
 
     const { data, error } = await supabase
       .from('audits')
@@ -215,6 +249,32 @@ const NewAudit = () => {
                 </label>
               ))}
             </div>
+
+            {/* Custom sections */}
+            {customSections.length > 0 && (
+              <div className="space-y-2">
+                <h3 className="font-mono text-xs text-muted-foreground tracking-widest uppercase">Custom Sections</h3>
+                {customSections.map(cs => (
+                  <div
+                    key={cs.id}
+                    className="flex items-center gap-3 p-3 rounded-lg border border-accent/40 bg-accent/5"
+                  >
+                    <span className="font-mono text-xs text-foreground flex-1">{cs.title}</span>
+                    <span className="text-[10px] text-muted-foreground">{cs.subsectionTypes.length} fields</span>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-6 w-6 shrink-0"
+                      onClick={() => removeCustomSection(cs.id)}
+                    >
+                      <X className="w-3 h-3" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <AddCustomSection onAdd={handleAddCustom} />
 
             <div className="flex gap-3">
               <Button variant="outline" onClick={() => setSelectedSections(TEMPLATE_SECTIONS.map(t => t.id))} className="flex-1 font-mono text-xs">
