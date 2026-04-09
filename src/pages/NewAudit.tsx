@@ -53,11 +53,20 @@ const NewAudit = () => {
   const [selectedSections, setSelectedSections] = useState<string[]>(
     TEMPLATE_SECTIONS.map(t => t.id)
   );
+  const [customSections, setCustomSections] = useState<CustomSectionData[]>([]);
 
   const toggleSection = (id: string) => {
     setSelectedSections(prev =>
       prev.includes(id) ? prev.filter(r => r !== id) : [...prev, id]
     );
+  };
+
+  const handleAddCustom = (section: CustomSectionData) => {
+    setCustomSections(prev => [...prev, section]);
+  };
+
+  const removeCustomSection = (id: string) => {
+    setCustomSections(prev => prev.filter(s => s.id !== id));
   };
 
   const handleCreate = async () => {
