@@ -74,7 +74,15 @@ const NewAudit = () => {
     setLoading(true);
 
     // Build sections JSON from template
-    const sections = TEMPLATE_SECTIONS
+    const SUBSECTION_LABELS: Record<string, string> = {
+      'observations': 'Site Observations',
+      'risk-assessment': 'Risk Assessment',
+      'short-term': 'Short-Term Recommendations',
+      'long-term': 'Medium to Long-Term Recommendations',
+      'summary': 'Overall Summary',
+    };
+
+    const templateSections = TEMPLATE_SECTIONS
       .filter(t => selectedSections.includes(t.id))
       .map(t => ({
         id: t.id,
@@ -88,6 +96,22 @@ const NewAudit = () => {
           { id: `${t.id}-summary`, title: 'Overall Summary', type: 'summary', content: '', evidence: [] },
         ],
       }));
+
+    const customSectionsMapped = customSections.map((cs, idx) => ({
+      id: cs.id,
+      number: 100 + idx,
+      title: cs.title,
+      isCustom: true,
+      subsections: cs.subsectionTypes.map(type => ({
+        id: `${cs.id}-${type}`,
+        title: SUBSECTION_LABELS[type] || type,
+        type,
+        content: '',
+        evidence: [],
+      })),
+    }));
+
+    const sections = [...templateSections, ...customSectionsMapped];
 
     const { data, error } = await supabase
       .from('audits')
