@@ -11,6 +11,7 @@ import { useAuth } from '@/lib/auth-context';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { AuditSection } from '@/data/template-sections';
 import { useBulkAIAnalysis } from '@/hooks/use-bulk-ai-analysis';
+import { AddCustomSection, type CustomSectionData } from '@/components/AddCustomSection';
 
 const AuditDetail = () => {
   const { id } = useParams<{ id: string }>();
