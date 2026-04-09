@@ -180,6 +180,7 @@ const AuditDetail = () => {
             Dashboard
           </Button>
           <div className="flex gap-2">
+            <AddCustomSection onAdd={handleAddCustomSection} buttonLabel="Add Section" />
             {sectionsWithEvidenceNoContent > 0 && (
               <Button
                 size="sm"
