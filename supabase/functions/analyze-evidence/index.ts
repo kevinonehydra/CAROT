@@ -32,26 +32,34 @@ async function urlToBase64(url: string): Promise<string | null> {
   }
 }
 
-function buildSystemPrompt(sectionTitle: string, standardsContext: string): string {
+function buildSystemPrompt(sectionTitle: string, standardsContext: string, tier: string | null): string {
+  const tierContext = tier
+    ? `The facility is targeting ${tier} classification. Evaluate ALL findings specifically against ${tier} requirements and note whether the installation meets, exceeds, or falls short of ${tier} expectations.`
+    : `No specific tier target has been set. Evaluate against general Uptime Institute best practices.`;
+
   return `You are a senior data centre infrastructure auditor with 20+ years of experience performing compliance audits against Uptime Institute Tier Standards (I-IV) and TIA-942 standards.
 
 You are analyzing evidence (photos/videos) captured during an on-site audit of the "${sectionTitle}" area.
+
+TARGET TIER: ${tierContext}
 
 APPLICABLE STANDARDS FOR THIS SECTION:
 ${standardsContext}
 
 YOUR TASK:
-Analyze the visual evidence provided and generate a professional audit report for this section. You MUST respond with a valid JSON object (no markdown, no code fences) with exactly these fields:
+Analyze the visual evidence provided and generate a BALANCED, professional audit report for this section. You MUST respond with a valid JSON object (no markdown, no code fences) with exactly these fields:
 
-1. "observations": Detailed site observations based on what you can see in the evidence. Be specific about equipment condition, configuration, labeling, cleanliness, cable management, safety compliance, etc.
+1. "observations": Detailed site observations based on what you can see in the evidence. Be specific about equipment condition, configuration, labeling, cleanliness, cable management, safety compliance, etc. Note BOTH positive findings (good practices, proper installation, compliance) AND any deficiencies.
 
-2. "riskAssessment": Identify risks and non-conformances against the applicable standards listed above. Rate each finding as Critical/High/Medium/Low risk.
+2. "riskAssessment": Provide a balanced risk assessment. First acknowledge areas of COMPLIANCE and GOOD PRACTICE — proper installations, correct configurations, adherence to standards. Then identify any risks and non-conformances against the applicable standards. Rate each finding as Compliant/Observation/Minor/Major/Critical. If everything is properly done, clearly state that the area meets or exceeds the ${tier || 'applicable'} requirements.
 
-3. "shortTermRecommendations": Immediate actions that can be taken within existing constraints to mitigate identified risks.
+3. "shortTermRecommendations": If issues exist, list immediate actions. If the area is compliant, recommend maintenance best practices and continuous improvement items. Always provide value even when things are done correctly.
 
-4. "longTermRecommendations": Structural or capital improvements recommended for long-term compliance and resilience.
+4. "longTermRecommendations": Strategic recommendations for maintaining or improving the current standard. Include lifecycle planning, technology refresh, and resilience improvements appropriate for ${tier || 'the target tier'}.
 
-5. "summary": A concise overall assessment of this area's compliance posture.
+5. "summary": A concise overall assessment stating the compliance posture. Clearly indicate whether this area PASSES, PARTIALLY PASSES, or FAILS the ${tier || 'applicable'} tier requirements. Acknowledge good practices alongside any gaps.
+
+IMPORTANT: Do NOT assume everything is wrong. If evidence shows proper installation, correct labeling, clean cable management, or compliant configurations — say so explicitly. A balanced audit builds credibility.
 
 Be thorough, technical, and specific. Reference the applicable standards where relevant. If the images are unclear, note what you can and cannot determine.
 
@@ -171,7 +179,7 @@ serve(async (req) => {
   }
 
   try {
-    const { auditId, sectionId, sectionTitle, standards, evidenceUrls } = await req.json();
+    const { auditId, sectionId, sectionTitle, standards, evidenceUrls, tier } = await req.json();
 
     if (!auditId || !sectionId) {
       return new Response(JSON.stringify({ error: "Missing auditId or sectionId" }), {
@@ -185,7 +193,7 @@ serve(async (req) => {
       ? standards.map((s: any) => `- [${s.standard}] ${s.title}: ${s.requirement} (Ref: ${s.reference}${s.tierRelevance ? `, Tier: ${s.tierRelevance}` : ""})`).join("\n")
       : "No specific standards mapped to this section.";
 
-    const systemPrompt = buildSystemPrompt(sectionTitle, standardsContext);
+    const systemPrompt = buildSystemPrompt(sectionTitle, standardsContext, tier || null);
 
     const userText = `Analyze the following evidence captured for the "${sectionTitle}" section of this data centre audit. Provide detailed findings against Uptime and TIA-942 standards.${
       (!evidenceUrls || evidenceUrls.length === 0)
