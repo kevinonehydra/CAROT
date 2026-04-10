@@ -19,10 +19,6 @@ interface SectionEditorProps {
   onCapture: () => void;
   onUpdateContent: (sectionId: string, subsectionId: string, content: string) => void;
 }
-  onBack: () => void;
-  onCapture: () => void;
-  onUpdateContent: (sectionId: string, subsectionId: string, content: string) => void;
-}
 
 const SUBSECTION_META: Record<string, { icon: LucideIcon; hint: string }> = {
   'observations': { icon: Eye, hint: 'Describe what was observed during the inspection of this area.' },
