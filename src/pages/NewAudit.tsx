@@ -216,20 +216,26 @@ const NewAudit = () => {
               </div>
               <div className="space-y-2">
                 <Label className="font-mono text-xs text-muted-foreground flex items-center gap-2">
-                  <Layers className="w-3 h-3" /> Target Tier Classification
+                  <Layers className="w-3 h-3" /> Target Classification Standard
                 </Label>
                 <Select value={tier} onValueChange={setTier}>
                   <SelectTrigger className="font-mono text-sm bg-card">
-                    <SelectValue placeholder="Select Tier..." />
+                    <SelectValue placeholder="Select classification..." />
                   </SelectTrigger>
                   <SelectContent>
+                    <div className="px-2 py-1.5 text-[10px] font-mono font-semibold text-muted-foreground uppercase tracking-wider">Uptime Institute</div>
                     <SelectItem value="Tier I">Tier I — Basic Capacity</SelectItem>
                     <SelectItem value="Tier II">Tier II — Redundant Capacity</SelectItem>
                     <SelectItem value="Tier III">Tier III — Concurrently Maintainable</SelectItem>
                     <SelectItem value="Tier IV">Tier IV — Fault Tolerant</SelectItem>
+                    <div className="px-2 py-1.5 mt-1 text-[10px] font-mono font-semibold text-muted-foreground uppercase tracking-wider border-t border-border">TIA-942</div>
+                    <SelectItem value="TIA-942 Rated-1">Rated-1 — Basic Site Infrastructure</SelectItem>
+                    <SelectItem value="TIA-942 Rated-2">Rated-2 — Redundant Component Capacity</SelectItem>
+                    <SelectItem value="TIA-942 Rated-3">Rated-3 — Concurrently Maintainable</SelectItem>
+                    <SelectItem value="TIA-942 Rated-4">Rated-4 — Fault Tolerant</SelectItem>
                   </SelectContent>
                 </Select>
-                <p className="text-[10px] text-muted-foreground">AI analysis will evaluate compliance against this tier's requirements.</p>
+                <p className="text-[10px] text-muted-foreground">AI analysis evaluates against Uptime Tier or TIA-942 Rated requirements.</p>
               </div>
               <div className="space-y-2">
                 <Label className="font-mono text-xs text-muted-foreground flex items-center gap-2">
