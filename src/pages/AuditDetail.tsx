@@ -164,6 +164,7 @@ const AuditDetail = () => {
       <SectionEditor
         auditId={audit.id}
         section={activeSection}
+        tier={(audit as any).tier}
         onBack={() => setActiveSection(null)}
         onCapture={() => setCaptureSection(activeSection)}
         onUpdateContent={handleUpdateContent}
@@ -185,7 +186,7 @@ const AuditDetail = () => {
               <Button
                 size="sm"
                 variant="outline"
-                onClick={() => runBulkAnalysis(sections, evidenceFiles, audit.sections as any[])}
+                onClick={() => runBulkAnalysis(sections, evidenceFiles, audit.sections as any[], (audit as any).tier)}
                 disabled={bulkState.running}
                 className="gap-2 font-mono text-xs border-primary/30 text-primary hover:bg-primary/10"
               >
