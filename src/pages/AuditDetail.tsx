@@ -228,7 +228,10 @@ const AuditDetail = () => {
           <h2 className="text-xl font-bold text-foreground tracking-tight">
             {audit.project_number}_{audit.dc_name}
           </h2>
-          <p className="text-xs text-muted-foreground mt-1">{audit.revision} · {audit.location}</p>
+          <p className="text-xs text-muted-foreground mt-1">
+            {audit.revision} · {audit.location}
+            {(audit as any).tier && <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-primary/10 text-primary border border-primary/20">{(audit as any).tier}</span>}
+          </p>
 
           <div className="grid grid-cols-3 gap-3 mt-5">
             {/* Progress Ring - Sections */}
