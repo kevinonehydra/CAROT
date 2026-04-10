@@ -33,9 +33,12 @@ async function urlToBase64(url: string): Promise<string | null> {
 }
 
 function buildSystemPrompt(sectionTitle: string, standardsContext: string, tier: string | null): string {
+  const isTIA = tier?.startsWith('TIA-942');
+  const standardName = isTIA ? 'TIA-942' : 'Uptime Institute';
   const tierContext = tier
-    ? `The facility is targeting ${tier} classification. Evaluate ALL findings specifically against ${tier} requirements and note whether the installation meets, exceeds, or falls short of ${tier} expectations.`
-    : `No specific tier target has been set. Evaluate against general Uptime Institute best practices.`;
+    ? `The facility is targeting ${tier} classification under ${standardName} standards. Evaluate ALL findings specifically against ${tier} requirements and note whether the installation meets, exceeds, or falls short of ${tier} expectations.`
+    : `No specific tier/rated target has been set. Evaluate against both Uptime Institute and TIA-942 best practices.`;
+  const tierLabel = tier || 'applicable';
 
   return `You are a senior data centre infrastructure auditor with 20+ years of experience performing compliance audits against Uptime Institute Tier Standards (I-IV) and TIA-942 standards.
 
