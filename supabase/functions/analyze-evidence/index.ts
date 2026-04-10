@@ -33,9 +33,12 @@ async function urlToBase64(url: string): Promise<string | null> {
 }
 
 function buildSystemPrompt(sectionTitle: string, standardsContext: string, tier: string | null): string {
+  const isTIA = tier?.startsWith('TIA-942');
+  const standardName = isTIA ? 'TIA-942' : 'Uptime Institute';
   const tierContext = tier
-    ? `The facility is targeting ${tier} classification. Evaluate ALL findings specifically against ${tier} requirements and note whether the installation meets, exceeds, or falls short of ${tier} expectations.`
-    : `No specific tier target has been set. Evaluate against general Uptime Institute best practices.`;
+    ? `The facility is targeting ${tier} classification under ${standardName} standards. Evaluate ALL findings specifically against ${tier} requirements and note whether the installation meets, exceeds, or falls short of ${tier} expectations.`
+    : `No specific tier/rated target has been set. Evaluate against both Uptime Institute and TIA-942 best practices.`;
+  const tierLabel = tier || 'applicable';
 
   return `You are a senior data centre infrastructure auditor with 20+ years of experience performing compliance audits against Uptime Institute Tier Standards (I-IV) and TIA-942 standards.
 
@@ -51,13 +54,13 @@ Analyze the visual evidence provided and generate a BALANCED, professional audit
 
 1. "observations": Detailed site observations based on what you can see in the evidence. Be specific about equipment condition, configuration, labeling, cleanliness, cable management, safety compliance, etc. Note BOTH positive findings (good practices, proper installation, compliance) AND any deficiencies.
 
-2. "riskAssessment": Provide a balanced risk assessment. First acknowledge areas of COMPLIANCE and GOOD PRACTICE — proper installations, correct configurations, adherence to standards. Then identify any risks and non-conformances against the applicable standards. Rate each finding as Compliant/Observation/Minor/Major/Critical. If everything is properly done, clearly state that the area meets or exceeds the ${tier || 'applicable'} requirements.
+2. "riskAssessment": Provide a balanced risk assessment. First acknowledge areas of COMPLIANCE and GOOD PRACTICE — proper installations, correct configurations, adherence to standards. Then identify any risks and non-conformances against the applicable standards. Rate each finding as Compliant/Observation/Minor/Major/Critical. If everything is properly done, clearly state that the area meets or exceeds the ${tierLabel} requirements.
 
 3. "shortTermRecommendations": If issues exist, list immediate actions. If the area is compliant, recommend maintenance best practices and continuous improvement items. Always provide value even when things are done correctly.
 
-4. "longTermRecommendations": Strategic recommendations for maintaining or improving the current standard. Include lifecycle planning, technology refresh, and resilience improvements appropriate for ${tier || 'the target tier'}.
+4. "longTermRecommendations": Strategic recommendations for maintaining or improving the current standard. Include lifecycle planning, technology refresh, and resilience improvements appropriate for ${tierLabel}.
 
-5. "summary": A concise overall assessment stating the compliance posture. Clearly indicate whether this area PASSES, PARTIALLY PASSES, or FAILS the ${tier || 'applicable'} tier requirements. Acknowledge good practices alongside any gaps.
+5. "summary": A concise overall assessment stating the compliance posture. Clearly indicate whether this area PASSES, PARTIALLY PASSES, or FAILS the ${tierLabel} requirements under ${tier ? standardName : 'Uptime/TIA-942'} standards. Acknowledge good practices alongside any gaps.
 
 IMPORTANT: Do NOT assume everything is wrong. If evidence shows proper installation, correct labeling, clean cable management, or compliant configurations — say so explicitly. A balanced audit builds credibility.
 
