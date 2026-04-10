@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ArrowLeft, ArrowRight, Building2, MapPin, User, Hash, Loader2, LocateFixed, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Building2, MapPin, User, Hash, Loader2, LocateFixed, X, Layers } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { TEMPLATE_SECTIONS } from '@/data/template-sections';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth-context';
@@ -23,6 +24,7 @@ const NewAudit = () => {
   const [coordinates, setCoordinates] = useState<{ lat: number; lng: number } | null>(null);
   const [geoLoading, setGeoLoading] = useState(false);
   const [preparedBy, setPreparedBy] = useState(profile?.full_name || '');
+  const [tier, setTier] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleGetLocation = () => {
@@ -122,6 +124,7 @@ const NewAudit = () => {
         dc_name: dcName,
         prepared_by: preparedBy,
         location,
+        tier: tier || null,
         sections,
       })
       .select()
@@ -147,7 +150,7 @@ const NewAudit = () => {
   };
 
   const canProceed = step === 1
-    ? projectNumber && dcName && location && preparedBy
+    ? projectNumber && dcName && location && preparedBy && tier
     : selectedSections.length > 0;
 
   return (
@@ -210,6 +213,23 @@ const NewAudit = () => {
                     📍 {coordinates.lat.toFixed(6)}, {coordinates.lng.toFixed(6)}
                   </p>
                 )}
+              </div>
+              <div className="space-y-2">
+                <Label className="font-mono text-xs text-muted-foreground flex items-center gap-2">
+                  <Layers className="w-3 h-3" /> Target Tier Classification
+                </Label>
+                <Select value={tier} onValueChange={setTier}>
+                  <SelectTrigger className="font-mono text-sm bg-card">
+                    <SelectValue placeholder="Select Tier..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Tier I">Tier I — Basic Capacity</SelectItem>
+                    <SelectItem value="Tier II">Tier II — Redundant Capacity</SelectItem>
+                    <SelectItem value="Tier III">Tier III — Concurrently Maintainable</SelectItem>
+                    <SelectItem value="Tier IV">Tier IV — Fault Tolerant</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-[10px] text-muted-foreground">AI analysis will evaluate compliance against this tier's requirements.</p>
               </div>
               <div className="space-y-2">
                 <Label className="font-mono text-xs text-muted-foreground flex items-center gap-2">
