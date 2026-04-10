@@ -14,6 +14,7 @@ import { STANDARDS_BY_SECTION } from '@/data/standards-reference';
 interface SectionEditorProps {
   auditId: string;
   section: AuditSection;
+  tier?: string | null;
   onBack: () => void;
   onCapture: () => void;
   onUpdateContent: (sectionId: string, subsectionId: string, content: string) => void;
@@ -35,7 +36,7 @@ const SUBSECTION_TYPE_TO_FIELD: Record<string, string> = {
   'summary': 'summary',
 };
 
-export function SectionEditor({ auditId, section, onBack, onCapture, onUpdateContent }: SectionEditorProps) {
+export function SectionEditor({ auditId, section, tier, onBack, onCapture, onUpdateContent }: SectionEditorProps) {
   const { toast } = useToast();
   const [analyzing, setAnalyzing] = useState(false);
 
@@ -94,6 +95,7 @@ export function SectionEditor({ auditId, section, onBack, onCapture, onUpdateCon
           sectionTitle: section.title,
           standards,
           evidenceUrls: imageUrls,
+          tier: tier || null,
         },
       });
 

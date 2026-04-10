@@ -73,6 +73,7 @@ export type Database = {
           revision: string | null
           sections: Json | null
           status: string
+          tier: string | null
           updated_at: string
         }
         Insert: {
@@ -92,6 +93,7 @@ export type Database = {
           revision?: string | null
           sections?: Json | null
           status?: string
+          tier?: string | null
           updated_at?: string
         }
         Update: {
@@ -111,6 +113,7 @@ export type Database = {
           revision?: string | null
           sections?: Json | null
           status?: string
+          tier?: string | null
           updated_at?: string
         }
         Relationships: [

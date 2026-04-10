@@ -1,0 +1,1 @@
+ALTER TABLE public.audits ADD COLUMN tier text DEFAULT NULL;

@@ -33,7 +33,8 @@ export function useBulkAIAnalysis(auditId: string) {
   const runBulkAnalysis = async (
     sections: AuditSection[],
     evidenceFiles: any[],
-    currentSectionsData: any[]
+    currentSectionsData: any[],
+    tier?: string | null
   ) => {
     // Find sections that have evidence but no content
     const sectionsToAnalyze = sections.filter(section => {
@@ -84,6 +85,7 @@ export function useBulkAIAnalysis(auditId: string) {
             sectionTitle: section.title,
             standards,
             evidenceUrls: imageUrls,
+            tier: tier || null,
           },
         });
 
