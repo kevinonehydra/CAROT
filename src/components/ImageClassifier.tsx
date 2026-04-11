@@ -2,10 +2,14 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { Camera, Upload, Loader2, Eye, AlertTriangle, CheckCircle, XCircle } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Camera, Upload, Loader2, Eye, AlertTriangle, CheckCircle, XCircle, FolderInput } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { TEMPLATE_SECTIONS } from '@/data/template-sections';
+import type { AuditSection } from '@/data/template-sections';
 
 interface ClassificationResult {
   classification: string;
@@ -18,6 +22,7 @@ interface ClassificationResult {
 
 interface ImageClassifierProps {
   auditId: string;
+  sections?: AuditSection[];
   onClassified?: (result: ClassificationResult, imageUrl: string) => void;
 }
 
@@ -37,27 +42,45 @@ const conditionIcons: Record<string, typeof CheckCircle> = {
   'Critical': XCircle,
 };
 
-export function ImageClassifier({ auditId, onClassified }: ImageClassifierProps) {
+// Build a lookup from section ID to title
+const SECTION_TITLES: Record<string, string> = {};
+TEMPLATE_SECTIONS.forEach(s => { SECTION_TITLES[s.id] = s.title; });
+
+export function ImageClassifier({ auditId, sections, onClassified }: ImageClassifierProps) {
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [analyzing, setAnalyzing] = useState(false);
+  const [assigning, setAssigning] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [result, setResult] = useState<ClassificationResult | null>(null);
+  const [storagePath, setStoragePath] = useState<string | null>(null);
+  const [fileName, setFileName] = useState<string | null>(null);
+  const [fileSize, setFileSize] = useState<number | null>(null);
+  const [selectedSection, setSelectedSection] = useState<string | null>(null);
+  const [assigned, setAssigned] = useState(false);
+
+  // All available sections: template + any custom sections from the audit
+  const allSections = sections || TEMPLATE_SECTIONS.map(s => ({ ...s, subsections: [] }));
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Show preview
     const objectUrl = URL.createObjectURL(file);
     setPreviewUrl(objectUrl);
     setResult(null);
+    setAssigned(false);
+    setSelectedSection(null);
     setAnalyzing(true);
+    setFileName(file.name);
+    setFileSize(file.size);
 
     try {
       // Upload to storage
       const path = `${auditId}/classify/${Date.now()}_${file.name}`;
       const { error: uploadError } = await supabase.storage.from('evidence').upload(path, file);
       if (uploadError) throw uploadError;
+      setStoragePath(path);
 
       const { data: urlData } = supabase.storage.from('evidence').getPublicUrl(path);
       const publicUrl = urlData?.publicUrl;
@@ -75,13 +98,44 @@ export function ImageClassifier({ auditId, onClassified }: ImageClassifierProps)
       if (!classification) throw new Error('No classification returned');
 
       setResult(classification);
+      // Pre-select the AI-suggested section
+      setSelectedSection(classification.auditSection);
       onClassified?.(classification, publicUrl);
-      toast({ title: '✅ Image Classified', description: `Identified: ${classification.classification}` });
+      toast({ title: '✅ Image Classified', description: `Identified: ${classification.classification} → ${SECTION_TITLES[classification.auditSection] || classification.auditSection}` });
     } catch (err: any) {
       console.error('Classification error:', err);
       toast({ title: 'Classification Failed', description: err.message || 'Unknown error', variant: 'destructive' });
     } finally {
       setAnalyzing(false);
+    }
+  };
+
+  const handleAssignToSection = async () => {
+    if (!selectedSection || !storagePath || !fileName) return;
+    setAssigning(true);
+    try {
+      // Insert evidence_files record linking this image to the selected section
+      const { error } = await supabase.from('evidence_files').insert({
+        audit_id: auditId,
+        section_id: selectedSection,
+        storage_path: storagePath,
+        file_name: fileName,
+        file_type: 'photo',
+        file_size_bytes: fileSize,
+        caption: result ? `${result.classification} — ${result.condition}` : undefined,
+      });
+      if (error) throw error;
+
+      setAssigned(true);
+      queryClient.invalidateQueries({ queryKey: ['evidence', auditId] });
+      toast({
+        title: '✅ Evidence Assigned',
+        description: `Image added to "${SECTION_TITLES[selectedSection] || selectedSection}"`,
+      });
+    } catch (err: any) {
+      toast({ title: 'Assignment Failed', description: err.message, variant: 'destructive' });
+    } finally {
+      setAssigning(false);
     }
   };
 
@@ -92,10 +146,10 @@ export function ImageClassifier({ auditId, onClassified }: ImageClassifierProps)
       <CardHeader className="pb-3">
         <CardTitle className="text-sm font-mono flex items-center gap-2">
           <Eye className="w-4 h-4 text-primary" />
-          AI Image Classifier
+          AI Image Classifier & Auto-Assign
         </CardTitle>
         <p className="text-[10px] text-muted-foreground">
-          Upload an image and the AI will identify the equipment, classify it, and cite relevant standards.
+          Upload an image — the AI will identify it and assign it to the correct audit section automatically.
         </p>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -112,7 +166,7 @@ export function ImageClassifier({ auditId, onClassified }: ImageClassifierProps)
           {analyzing ? (
             <div className="flex flex-col items-center gap-2">
               <Loader2 className="w-6 h-6 animate-spin text-primary" />
-              <span className="text-xs font-mono text-primary">Analyzing...</span>
+              <span className="text-xs font-mono text-primary">Analyzing & classifying...</span>
             </div>
           ) : (
             <div className="flex flex-col items-center gap-2">
@@ -153,10 +207,46 @@ export function ImageClassifier({ auditId, onClassified }: ImageClassifierProps)
               {/* Description */}
               <p className="text-xs text-foreground">{result.description}</p>
 
-              {/* Audit Section */}
-              <div className="bg-muted/30 rounded px-3 py-2">
-                <span className="text-[10px] font-mono text-muted-foreground">AUDIT SECTION: </span>
-                <span className="text-xs font-mono text-primary">{result.auditSection}</span>
+              {/* Section Assignment */}
+              <div className="bg-muted/30 rounded-lg p-3 space-y-2 border border-border">
+                <div className="flex items-center gap-2">
+                  <FolderInput className="w-4 h-4 text-primary" />
+                  <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Assign to Section</span>
+                </div>
+                <Select
+                  value={selectedSection || ''}
+                  onValueChange={setSelectedSection}
+                  disabled={assigned}
+                >
+                  <SelectTrigger className="h-8 text-xs font-mono">
+                    <SelectValue placeholder="Select section..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {allSections.map((s: any) => (
+                      <SelectItem key={s.id} value={s.id} className="text-xs font-mono">
+                        {s.number ? `${s.number}. ` : ''}{s.title}
+                        {s.id === result.auditSection && ' ⭐ AI suggested'}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+
+                {!assigned ? (
+                  <Button
+                    size="sm"
+                    onClick={handleAssignToSection}
+                    disabled={!selectedSection || assigning}
+                    className="w-full gap-2 font-mono text-xs"
+                  >
+                    {assigning ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FolderInput className="w-3.5 h-3.5" />}
+                    {assigning ? 'Assigning...' : 'Assign Evidence to Section'}
+                  </Button>
+                ) : (
+                  <div className="flex items-center gap-2 text-emerald-500 text-xs font-mono">
+                    <CheckCircle className="w-4 h-4" />
+                    Assigned to {SECTION_TITLES[selectedSection!] || selectedSection}
+                  </div>
+                )}
               </div>
 
               {/* Observations */}
