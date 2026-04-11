@@ -53,6 +53,16 @@ const AuditDetail = () => {
       if (!audit) return;
       const sections = (audit.sections as any[]).map((s: any) => {
         if (s.id !== sectionId) return s;
+
+        // Handle standardsCited as a special field
+        if (subsectionId === '__standardsCited__') {
+          try {
+            return { ...s, standardsCited: JSON.parse(content) };
+          } catch {
+            return s;
+          }
+        }
+
         return {
           ...s,
           subsections: s.subsections.map((sub: any) =>
