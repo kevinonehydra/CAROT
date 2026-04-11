@@ -316,7 +316,7 @@ const AuditDetail = () => {
         />
 
         {/* AI Image Classifier */}
-        <ImageClassifier auditId={audit.id} />
+        <ImageClassifier auditId={audit.id} sections={sections} />
       </main>
 
       {captureSection && (

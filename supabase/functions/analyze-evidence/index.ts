@@ -65,13 +65,44 @@ function buildClassifyPrompt(): string {
   return `You are a senior data centre infrastructure expert. You are looking at an image uploaded by an auditor. Your job is to:
 
 1. IDENTIFY what equipment, system, or area is shown in the image
-2. CLASSIFY it into the correct audit category
+2. CLASSIFY it into the correct audit section from the list below
 3. Provide technical details about what you observe
 
+VALID AUDIT SECTION IDs (you MUST use one of these exact values for "auditSection"):
+- "site-selection" — Site Selection & Location Assessment
+- "perimeter" — Perimeter Security & Fencing
+- "overall-site" — Overall Site Layout & Grounds
+- "mv-area" — Medium Voltage Switchgear Area
+- "transformer" — Electrical Transformer Area
+- "avr" — Automatic Voltage Regulator Area
+- "generator" — Standby Generator Area
+- "fuel" — Fuel Storage & Supply Area
+- "mep-water" — Mechanical, Electrical & Plumbing Water Storage
+- "fire-water" — Fire Suppression Water Storage
+- "water-treatment" — Water Treatment & Filtration
+- "outdoor-cooling" — Outdoor Cooling Plant Area
+- "condenser-dx" — Condenser & Direct Expansion Cooling Area
+- "main-reception" — Main Reception & Access Control
+- "passage-ways" — Internal Passage Ways & Corridors
+- "data-halls" — Data Hall(s) / Server Rooms
+- "data-hall-mechanical" — Data Hall Mechanical & Cooling Area
+- "mmr" — Meet-Me Room / Telecommunications Entry
+- "delivery" — Delivery & Loading Bay Area
+- "staging" — Equipment Staging & Unpacking Area
+- "noc" — Network Operations Centre
+- "soc" — Security Operations Centre
+- "power-distribution" — Power Distribution Board Area(s)
+- "ups-rectifier" — Uninterruptible Power Supply / Rectifier Area(s)
+- "battery" — Battery Storage Area(s)
+- "pre-action" — Pre-Action Fire Suppression Area
+- "fire-pump" — Fire Pump House
+- "fire-cylinder" — Fire Suppression Cylinder Area
+- "distribution-boards-room" — Distribution Boards Room
+
 Respond with a JSON object with these fields:
-- "classification": The primary category (e.g., "UPS System", "Generator", "Cable Management", "Cooling Unit", "Fire Suppression", "Distribution Board", "Transformer", "BMS Panel", "Rack Infrastructure", "Security System", etc.)
+- "classification": The primary category (e.g., "UPS System", "Generator", "Cooling Unit", "Fire Suppression Panel", etc.)
 - "description": A detailed technical description of what you see, including make/model if visible, configuration, condition, and any notable features
-- "auditSection": The most appropriate audit section this belongs to (e.g., "ups", "generator", "indoor-cooling", "fire-detection", "cable-management", "distribution-boards", etc.)
+- "auditSection": The EXACT section ID from the list above that best matches this equipment/area
 - "condition": Overall condition assessment: "Good", "Acceptable", "Needs Attention", "Poor", or "Critical"
 - "observations": Key technical observations about the equipment/area (array of strings)
 - "standardsRelevant": Which standards apply to this equipment (array of strings like "TIA-942 §5.3.6", "Uptime Tier Standard §2.5", etc.)
