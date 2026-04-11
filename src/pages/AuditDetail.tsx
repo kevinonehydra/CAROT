@@ -12,6 +12,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { AuditSection } from '@/data/template-sections';
 import { useBulkAIAnalysis } from '@/hooks/use-bulk-ai-analysis';
 import { AddCustomSection, type CustomSectionData } from '@/components/AddCustomSection';
+import { ImageClassifier } from '@/components/ImageClassifier';
 
 const AuditDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -53,6 +54,16 @@ const AuditDetail = () => {
       if (!audit) return;
       const sections = (audit.sections as any[]).map((s: any) => {
         if (s.id !== sectionId) return s;
+
+        // Handle standardsCited as a special field
+        if (subsectionId === '__standardsCited__') {
+          try {
+            return { ...s, standardsCited: JSON.parse(content) };
+          } catch {
+            return s;
+          }
+        }
+
         return {
           ...s,
           subsections: s.subsections.map((sub: any) =>
@@ -303,6 +314,9 @@ const AuditDetail = () => {
           onCapture={setCaptureSection}
           onToggleRequired={handleToggleRequired}
         />
+
+        {/* AI Image Classifier */}
+        <ImageClassifier auditId={audit.id} />
       </main>
 
       {captureSection && (

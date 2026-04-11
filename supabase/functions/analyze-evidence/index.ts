@@ -6,16 +6,6 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-/**
- * Configurable AI endpoint:
- * - If AI_ENDPOINT_URL is set → calls your self-hosted Ollama instance (e.g. https://ai.yourdomain.com)
- * - If AI_ENDPOINT_URL is NOT set → falls back to Lovable AI gateway (dev/testing)
- *
- * Ollama expects: POST /api/chat { model, messages: [{ role, content, images?: [base64] }] }
- * Lovable/OpenAI expects: POST /v1/chat/completions { model, messages, tools, tool_choice }
- */
-
-// Convert an image URL to base64 for Ollama
 async function urlToBase64(url: string): Promise<string | null> {
   try {
     const res = await fetch(url);
@@ -52,19 +42,39 @@ ${standardsContext}
 YOUR TASK:
 Analyze the visual evidence provided and generate a BALANCED, professional audit report for this section. You MUST respond with a valid JSON object (no markdown, no code fences) with exactly these fields:
 
-1. "observations": Detailed site observations based on what you can see in the evidence. Be specific about equipment condition, configuration, labeling, cleanliness, cable management, safety compliance, etc. Note BOTH positive findings (good practices, proper installation, compliance) AND any deficiencies.
+1. "observations": Detailed site observations based on what you can see in the evidence. Be specific about equipment condition, configuration, labeling, cleanliness, cable management, safety compliance, etc. Note BOTH positive findings (good practices, proper installation, compliance) AND any deficiencies. CRITICAL: You MUST cite specific standard clauses for each observation. For example: "Per TIA-942 §5.3.6, the electrical distribution..." or "In accordance with Uptime Tier Standard §2.5...". Reference the exact clause numbers from the applicable standards provided above.
 
-2. "riskAssessment": Provide a balanced risk assessment. First acknowledge areas of COMPLIANCE and GOOD PRACTICE — proper installations, correct configurations, adherence to standards. Then identify any risks and non-conformances against the applicable standards. Rate each finding as Compliant/Observation/Minor/Major/Critical. If everything is properly done, clearly state that the area meets or exceeds the ${tierLabel} requirements.
+2. "riskAssessment": Provide a balanced risk assessment. First acknowledge areas of COMPLIANCE and GOOD PRACTICE — proper installations, correct configurations, adherence to standards. Then identify any risks and non-conformances against the applicable standards. Rate each finding as Compliant/Observation/Minor/Major/Critical. CITE the specific standard clause for each rating. If everything is properly done, clearly state that the area meets or exceeds the ${tierLabel} requirements with clause references.
 
-3. "shortTermRecommendations": If issues exist, list immediate actions. If the area is compliant, recommend maintenance best practices and continuous improvement items. Always provide value even when things are done correctly.
+3. "shortTermRecommendations": If issues exist, list immediate actions with standard references. If the area is compliant, recommend maintenance best practices and continuous improvement items. Always cite which standard clause drives the recommendation.
 
-4. "longTermRecommendations": Strategic recommendations for maintaining or improving the current standard. Include lifecycle planning, technology refresh, and resilience improvements appropriate for ${tierLabel}.
+4. "longTermRecommendations": Strategic recommendations for maintaining or improving the current standard. Include lifecycle planning, technology refresh, and resilience improvements appropriate for ${tierLabel}. Reference applicable standard clauses.
 
 5. "summary": A concise overall assessment stating the compliance posture. Clearly indicate whether this area PASSES, PARTIALLY PASSES, or FAILS the ${tierLabel} requirements under ${tier ? standardName : 'Uptime/TIA-942'} standards. Acknowledge good practices alongside any gaps.
 
+6. "standardsCited": An array of objects listing each standard clause you referenced, with format: [{"clause": "TIA-942 §5.3.6", "title": "Electrical Design", "finding": "Compliant"}, ...]. This provides a traceable compliance matrix.
+
 IMPORTANT: Do NOT assume everything is wrong. If evidence shows proper installation, correct labeling, clean cable management, or compliant configurations — say so explicitly. A balanced audit builds credibility.
 
-Be thorough, technical, and specific. Reference the applicable standards where relevant. If the images are unclear, note what you can and cannot determine.
+Be thorough, technical, and specific. EVERY finding must reference a specific standard clause. If the images are unclear, note what you can and cannot determine.
+
+RESPOND WITH ONLY THE JSON OBJECT. No markdown, no explanation, no code fences.`;
+}
+
+function buildClassifyPrompt(): string {
+  return `You are a senior data centre infrastructure expert. You are looking at an image uploaded by an auditor. Your job is to:
+
+1. IDENTIFY what equipment, system, or area is shown in the image
+2. CLASSIFY it into the correct audit category
+3. Provide technical details about what you observe
+
+Respond with a JSON object with these fields:
+- "classification": The primary category (e.g., "UPS System", "Generator", "Cable Management", "Cooling Unit", "Fire Suppression", "Distribution Board", "Transformer", "BMS Panel", "Rack Infrastructure", "Security System", etc.)
+- "description": A detailed technical description of what you see, including make/model if visible, configuration, condition, and any notable features
+- "auditSection": The most appropriate audit section this belongs to (e.g., "ups", "generator", "indoor-cooling", "fire-detection", "cable-management", "distribution-boards", etc.)
+- "condition": Overall condition assessment: "Good", "Acceptable", "Needs Attention", "Poor", or "Critical"
+- "observations": Key technical observations about the equipment/area (array of strings)
+- "standardsRelevant": Which standards apply to this equipment (array of strings like "TIA-942 §5.3.6", "Uptime Tier Standard §2.5", etc.)
 
 RESPOND WITH ONLY THE JSON OBJECT. No markdown, no explanation, no code fences.`;
 }
@@ -82,7 +92,6 @@ async function callOllama(
     { role: "system", content: systemPrompt },
   ];
 
-  // Ollama supports images as base64 in the message
   const userMsg: any = { role: "user", content: userText };
   if (base64Images.length > 0) {
     userMsg.images = base64Images;
@@ -112,17 +121,30 @@ async function callOllama(
 
   const result = await res.json();
   const content = result.message?.content || result.response || "";
-
-  // Parse the JSON response
   return JSON.parse(content);
 }
 
 async function callLovableAI(
   systemPrompt: string,
   userContent: any[],
+  toolDef?: any[],
+  toolChoice?: any,
 ): Promise<any> {
   const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
   if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
+
+  const body: any = {
+    model: "google/gemini-2.5-pro",
+    messages: [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: userContent },
+    ],
+  };
+
+  if (toolDef) {
+    body.tools = toolDef;
+    body.tool_choice = toolChoice;
+  }
 
   const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
     method: "POST",
@@ -130,35 +152,7 @@ async function callLovableAI(
       Authorization: `Bearer ${LOVABLE_API_KEY}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      model: "google/gemini-2.5-pro",
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userContent },
-      ],
-      tools: [
-        {
-          type: "function",
-          function: {
-            name: "generate_audit_findings",
-            description: "Generate structured audit findings for a data centre section",
-            parameters: {
-              type: "object",
-              properties: {
-                observations: { type: "string", description: "Detailed site observations from the evidence" },
-                riskAssessment: { type: "string", description: "Risk assessment with severity ratings" },
-                shortTermRecommendations: { type: "string", description: "Immediate actions to mitigate risks" },
-                longTermRecommendations: { type: "string", description: "Capital or structural improvements" },
-                summary: { type: "string", description: "Overall compliance posture assessment" },
-              },
-              required: ["observations", "riskAssessment", "shortTermRecommendations", "longTermRecommendations", "summary"],
-              additionalProperties: false,
-            },
-          },
-        },
-      ],
-      tool_choice: { type: "function", function: { name: "generate_audit_findings" } },
-    }),
+    body: JSON.stringify(body),
   });
 
   if (!response.ok) {
@@ -171,10 +165,76 @@ async function callLovableAI(
 
   const aiResult = await response.json();
   const toolCall = aiResult.choices?.[0]?.message?.tool_calls?.[0];
-  if (!toolCall) throw new Error("AI did not return structured findings");
-
-  return JSON.parse(toolCall.function.arguments);
+  if (toolCall) {
+    return JSON.parse(toolCall.function.arguments);
+  }
+  // If no tool call, try parsing the content directly
+  const content = aiResult.choices?.[0]?.message?.content;
+  if (content) {
+    // Try to extract JSON from content
+    const jsonMatch = content.match(/\{[\s\S]*\}/);
+    if (jsonMatch) return JSON.parse(jsonMatch[0]);
+  }
+  throw new Error("AI did not return structured findings");
 }
+
+const auditTools = [
+  {
+    type: "function",
+    function: {
+      name: "generate_audit_findings",
+      description: "Generate structured audit findings for a data centre section with standards citations",
+      parameters: {
+        type: "object",
+        properties: {
+          observations: { type: "string", description: "Detailed site observations with standard clause citations" },
+          riskAssessment: { type: "string", description: "Risk assessment with severity ratings and standard references" },
+          shortTermRecommendations: { type: "string", description: "Immediate actions with standard references" },
+          longTermRecommendations: { type: "string", description: "Capital or structural improvements with standard references" },
+          summary: { type: "string", description: "Overall compliance posture assessment" },
+          standardsCited: {
+            type: "array",
+            description: "List of all standard clauses referenced in findings",
+            items: {
+              type: "object",
+              properties: {
+                clause: { type: "string", description: "Standard clause reference e.g. TIA-942 §5.3.6" },
+                title: { type: "string", description: "Brief title of the requirement" },
+                finding: { type: "string", enum: ["Compliant", "Observation", "Minor", "Major", "Critical"], description: "Compliance finding" },
+              },
+              required: ["clause", "title", "finding"],
+            },
+          },
+        },
+        required: ["observations", "riskAssessment", "shortTermRecommendations", "longTermRecommendations", "summary", "standardsCited"],
+        additionalProperties: false,
+      },
+    },
+  },
+];
+
+const classifyTools = [
+  {
+    type: "function",
+    function: {
+      name: "classify_image",
+      description: "Classify and identify data centre equipment or area from an image",
+      parameters: {
+        type: "object",
+        properties: {
+          classification: { type: "string", description: "Primary category of equipment/area" },
+          description: { type: "string", description: "Detailed technical description" },
+          auditSection: { type: "string", description: "Most appropriate audit section ID" },
+          condition: { type: "string", enum: ["Good", "Acceptable", "Needs Attention", "Poor", "Critical"] },
+          observations: { type: "array", items: { type: "string" }, description: "Key technical observations" },
+          standardsRelevant: { type: "array", items: { type: "string" }, description: "Applicable standard clauses" },
+        },
+        required: ["classification", "description", "auditSection", "condition", "observations", "standardsRelevant"],
+        additionalProperties: false,
+      },
+    },
+  },
+];
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -182,7 +242,46 @@ serve(async (req) => {
   }
 
   try {
-    const { auditId, sectionId, sectionTitle, standards, evidenceUrls, tier } = await req.json();
+    const body = await req.json();
+    const { mode } = body;
+
+    // ── CLASSIFY MODE ──
+    if (mode === "classify") {
+      const { imageUrl } = body;
+      if (!imageUrl) {
+        return new Response(JSON.stringify({ error: "Missing imageUrl" }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      const systemPrompt = buildClassifyPrompt();
+      const userContent: any[] = [
+        { type: "text", text: "Identify and classify the equipment or area shown in this image. Provide a detailed technical assessment." },
+        { type: "image_url", image_url: { url: imageUrl } },
+      ];
+
+      const aiEndpointUrl = Deno.env.get("AI_ENDPOINT_URL");
+      let result: any;
+
+      if (aiEndpointUrl) {
+        const b64 = await urlToBase64(imageUrl);
+        try {
+          result = await callOllama(aiEndpointUrl, systemPrompt, "Identify and classify this equipment.", b64 ? [b64] : [], Deno.env.get("AI_API_KEY"));
+        } catch {
+          result = await callLovableAI(systemPrompt, userContent, classifyTools, { type: "function", function: { name: "classify_image" } });
+        }
+      } else {
+        result = await callLovableAI(systemPrompt, userContent, classifyTools, { type: "function", function: { name: "classify_image" } });
+      }
+
+      return new Response(JSON.stringify({ classification: result }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // ── ANALYZE MODE (default) ──
+    const { auditId, sectionId, sectionTitle, standards, evidenceUrls, tier } = body;
 
     if (!auditId || !sectionId) {
       return new Response(JSON.stringify({ error: "Missing auditId or sectionId" }), {
@@ -191,30 +290,24 @@ serve(async (req) => {
       });
     }
 
-    // Build standards context
     const standardsContext = standards && standards.length > 0
       ? standards.map((s: any) => `- [${s.standard}] ${s.title}: ${s.requirement} (Ref: ${s.reference}${s.tierRelevance ? `, Tier: ${s.tierRelevance}` : ""})`).join("\n")
       : "No specific standards mapped to this section.";
 
     const systemPrompt = buildSystemPrompt(sectionTitle, standardsContext, tier || null);
 
-    const userText = `Analyze the following evidence captured for the "${sectionTitle}" section of this data centre audit. Provide detailed findings against Uptime and TIA-942 standards.${
+    const userText = `Analyze the following evidence captured for the "${sectionTitle}" section of this data centre audit. Provide detailed findings with specific Uptime Institute and TIA-942 standard clause references for every finding.${
       (!evidenceUrls || evidenceUrls.length === 0)
         ? "\n\nNOTE: No visual evidence was provided. Generate a template analysis based on common findings for this section that the auditor can then customize based on their on-site observations."
         : ""
     }`;
 
-    // Check which AI backend to use
     const aiEndpointUrl = Deno.env.get("AI_ENDPOINT_URL");
-
     let findings: any;
 
     if (aiEndpointUrl) {
-      // ── SELF-HOSTED MODE (Ollama / LLaVA) — with fallback ──
       console.log(`Trying self-hosted AI at: ${aiEndpointUrl}`);
       const aiApiKey = Deno.env.get("AI_API_KEY");
-
-      // Convert image URLs to base64 for Ollama
       const base64Images: string[] = [];
       if (evidenceUrls && evidenceUrls.length > 0) {
         for (const url of evidenceUrls.slice(0, 5)) {
@@ -227,7 +320,6 @@ serve(async (req) => {
         findings = await callOllama(aiEndpointUrl, systemPrompt, userText, base64Images, aiApiKey);
       } catch (ollamaErr: any) {
         console.warn(`Ollama failed (${ollamaErr.message}), falling back to Lovable AI`);
-        // Fall through to Lovable AI
         const userContent: any[] = [{ type: "text", text: userText }];
         if (evidenceUrls && evidenceUrls.length > 0) {
           for (const url of evidenceUrls.slice(0, 10)) {
@@ -237,12 +329,10 @@ serve(async (req) => {
         if (!evidenceUrls || evidenceUrls.length === 0) {
           userContent.push({ type: "text", text: "No visual evidence provided." });
         }
-        findings = await callLovableAI(systemPrompt, userContent);
+        findings = await callLovableAI(systemPrompt, userContent, auditTools, { type: "function", function: { name: "generate_audit_findings" } });
       }
     } else {
-      // ── LOVABLE AI MODE ──
       console.log("Using Lovable AI gateway");
-
       const userContent: any[] = [{ type: "text", text: userText }];
       if (evidenceUrls && evidenceUrls.length > 0) {
         for (const url of evidenceUrls.slice(0, 10)) {
@@ -252,8 +342,7 @@ serve(async (req) => {
       if (!evidenceUrls || evidenceUrls.length === 0) {
         userContent.push({ type: "text", text: "No visual evidence provided." });
       }
-
-      findings = await callLovableAI(systemPrompt, userContent);
+      findings = await callLovableAI(systemPrompt, userContent, auditTools, { type: "function", function: { name: "generate_audit_findings" } });
     }
 
     return new Response(JSON.stringify({ findings }), {
@@ -261,15 +350,12 @@ serve(async (req) => {
     });
   } catch (e: any) {
     console.error("analyze-evidence error:", e);
-
-    // Forward rate limit / payment errors
     if (e.status === 429 || e.status === 402) {
       return new Response(JSON.stringify({ error: e.message }), {
         status: e.status,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-
     return new Response(
       JSON.stringify({ error: e instanceof Error ? e.message : String(e.message || "Unknown error") }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }

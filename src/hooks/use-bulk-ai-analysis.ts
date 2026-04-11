@@ -94,11 +94,11 @@ export function useBulkAIAnalysis(auditId: string) {
 
         const findings = data?.findings;
         if (findings) {
-          // Update the sections array with AI findings
           updatedSections = updatedSections.map((s: any) => {
             if (s.id !== section.id) return s;
             return {
               ...s,
+              standardsCited: findings.standardsCited || [],
               subsections: s.subsections.map((sub: any) => {
                 const fieldKey = SUBSECTION_TYPE_TO_FIELD[sub.type];
                 if (fieldKey && findings[fieldKey]) {

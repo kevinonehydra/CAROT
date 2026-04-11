@@ -208,6 +208,7 @@ const AuditReport = () => {
           const summary = section.subsections.find(s => s.type === 'summary');
           const hasContent = section.subsections.some(s => s.content.trim());
           const sectionEvidence = evidenceFiles.filter((m: any) => m.section_id === section.id);
+          const standardsCited = (section as any).standardsCited as { clause: string; title: string; finding: string }[] | undefined;
 
           return (
             <ReportSection key={section.id} number={section.number} title={section.title}>
@@ -251,6 +252,39 @@ const AuditReport = () => {
                     <div className="border-l-2 border-primary pl-3">
                       <h4 className="font-mono text-xs font-semibold text-primary mb-1">{section.number}.4 Overall Summary</h4>
                       <p className="text-xs text-primary whitespace-pre-wrap">{summary.content}</p>
+                    </div>
+                  )}
+
+                  {/* Standards Compliance Matrix */}
+                  {standardsCited && standardsCited.length > 0 && (
+                    <div className="mt-3">
+                      <h4 className="font-mono text-xs font-semibold text-foreground mb-2">{section.number}.5 Standards Compliance Matrix</h4>
+                      <table className="w-full text-xs font-mono">
+                        <thead>
+                          <tr className="border-b border-border">
+                            <th className="text-left p-1.5 text-muted-foreground">Standard Clause</th>
+                            <th className="text-left p-1.5 text-muted-foreground">Requirement</th>
+                            <th className="text-left p-1.5 text-muted-foreground">Finding</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {standardsCited.map((sc, i) => (
+                            <tr key={i} className="border-b border-border">
+                              <td className="p-1.5 text-primary">{sc.clause}</td>
+                              <td className="p-1.5 text-foreground">{sc.title}</td>
+                              <td className="p-1.5">
+                                <span className={`inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                                  sc.finding === 'Compliant' ? 'bg-emerald-500/10 text-emerald-500' :
+                                  sc.finding === 'Observation' ? 'bg-blue-500/10 text-blue-500' :
+                                  sc.finding === 'Minor' ? 'bg-amber-500/10 text-amber-500' :
+                                  sc.finding === 'Major' ? 'bg-orange-500/10 text-orange-500' :
+                                  'bg-destructive/10 text-destructive'
+                                }`}>{sc.finding}</span>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
                     </div>
                   )}
                 </div>

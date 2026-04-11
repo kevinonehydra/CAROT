@@ -120,11 +120,14 @@ export function SectionEditor({ auditId, section, tier, onBack, onCapture, onUpd
         const fieldKey = SUBSECTION_TYPE_TO_FIELD[sub.type];
         if (fieldKey && findings[fieldKey]) {
           updates[sub.id] = findings[fieldKey];
-          // Update local state
           setLocalContent(prev => ({ ...prev, [sub.id]: findings[fieldKey] }));
-          // Persist
           onUpdateContent(section.id, sub.id, findings[fieldKey]);
         }
+      }
+
+      // Save standards cited if returned
+      if (findings.standardsCited) {
+        onUpdateContent(section.id, '__standardsCited__', JSON.stringify(findings.standardsCited));
       }
 
       toast({ title: '✅ AI Analysis Complete', description: `Generated findings for ${Object.keys(updates).length} subsections.` });
