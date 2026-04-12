@@ -1,12 +1,13 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Progress } from '@/components/ui/progress';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useQueryClient } from '@tanstack/react-query';
-import { Camera, Upload, Loader2, Eye, AlertTriangle, CheckCircle, XCircle, FolderInput } from 'lucide-react';
+import { Camera, Upload, Loader2, Eye, AlertTriangle, CheckCircle, XCircle, FolderInput, Trash2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { TEMPLATE_SECTIONS } from '@/data/template-sections';
 import type { AuditSection } from '@/data/template-sections';
@@ -18,6 +19,17 @@ interface ClassificationResult {
   condition: 'Good' | 'Acceptable' | 'Needs Attention' | 'Poor' | 'Critical';
   observations: string[];
   standardsRelevant: string[];
+}
+
+interface ImageItem {
+  id: string;
+  file: File;
+  previewUrl: string;
+  status: 'pending' | 'analyzing' | 'classified' | 'assigned' | 'error';
+  result?: ClassificationResult;
+  storagePath?: string;
+  selectedSection?: string;
+  error?: string;
 }
 
 interface ImageClassifierProps {
@@ -42,104 +54,128 @@ const conditionIcons: Record<string, typeof CheckCircle> = {
   'Critical': XCircle,
 };
 
-// Build a lookup from section ID to title
 const SECTION_TITLES: Record<string, string> = {};
 TEMPLATE_SECTIONS.forEach(s => { SECTION_TITLES[s.id] = s.title; });
 
 export function ImageClassifier({ auditId, sections, onClassified }: ImageClassifierProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [analyzing, setAnalyzing] = useState(false);
-  const [assigning, setAssigning] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [result, setResult] = useState<ClassificationResult | null>(null);
-  const [storagePath, setStoragePath] = useState<string | null>(null);
-  const [fileName, setFileName] = useState<string | null>(null);
-  const [fileSize, setFileSize] = useState<number | null>(null);
-  const [selectedSection, setSelectedSection] = useState<string | null>(null);
-  const [assigned, setAssigned] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [images, setImages] = useState<ImageItem[]>([]);
+  const [processing, setProcessing] = useState(false);
 
-  // All available sections: template + any custom sections from the audit
   const allSections = sections || TEMPLATE_SECTIONS.map(s => ({ ...s, subsections: [] }));
 
-  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleFilesSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
 
-    const objectUrl = URL.createObjectURL(file);
-    setPreviewUrl(objectUrl);
-    setResult(null);
-    setAssigned(false);
-    setSelectedSection(null);
-    setAnalyzing(true);
-    setFileName(file.name);
-    setFileSize(file.size);
+    const newItems: ImageItem[] = files.map(file => ({
+      id: `${Date.now()}_${Math.random().toString(36).slice(2)}`,
+      file,
+      previewUrl: URL.createObjectURL(file),
+      status: 'pending' as const,
+    }));
 
+    setImages(prev => [...prev, ...newItems]);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const removeImage = (id: string) => {
+    setImages(prev => prev.filter(img => img.id !== id));
+  };
+
+  const classifyImage = async (item: ImageItem): Promise<ImageItem> => {
     try {
-      // Upload to storage
-      const path = `${auditId}/classify/${Date.now()}_${file.name}`;
-      const { error: uploadError } = await supabase.storage.from('evidence').upload(path, file);
+      const path = `${auditId}/classify/${Date.now()}_${item.file.name}`;
+      const { error: uploadError } = await supabase.storage.from('evidence').upload(path, item.file);
       if (uploadError) throw uploadError;
-      setStoragePath(path);
 
       const { data: urlData } = supabase.storage.from('evidence').getPublicUrl(path);
       const publicUrl = urlData?.publicUrl;
       if (!publicUrl) throw new Error('Failed to get public URL');
 
-      // Call classify endpoint
       const { data, error } = await supabase.functions.invoke('analyze-evidence', {
         body: { mode: 'classify', imageUrl: publicUrl },
       });
-
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
 
       const classification = data?.classification;
       if (!classification) throw new Error('No classification returned');
 
-      setResult(classification);
-      // Pre-select the AI-suggested section
-      setSelectedSection(classification.auditSection);
       onClassified?.(classification, publicUrl);
-      toast({ title: '✅ Image Classified', description: `Identified: ${classification.classification} → ${SECTION_TITLES[classification.auditSection] || classification.auditSection}` });
+
+      return {
+        ...item,
+        status: 'classified',
+        result: classification,
+        storagePath: path,
+        selectedSection: classification.auditSection,
+      };
     } catch (err: any) {
       console.error('Classification error:', err);
-      toast({ title: 'Classification Failed', description: err.message || 'Unknown error', variant: 'destructive' });
-    } finally {
-      setAnalyzing(false);
+      return { ...item, status: 'error', error: err.message || 'Classification failed' };
     }
   };
 
-  const handleAssignToSection = async () => {
-    if (!selectedSection || !storagePath || !fileName) return;
-    setAssigning(true);
-    try {
-      // Insert evidence_files record linking this image to the selected section
-      const { error } = await supabase.from('evidence_files').insert({
-        audit_id: auditId,
-        section_id: selectedSection,
-        storage_path: storagePath,
-        file_name: fileName,
-        file_type: 'photo',
-        file_size_bytes: fileSize,
-        caption: result ? `${result.classification} — ${result.condition}` : undefined,
-      });
-      if (error) throw error;
+  const handleClassifyAll = async () => {
+    const pending = images.filter(img => img.status === 'pending');
+    if (!pending.length) return;
 
-      setAssigned(true);
+    setProcessing(true);
+    toast({ title: '🤖 Classifying Images', description: `Processing ${pending.length} image(s)...` });
+
+    for (const item of pending) {
+      setImages(prev => prev.map(img => img.id === item.id ? { ...img, status: 'analyzing' } : img));
+      const result = await classifyImage(item);
+      setImages(prev => prev.map(img => img.id === item.id ? result : img));
+    }
+
+    setProcessing(false);
+    toast({ title: '✅ Classification Complete', description: `Finished processing ${pending.length} image(s).` });
+  };
+
+  const handleAssignAll = async () => {
+    const classified = images.filter(img => img.status === 'classified' && img.selectedSection && img.storagePath);
+    if (!classified.length) return;
+
+    setProcessing(true);
+
+    const inserts = classified.map(img => ({
+      audit_id: auditId,
+      section_id: img.selectedSection!,
+      storage_path: img.storagePath!,
+      file_name: img.file.name,
+      file_type: 'photo',
+      file_size_bytes: img.file.size,
+      caption: img.result ? `${img.result.classification} — ${img.result.condition}` : undefined,
+    }));
+
+    const { error } = await supabase.from('evidence_files').insert(inserts);
+    if (error) {
+      toast({ title: 'Assignment Failed', description: error.message, variant: 'destructive' });
+    } else {
+      setImages(prev => prev.map(img =>
+        classified.find(c => c.id === img.id) ? { ...img, status: 'assigned' } : img
+      ));
       queryClient.invalidateQueries({ queryKey: ['evidence', auditId] });
-      toast({
-        title: '✅ Evidence Assigned',
-        description: `Image added to "${SECTION_TITLES[selectedSection] || selectedSection}"`,
-      });
-    } catch (err: any) {
-      toast({ title: 'Assignment Failed', description: err.message, variant: 'destructive' });
-    } finally {
-      setAssigning(false);
+      toast({ title: '✅ All Evidence Assigned', description: `${classified.length} image(s) assigned to their sections.` });
     }
+    setProcessing(false);
   };
 
-  const ConditionIcon = result ? conditionIcons[result.condition] || Eye : Eye;
+  const updateSection = (id: string, sectionId: string) => {
+    setImages(prev => prev.map(img => img.id === id ? { ...img, selectedSection: sectionId } : img));
+  };
+
+  const pendingCount = images.filter(i => i.status === 'pending').length;
+  const analyzingCount = images.filter(i => i.status === 'analyzing').length;
+  const classifiedCount = images.filter(i => i.status === 'classified').length;
+  const assignedCount = images.filter(i => i.status === 'assigned').length;
+  const errorCount = images.filter(i => i.status === 'error').length;
+  const totalProcessed = classifiedCount + assignedCount + errorCount;
+  const progressPct = images.length > 0 ? Math.round((totalProcessed / images.length) * 100) : 0;
 
   return (
     <Card className="border-border">
@@ -149,134 +185,158 @@ export function ImageClassifier({ auditId, sections, onClassified }: ImageClassi
           AI Image Classifier & Auto-Assign
         </CardTitle>
         <p className="text-[10px] text-muted-foreground">
-          Upload an image — the AI will identify it and assign it to the correct audit section automatically.
+          Upload multiple images — the AI will identify each and assign them to the correct audit sections.
         </p>
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Upload Area */}
         <label className="relative flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-colors">
           <input
+            ref={fileInputRef}
             type="file"
             accept="image/*"
-            capture="environment"
-            onChange={handleFileSelect}
+            multiple
+            onChange={handleFilesSelect}
             className="hidden"
-            disabled={analyzing}
+            disabled={processing}
           />
-          {analyzing ? (
-            <div className="flex flex-col items-center gap-2">
-              <Loader2 className="w-6 h-6 animate-spin text-primary" />
-              <span className="text-xs font-mono text-primary">Analyzing & classifying...</span>
+          <div className="flex flex-col items-center gap-2">
+            <div className="flex gap-3">
+              <Camera className="w-5 h-5 text-muted-foreground" />
+              <Upload className="w-5 h-5 text-muted-foreground" />
             </div>
-          ) : (
-            <div className="flex flex-col items-center gap-2">
-              <div className="flex gap-3">
-                <Camera className="w-5 h-5 text-muted-foreground" />
-                <Upload className="w-5 h-5 text-muted-foreground" />
-              </div>
-              <span className="text-xs font-mono text-muted-foreground">Take photo or upload image</span>
-            </div>
-          )}
+            <span className="text-xs font-mono text-muted-foreground">
+              Select multiple images or take photos
+            </span>
+          </div>
         </label>
 
-        {/* Preview */}
-        {previewUrl && (
-          <div className="rounded-lg overflow-hidden border border-border">
-            <img src={previewUrl} alt="Preview" className="w-full h-48 object-cover" />
+        {/* Progress & Actions */}
+        {images.length > 0 && (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground">
+              <span>{images.length} image(s) · {pendingCount} pending · {classifiedCount} classified · {assignedCount} assigned{errorCount > 0 ? ` · ${errorCount} failed` : ''}</span>
+              {analyzingCount > 0 && <Loader2 className="w-3 h-3 animate-spin text-primary" />}
+            </div>
+            {(analyzingCount > 0 || totalProcessed > 0) && (
+              <Progress value={progressPct} className="h-1.5" />
+            )}
+            <div className="flex gap-2">
+              {pendingCount > 0 && (
+                <Button size="sm" onClick={handleClassifyAll} disabled={processing} className="gap-2 font-mono text-xs">
+                  {processing && analyzingCount > 0 ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Eye className="w-3.5 h-3.5" />}
+                  Classify {pendingCount} Image{pendingCount > 1 ? 's' : ''}
+                </Button>
+              )}
+              {classifiedCount > 0 && (
+                <Button size="sm" onClick={handleAssignAll} disabled={processing} variant="secondary" className="gap-2 font-mono text-xs">
+                  <FolderInput className="w-3.5 h-3.5" />
+                  Assign {classifiedCount} to Sections
+                </Button>
+              )}
+              {images.length > 0 && !processing && (
+                <Button size="sm" variant="ghost" onClick={() => setImages([])} className="gap-2 font-mono text-xs text-muted-foreground">
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Clear
+                </Button>
+              )}
+            </div>
           </div>
         )}
 
-        {/* Results */}
+        {/* Image Grid */}
         <AnimatePresence>
-          {result && (
+          {images.length > 0 && (
             <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="space-y-3"
+              className="grid grid-cols-1 sm:grid-cols-2 gap-3"
             >
-              {/* Classification Header */}
-              <div className="flex items-center justify-between">
-                <h3 className="font-mono text-sm font-bold text-foreground">{result.classification}</h3>
-                <Badge variant="outline" className={conditionColors[result.condition] || ''}>
-                  <ConditionIcon className="w-3 h-3 mr-1" />
-                  {result.condition}
-                </Badge>
-              </div>
-
-              {/* Description */}
-              <p className="text-xs text-foreground">{result.description}</p>
-
-              {/* Section Assignment */}
-              <div className="bg-muted/30 rounded-lg p-3 space-y-2 border border-border">
-                <div className="flex items-center gap-2">
-                  <FolderInput className="w-4 h-4 text-primary" />
-                  <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Assign to Section</span>
-                </div>
-                <Select
-                  value={selectedSection || ''}
-                  onValueChange={setSelectedSection}
-                  disabled={assigned}
-                >
-                  <SelectTrigger className="h-8 text-xs font-mono">
-                    <SelectValue placeholder="Select section..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {allSections.map((s: any) => (
-                      <SelectItem key={s.id} value={s.id} className="text-xs font-mono">
-                        {s.number ? `${s.number}. ` : ''}{s.title}
-                        {s.id === result.auditSection && ' ⭐ AI suggested'}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-
-                {!assigned ? (
-                  <Button
-                    size="sm"
-                    onClick={handleAssignToSection}
-                    disabled={!selectedSection || assigning}
-                    className="w-full gap-2 font-mono text-xs"
+              {images.map(img => {
+                const ConditionIcon = img.result ? (conditionIcons[img.result.condition] || Eye) : Eye;
+                return (
+                  <motion.div
+                    key={img.id}
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    className={`rounded-lg border overflow-hidden ${
+                      img.status === 'assigned' ? 'border-emerald-500/30 bg-emerald-500/5' :
+                      img.status === 'error' ? 'border-destructive/30 bg-destructive/5' :
+                      'border-border'
+                    }`}
                   >
-                    {assigning ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FolderInput className="w-3.5 h-3.5" />}
-                    {assigning ? 'Assigning...' : 'Assign Evidence to Section'}
-                  </Button>
-                ) : (
-                  <div className="flex items-center gap-2 text-emerald-500 text-xs font-mono">
-                    <CheckCircle className="w-4 h-4" />
-                    Assigned to {SECTION_TITLES[selectedSection!] || selectedSection}
-                  </div>
-                )}
-              </div>
+                    {/* Thumbnail */}
+                    <div className="relative h-28">
+                      <img src={img.previewUrl} alt={img.file.name} className="w-full h-full object-cover" />
+                      {img.status === 'analyzing' && (
+                        <div className="absolute inset-0 bg-background/70 flex items-center justify-center">
+                          <Loader2 className="w-5 h-5 animate-spin text-primary" />
+                        </div>
+                      )}
+                      {img.status === 'assigned' && (
+                        <div className="absolute top-1.5 right-1.5">
+                          <CheckCircle className="w-5 h-5 text-emerald-500" />
+                        </div>
+                      )}
+                      {!processing && img.status !== 'assigned' && (
+                        <button
+                          onClick={() => removeImage(img.id)}
+                          className="absolute top-1.5 left-1.5 rounded-full bg-background/80 p-1 hover:bg-destructive/20 transition-colors"
+                        >
+                          <XCircle className="w-3.5 h-3.5 text-muted-foreground" />
+                        </button>
+                      )}
+                    </div>
 
-              {/* Observations */}
-              {result.observations?.length > 0 && (
-                <div>
-                  <p className="text-[10px] font-mono text-muted-foreground mb-1">OBSERVATIONS</p>
-                  <ul className="space-y-1">
-                    {result.observations.map((obs, i) => (
-                      <li key={i} className="text-xs text-foreground flex gap-2">
-                        <span className="text-primary">•</span>
-                        {obs}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+                    {/* Info */}
+                    <div className="p-2 space-y-1.5">
+                      <p className="text-[10px] font-mono text-muted-foreground truncate">{img.file.name}</p>
 
-              {/* Standards */}
-              {result.standardsRelevant?.length > 0 && (
-                <div>
-                  <p className="text-[10px] font-mono text-muted-foreground mb-1">APPLICABLE STANDARDS</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {result.standardsRelevant.map((std, i) => (
-                      <Badge key={i} variant="outline" className="text-[10px] font-mono">
-                        {std}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              )}
+                      {img.status === 'error' && (
+                        <p className="text-[10px] text-destructive">{img.error}</p>
+                      )}
+
+                      {img.result && (
+                        <>
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-xs font-mono font-bold text-foreground truncate">{img.result.classification}</span>
+                            <Badge variant="outline" className={`text-[9px] shrink-0 ${conditionColors[img.result.condition] || ''}`}>
+                              <ConditionIcon className="w-2.5 h-2.5 mr-0.5" />
+                              {img.result.condition}
+                            </Badge>
+                          </div>
+                          {img.status !== 'assigned' && (
+                            <Select
+                              value={img.selectedSection || ''}
+                              onValueChange={(val) => updateSection(img.id, val)}
+                            >
+                              <SelectTrigger className="h-7 text-[10px] font-mono">
+                                <SelectValue placeholder="Section..." />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {allSections.map((s: any) => (
+                                  <SelectItem key={s.id} value={s.id} className="text-[10px] font-mono">
+                                    {s.number ? `${s.number}. ` : ''}{s.title}
+                                    {s.id === img.result?.auditSection && ' ⭐'}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          )}
+                          {img.status === 'assigned' && (
+                            <div className="flex items-center gap-1 text-emerald-500 text-[10px] font-mono">
+                              <CheckCircle className="w-3 h-3" />
+                              {SECTION_TITLES[img.selectedSection!] || img.selectedSection}
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </motion.div>
+                );
+              })}
             </motion.div>
           )}
         </AnimatePresence>
