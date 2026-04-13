@@ -7,9 +7,10 @@ import { Progress } from '@/components/ui/progress';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useQueryClient } from '@tanstack/react-query';
-import { Camera, Upload, Loader2, Eye, AlertTriangle, CheckCircle, XCircle, FolderInput, Trash2 } from 'lucide-react';
+import { Camera, Upload, Loader2, Eye, AlertTriangle, CheckCircle, XCircle, FolderInput, Trash2, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { TEMPLATE_SECTIONS } from '@/data/template-sections';
+import { STANDARDS_BY_SECTION } from '@/data/standards-reference';
 import type { AuditSection } from '@/data/template-sections';
 
 interface ClassificationResult {
@@ -35,6 +36,10 @@ interface ImageItem {
 interface ImageClassifierProps {
   auditId: string;
   sections?: AuditSection[];
+  organizationId: string;
+  tier?: string | null;
+  evidenceFiles?: any[];
+  currentSectionsData?: any[];
   onClassified?: (result: ClassificationResult, imageUrl: string) => void;
 }
 
@@ -57,12 +62,22 @@ const conditionIcons: Record<string, typeof CheckCircle> = {
 const SECTION_TITLES: Record<string, string> = {};
 TEMPLATE_SECTIONS.forEach(s => { SECTION_TITLES[s.id] = s.title; });
 
-export function ImageClassifier({ auditId, sections, onClassified }: ImageClassifierProps) {
+const SUBSECTION_TYPE_TO_FIELD: Record<string, string> = {
+  'observations': 'observations',
+  'risk-assessment': 'riskAssessment',
+  'short-term': 'shortTermRecommendations',
+  'long-term': 'longTermRecommendations',
+  'summary': 'summary',
+};
+
+export function ImageClassifier({ auditId, sections, organizationId, tier, evidenceFiles = [], currentSectionsData = [], onClassified }: ImageClassifierProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [images, setImages] = useState<ImageItem[]>([]);
   const [processing, setProcessing] = useState(false);
+  const [generating, setGenerating] = useState(false);
+  const [genProgress, setGenProgress] = useState({ current: '', completed: 0, total: 0 });
 
   const allSections = sections || TEMPLATE_SECTIONS.map(s => ({ ...s, subsections: [] }));
 
@@ -87,7 +102,8 @@ export function ImageClassifier({ auditId, sections, onClassified }: ImageClassi
 
   const classifyImage = async (item: ImageItem): Promise<ImageItem> => {
     try {
-      const path = `${auditId}/classify/${Date.now()}_${item.file.name}`;
+      // Use organizationId as first folder segment to match storage RLS policy
+      const path = `${organizationId}/${auditId}/${Date.now()}_${item.file.name}`;
       const { error: uploadError } = await supabase.storage.from('evidence').upload(path, item.file);
       if (uploadError) throw uploadError;
 
@@ -165,6 +181,108 @@ export function ImageClassifier({ auditId, sections, onClassified }: ImageClassi
     setProcessing(false);
   };
 
+  /** After assigning images, run AI analysis on each section that received new evidence to generate worded reports */
+  const handleGenerateReports = async () => {
+    // Gather which sections had images assigned
+    const assignedImages = images.filter(img => img.status === 'assigned');
+    const sectionIds = [...new Set(assignedImages.map(img => img.selectedSection!))];
+
+    if (sectionIds.length === 0) {
+      toast({ title: 'No sections to analyze', description: 'Assign images to sections first.', variant: 'destructive' });
+      return;
+    }
+
+    setGenerating(true);
+    setGenProgress({ current: '', completed: 0, total: sectionIds.length });
+    toast({ title: '🤖 Generating Reports', description: `Analyzing ${sectionIds.length} section(s) with AI...` });
+
+    // Re-fetch evidence files to include newly assigned ones
+    const { data: latestEvidence } = await supabase.from('evidence_files').select('*').eq('audit_id', auditId);
+    const allEvidence = latestEvidence || evidenceFiles;
+
+    // Re-fetch latest audit data
+    const { data: latestAudit } = await supabase.from('audits').select('sections').eq('id', auditId).single();
+    let updatedSections = [...((latestAudit?.sections as any[]) || currentSectionsData)];
+
+    let successCount = 0;
+
+    for (const sectionId of sectionIds) {
+      const section = allSections.find((s: any) => s.id === sectionId);
+      if (!section) continue;
+
+      setGenProgress(prev => ({ ...prev, current: section.title }));
+
+      try {
+        // Get evidence URLs for this section
+        const sectionEvidence = allEvidence.filter((ef: any) => ef.section_id === sectionId);
+        const imageUrls: string[] = [];
+        for (const ef of sectionEvidence) {
+          if (ef.file_type === 'photo' || ef.file_type === 'video') {
+            const { data: urlData } = supabase.storage.from('evidence').getPublicUrl(ef.storage_path);
+            if (urlData?.publicUrl) imageUrls.push(urlData.publicUrl);
+          }
+        }
+
+        const sectionStandards = STANDARDS_BY_SECTION[sectionId];
+        const standards = sectionStandards?.requirements || [];
+
+        const { data, error } = await supabase.functions.invoke('analyze-evidence', {
+          body: {
+            auditId,
+            sectionId,
+            sectionTitle: section.title,
+            standards,
+            evidenceUrls: imageUrls,
+            tier: tier || null,
+          },
+        });
+
+        if (error) throw error;
+        if (data?.error) throw new Error(data.error);
+
+        const findings = data?.findings;
+        if (findings) {
+          updatedSections = updatedSections.map((s: any) => {
+            if (s.id !== sectionId) return s;
+            return {
+              ...s,
+              standardsCited: findings.standardsCited || [],
+              subsections: s.subsections.map((sub: any) => {
+                const fieldKey = SUBSECTION_TYPE_TO_FIELD[sub.type];
+                if (fieldKey && findings[fieldKey]) {
+                  return { ...sub, content: findings[fieldKey] };
+                }
+                return sub;
+              }),
+            };
+          });
+          successCount++;
+        }
+      } catch (err: any) {
+        console.error(`AI analysis failed for ${section.title}:`, err);
+      }
+
+      setGenProgress(prev => ({ ...prev, completed: prev.completed + 1 }));
+    }
+
+    // Persist all updates
+    if (successCount > 0) {
+      const { error } = await supabase.from('audits').update({ sections: updatedSections }).eq('id', auditId);
+      if (error) {
+        toast({ title: 'Save Failed', description: error.message, variant: 'destructive' });
+      } else {
+        queryClient.invalidateQueries({ queryKey: ['audit', auditId] });
+      }
+    }
+
+    setGenerating(false);
+    setGenProgress({ current: '', completed: 0, total: 0 });
+    toast({
+      title: successCount > 0 ? '✅ Reports Generated' : '❌ Report Generation Failed',
+      description: `Generated worded reports for ${successCount}/${sectionIds.length} sections.`,
+    });
+  };
+
   const updateSection = (id: string, sectionId: string) => {
     setImages(prev => prev.map(img => img.id === id ? { ...img, selectedSection: sectionId } : img));
   };
@@ -198,7 +316,7 @@ export function ImageClassifier({ auditId, sections, onClassified }: ImageClassi
             multiple
             onChange={handleFilesSelect}
             className="hidden"
-            disabled={processing}
+            disabled={processing || generating}
           />
           <div className="flex flex-col items-center gap-2">
             <div className="flex gap-3">
@@ -216,25 +334,42 @@ export function ImageClassifier({ auditId, sections, onClassified }: ImageClassi
           <div className="space-y-3">
             <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground">
               <span>{images.length} image(s) · {pendingCount} pending · {classifiedCount} classified · {assignedCount} assigned{errorCount > 0 ? ` · ${errorCount} failed` : ''}</span>
-              {analyzingCount > 0 && <Loader2 className="w-3 h-3 animate-spin text-primary" />}
+              {(analyzingCount > 0 || generating) && <Loader2 className="w-3 h-3 animate-spin text-primary" />}
             </div>
             {(analyzingCount > 0 || totalProcessed > 0) && (
               <Progress value={progressPct} className="h-1.5" />
             )}
-            <div className="flex gap-2">
+
+            {/* Generation progress */}
+            {generating && (
+              <div className="space-y-1.5">
+                <Progress value={genProgress.total > 0 ? Math.round((genProgress.completed / genProgress.total) * 100) : 0} className="h-1.5" />
+                <p className="text-[10px] font-mono text-primary">
+                  Generating report for: {genProgress.current} ({genProgress.completed}/{genProgress.total})
+                </p>
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-2">
               {pendingCount > 0 && (
-                <Button size="sm" onClick={handleClassifyAll} disabled={processing} className="gap-2 font-mono text-xs">
+                <Button size="sm" onClick={handleClassifyAll} disabled={processing || generating} className="gap-2 font-mono text-xs">
                   {processing && analyzingCount > 0 ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Eye className="w-3.5 h-3.5" />}
                   Classify {pendingCount} Image{pendingCount > 1 ? 's' : ''}
                 </Button>
               )}
               {classifiedCount > 0 && (
-                <Button size="sm" onClick={handleAssignAll} disabled={processing} variant="secondary" className="gap-2 font-mono text-xs">
+                <Button size="sm" onClick={handleAssignAll} disabled={processing || generating} variant="secondary" className="gap-2 font-mono text-xs">
                   <FolderInput className="w-3.5 h-3.5" />
                   Assign {classifiedCount} to Sections
                 </Button>
               )}
-              {images.length > 0 && !processing && (
+              {assignedCount > 0 && !generating && (
+                <Button size="sm" onClick={handleGenerateReports} disabled={processing || generating} variant="default" className="gap-2 font-mono text-xs bg-primary">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Generate Reports ({assignedCount} images)
+                </Button>
+              )}
+              {images.length > 0 && !processing && !generating && (
                 <Button size="sm" variant="ghost" onClick={() => setImages([])} className="gap-2 font-mono text-xs text-muted-foreground">
                   <Trash2 className="w-3.5 h-3.5" />
                   Clear
@@ -280,7 +415,7 @@ export function ImageClassifier({ auditId, sections, onClassified }: ImageClassi
                           <CheckCircle className="w-5 h-5 text-emerald-500" />
                         </div>
                       )}
-                      {!processing && img.status !== 'assigned' && (
+                      {!processing && !generating && img.status !== 'assigned' && (
                         <button
                           onClick={() => removeImage(img.id)}
                           className="absolute top-1.5 left-1.5 rounded-full bg-background/80 p-1 hover:bg-destructive/20 transition-colors"
