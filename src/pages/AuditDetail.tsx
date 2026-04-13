@@ -316,7 +316,14 @@ const AuditDetail = () => {
         />
 
         {/* AI Image Classifier */}
-        <ImageClassifier auditId={audit.id} sections={sections} />
+        <ImageClassifier
+          auditId={audit.id}
+          sections={sections}
+          organizationId={audit.organization_id}
+          tier={audit.tier}
+          evidenceFiles={evidenceFiles}
+          currentSectionsData={(audit.sections as any[]) || []}
+        />
       </main>
 
       {captureSection && (
