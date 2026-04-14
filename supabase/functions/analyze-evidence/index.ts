@@ -165,7 +165,7 @@ async function callLovableAI(
   if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
   const body: any = {
-    model: "google/gemini-2.5-pro",
+    model: "google/gemini-2.5-flash",
     messages: [
       { role: "system", content: systemPrompt },
       { role: "user", content: userContent },
