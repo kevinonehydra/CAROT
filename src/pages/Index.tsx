@@ -345,15 +345,27 @@ const Dashboard = () => {
                     setDeleteStep('emailing');
 
                     try {
-                      // Send audit report via edge function
-                      const { error: emailError } = await supabase.functions.invoke('send-audit-report', {
+                      // Generate audit report via edge function
+                      const { data, error: reportError } = await supabase.functions.invoke('send-audit-report', {
                         body: {
                           auditId: deleteAudit.id,
                           recipientEmail: deleteEmail,
                         },
                       });
 
-                      if (emailError) throw emailError;
+                      if (reportError) throw reportError;
+                      if (data?.error) throw new Error(data.error);
+
+                      // Download the report as HTML file for backup
+                      if (data?.reportHtml) {
+                        const blob = new Blob([data.reportHtml], { type: 'text/html' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `${deleteAudit.project_number}_${deleteAudit.dc_name}_report.html`;
+                        a.click();
+                        URL.revokeObjectURL(url);
+                      }
 
                       setDeleteStep('done');
 
@@ -367,7 +379,7 @@ const Dashboard = () => {
 
                       queryClient.invalidateQueries({ queryKey: ['audits'] });
                       queryClient.invalidateQueries({ queryKey: ['evidence-count'] });
-                      toast({ title: '✅ Audit Deleted', description: `Report sent to ${deleteEmail} and audit removed.` });
+                      toast({ title: '✅ Audit Deleted', description: `Report downloaded and audit removed.` });
                     } catch (err: any) {
                       toast({ title: 'Delete Failed', description: err.message || 'Could not complete deletion.', variant: 'destructive' });
                     } finally {
