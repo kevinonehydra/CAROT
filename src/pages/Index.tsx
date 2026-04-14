@@ -1,14 +1,26 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Plus, FileText, Activity, Shield, LogOut, User, Building2, ArrowRight } from 'lucide-react';
+import { Plus, FileText, Activity, Shield, LogOut, User, Building2, ArrowRight, Trash2, Mail, Loader2 } from 'lucide-react';
 import { StatsCard } from '@/components/StatsCard';
 import { motion } from 'framer-motion';
 import { useAuth } from '@/lib/auth-context';
 import { supabase } from '@/integrations/supabase/client';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
 import { useOnboardingTour } from '@/hooks/use-onboarding-tour';
+import { useToast } from '@/hooks/use-toast';
 import '@/styles/tour.css';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   DropdownMenu,
   DropdownMenuContent,
