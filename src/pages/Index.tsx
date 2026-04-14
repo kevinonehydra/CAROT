@@ -33,7 +33,14 @@ import {
 const Dashboard = () => {
   const navigate = useNavigate();
   const { user, profile, signOut } = useAuth();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
   useOnboardingTour();
+
+  const [deleteAudit, setDeleteAudit] = useState<any>(null);
+  const [deleteEmail, setDeleteEmail] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [deleteStep, setDeleteStep] = useState<'confirm' | 'emailing' | 'done'>('confirm');
 
   const { data: audits = [] } = useQuery({
     queryKey: ['audits'],
