@@ -226,29 +226,44 @@ const Dashboard = () => {
             ) : (
               audits.map((audit: any, i: number) => (
                 <motion.div key={audit.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 + i * 0.04 }}>
-                  <button
-                    onClick={() => navigate(`/audit/${audit.id}`)}
-                    className="w-full bg-card/50 border border-border/50 rounded-lg p-4 hover:bg-card hover:border-primary/20 transition-all duration-200 text-left group"
-                  >
-                    <div className="flex items-start justify-between mb-2">
-                      <div>
-                        <h3 className="font-mono text-sm font-medium text-foreground group-hover:text-primary transition-colors">
-                          {audit.project_number}_{audit.dc_name}
-                        </h3>
-                        <p className="text-[10px] text-muted-foreground mt-0.5 font-mono">{audit.revision}</p>
+                  <div className="w-full bg-card/50 border border-border/50 rounded-lg p-4 hover:bg-card hover:border-primary/20 transition-all duration-200 text-left group flex items-start gap-3">
+                    <button
+                      onClick={() => navigate(`/audit/${audit.id}`)}
+                      className="flex-1 text-left"
+                    >
+                      <div className="flex items-start justify-between mb-2">
+                        <div>
+                          <h3 className="font-mono text-sm font-medium text-foreground group-hover:text-primary transition-colors">
+                            {audit.project_number}_{audit.dc_name}
+                          </h3>
+                          <p className="text-[10px] text-muted-foreground mt-0.5 font-mono">{audit.revision}</p>
+                        </div>
+                        <Badge variant="outline" className={`text-[9px] font-mono uppercase tracking-wider border ${statusColors[audit.status] || ''}`}>
+                          {audit.status}
+                        </Badge>
                       </div>
-                      <Badge variant="outline" className={`text-[9px] font-mono uppercase tracking-wider border ${statusColors[audit.status] || ''}`}>
-                        {audit.status}
-                      </Badge>
-                    </div>
-                    <div className="flex items-center gap-4 text-[10px] font-mono text-muted-foreground/70">
-                      <span>{audit.location}</span>
-                      <span className="w-px h-3 bg-border" />
-                      <span>{new Date(audit.created_at).toLocaleDateString()}</span>
-                      <span className="w-px h-3 bg-border" />
-                      <span>{audit.prepared_by}</span>
-                    </div>
-                  </button>
+                      <div className="flex items-center gap-4 text-[10px] font-mono text-muted-foreground/70">
+                        <span>{audit.location}</span>
+                        <span className="w-px h-3 bg-border" />
+                        <span>{new Date(audit.created_at).toLocaleDateString()}</span>
+                        <span className="w-px h-3 bg-border" />
+                        <span>{audit.prepared_by}</span>
+                      </div>
+                    </button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDeleteAudit(audit);
+                        setDeleteEmail(user?.email || '');
+                        setDeleteStep('confirm');
+                      }}
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </Button>
+                  </div>
                 </motion.div>
               ))
             )}
