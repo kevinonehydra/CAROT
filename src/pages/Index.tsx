@@ -284,6 +284,106 @@ const Dashboard = () => {
           </a>
         </p>
       </footer>
+
+      {/* Delete Audit Dialog */}
+      <Dialog open={!!deleteAudit} onOpenChange={(open) => { if (!open && !deleting) { setDeleteAudit(null); setDeleteEmail(''); } }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-mono text-sm flex items-center gap-2">
+              <Trash2 className="w-4 h-4 text-destructive" />
+              Delete Audit
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              {deleteStep === 'confirm' && (
+                <>Before deleting <strong>{deleteAudit?.project_number}_{deleteAudit?.dc_name}</strong>, a copy of the audit report will be emailed to you for your records.</>
+              )}
+              {deleteStep === 'emailing' && 'Sending audit report to your email...'}
+              {deleteStep === 'done' && 'Report sent! The audit will now be deleted.'}
+            </DialogDescription>
+          </DialogHeader>
+
+          {deleteStep === 'confirm' && (
+            <div className="space-y-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="delete-email" className="text-xs font-mono">Email address for audit backup</Label>
+                <Input
+                  id="delete-email"
+                  type="email"
+                  value={deleteEmail}
+                  onChange={(e) => setDeleteEmail(e.target.value)}
+                  placeholder="your@email.com"
+                  className="font-mono text-xs"
+                />
+              </div>
+              <p className="text-[10px] text-muted-foreground flex items-center gap-1.5">
+                <Mail className="w-3 h-3" />
+                The full audit report will be emailed before deletion
+              </p>
+            </div>
+          )}
+
+          {deleteStep === 'emailing' && (
+            <div className="flex items-center justify-center py-6">
+              <Loader2 className="w-6 h-6 animate-spin text-primary" />
+            </div>
+          )}
+
+          <DialogFooter className="gap-2">
+            {deleteStep === 'confirm' && (
+              <>
+                <Button variant="ghost" size="sm" onClick={() => setDeleteAudit(null)} className="font-mono text-xs">
+                  Cancel
+                </Button>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  disabled={!deleteEmail || deleting}
+                  className="font-mono text-xs gap-2"
+                  onClick={async () => {
+                    if (!deleteAudit || !deleteEmail) return;
+                    setDeleting(true);
+                    setDeleteStep('emailing');
+
+                    try {
+                      // Send audit report via edge function
+                      const { error: emailError } = await supabase.functions.invoke('send-audit-report', {
+                        body: {
+                          auditId: deleteAudit.id,
+                          recipientEmail: deleteEmail,
+                        },
+                      });
+
+                      if (emailError) throw emailError;
+
+                      setDeleteStep('done');
+
+                      // Now delete the audit
+                      const { error: deleteError } = await supabase
+                        .from('audits')
+                        .delete()
+                        .eq('id', deleteAudit.id);
+
+                      if (deleteError) throw deleteError;
+
+                      queryClient.invalidateQueries({ queryKey: ['audits'] });
+                      queryClient.invalidateQueries({ queryKey: ['evidence-count'] });
+                      toast({ title: '✅ Audit Deleted', description: `Report sent to ${deleteEmail} and audit removed.` });
+                    } catch (err: any) {
+                      toast({ title: 'Delete Failed', description: err.message || 'Could not complete deletion.', variant: 'destructive' });
+                    } finally {
+                      setDeleting(false);
+                      setTimeout(() => setDeleteAudit(null), 1500);
+                    }
+                  }}
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  Email & Delete
+                </Button>
+              </>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
