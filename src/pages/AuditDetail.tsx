@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Camera, FileText, Shield, Sparkles, Loader2 } from 'lucide-react';
+import { ArrowLeft, Camera, FileText, Shield, Sparkles, Loader2, Save } from 'lucide-react';
 import { SectionsList } from '@/components/SectionsList';
 import { SectionEditor } from '@/components/SectionEditor';
 import { EvidenceCapture } from '@/components/EvidenceCapture';
@@ -21,6 +21,7 @@ const AuditDetail = () => {
   const queryClient = useQueryClient();
   const [activeSection, setActiveSection] = useState<AuditSection | null>(null);
   const [captureSection, setCaptureSection] = useState<AuditSection | null>(null);
+  const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'unsaved'>('saved');
   const { state: bulkState, runBulkAnalysis } = useBulkAIAnalysis(id || '');
 
   const { data: audit, isLoading } = useQuery({
@@ -52,10 +53,9 @@ const AuditDetail = () => {
   const updateSectionMutation = useMutation({
     mutationFn: async ({ sectionId, subsectionId, content }: { sectionId: string; subsectionId: string; content: string }) => {
       if (!audit) return;
+      setSaveStatus('saving');
       const sections = (audit.sections as any[]).map((s: any) => {
         if (s.id !== sectionId) return s;
-
-        // Handle standardsCited as a special field
         if (subsectionId === '__standardsCited__') {
           try {
             return { ...s, standardsCited: JSON.parse(content) };
@@ -63,7 +63,6 @@ const AuditDetail = () => {
             return s;
           }
         }
-
         return {
           ...s,
           subsections: s.subsections.map((sub: any) =>
@@ -73,14 +72,30 @@ const AuditDetail = () => {
       });
       const { error } = await supabase
         .from('audits')
-        .update({ sections })
+        .update({ sections, status: audit.status === 'draft' ? 'in-progress' : audit.status })
         .eq('id', audit.id);
       if (error) throw error;
     },
     onSuccess: () => {
+      setSaveStatus('saved');
       queryClient.invalidateQueries({ queryKey: ['audit', id] });
     },
+    onError: () => {
+      setSaveStatus('unsaved');
+    },
   });
+
+  // Warn user before leaving with unsaved changes
+  useEffect(() => {
+    const handler = (e: BeforeUnloadEvent) => {
+      if (updateSectionMutation.isPending) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, [updateSectionMutation.isPending]);
 
   if (isLoading) {
     return (
@@ -187,10 +202,25 @@ const AuditDetail = () => {
     <div className="min-h-screen bg-background bg-grid">
       <header className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="container flex items-center justify-between h-14">
-          <Button variant="ghost" size="sm" onClick={() => navigate('/')} className="gap-2 font-mono text-xs">
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Dashboard
-          </Button>
+          <div className="flex items-center gap-3">
+            <Button variant="ghost" size="sm" onClick={() => navigate('/')} className="gap-2 font-mono text-xs">
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Dashboard
+            </Button>
+            <div className={`flex items-center gap-1.5 px-2 py-1 rounded-full text-[9px] font-mono ${
+              saveStatus === 'saving' ? 'bg-amber-500/10 text-amber-500' :
+              saveStatus === 'unsaved' ? 'bg-destructive/10 text-destructive' :
+              'bg-emerald-500/10 text-emerald-500'
+            }`}>
+              {saveStatus === 'saving' ? (
+                <><Loader2 className="w-2.5 h-2.5 animate-spin" /> Saving...</>
+              ) : saveStatus === 'unsaved' ? (
+                <><Save className="w-2.5 h-2.5" /> Unsaved</>
+              ) : (
+                <><Save className="w-2.5 h-2.5" /> Auto-saved</>
+              )}
+            </div>
+          </div>
           <div className="flex gap-2">
             <AddCustomSection onAdd={handleAddCustomSection} buttonLabel="Add Section" />
             {sectionsWithEvidenceNoContent > 0 && (

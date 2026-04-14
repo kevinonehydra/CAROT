@@ -165,7 +165,7 @@ async function callLovableAI(
   if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
   const body: any = {
-    model: "google/gemini-2.5-pro",
+    model: "google/gemini-2.5-flash",
     messages: [
       { role: "system", content: systemPrompt },
       { role: "user", content: userContent },
@@ -353,8 +353,11 @@ serve(async (req) => {
         console.warn(`Ollama failed (${ollamaErr.message}), falling back to Lovable AI`);
         const userContent: any[] = [{ type: "text", text: userText }];
         if (evidenceUrls && evidenceUrls.length > 0) {
-          for (const url of evidenceUrls.slice(0, 10)) {
+          for (const url of evidenceUrls.slice(0, 4)) {
             userContent.push({ type: "image_url", image_url: { url } });
+          }
+          if (evidenceUrls.length > 4) {
+            userContent.push({ type: "text", text: `Note: ${evidenceUrls.length - 4} additional images were captured but not shown here.` });
           }
         }
         if (!evidenceUrls || evidenceUrls.length === 0) {
@@ -366,8 +369,11 @@ serve(async (req) => {
       console.log("Using Lovable AI gateway");
       const userContent: any[] = [{ type: "text", text: userText }];
       if (evidenceUrls && evidenceUrls.length > 0) {
-        for (const url of evidenceUrls.slice(0, 10)) {
+        for (const url of evidenceUrls.slice(0, 4)) {
           userContent.push({ type: "image_url", image_url: { url } });
+        }
+        if (evidenceUrls.length > 4) {
+          userContent.push({ type: "text", text: `Note: ${evidenceUrls.length - 4} additional images were captured but not shown here. Base your analysis on the representative samples above.` });
         }
       }
       if (!evidenceUrls || evidenceUrls.length === 0) {

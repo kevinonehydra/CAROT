@@ -1,14 +1,26 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Plus, FileText, Activity, Shield, LogOut, User, Building2, ArrowRight } from 'lucide-react';
+import { Plus, FileText, Activity, Shield, LogOut, User, Building2, ArrowRight, Trash2, Mail, Loader2 } from 'lucide-react';
 import { StatsCard } from '@/components/StatsCard';
 import { motion } from 'framer-motion';
 import { useAuth } from '@/lib/auth-context';
 import { supabase } from '@/integrations/supabase/client';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
 import { useOnboardingTour } from '@/hooks/use-onboarding-tour';
+import { useToast } from '@/hooks/use-toast';
 import '@/styles/tour.css';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,7 +33,14 @@ import {
 const Dashboard = () => {
   const navigate = useNavigate();
   const { user, profile, signOut } = useAuth();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
   useOnboardingTour();
+
+  const [deleteAudit, setDeleteAudit] = useState<any>(null);
+  const [deleteEmail, setDeleteEmail] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [deleteStep, setDeleteStep] = useState<'confirm' | 'emailing' | 'done'>('confirm');
 
   const { data: audits = [] } = useQuery({
     queryKey: ['audits'],
@@ -207,29 +226,44 @@ const Dashboard = () => {
             ) : (
               audits.map((audit: any, i: number) => (
                 <motion.div key={audit.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 + i * 0.04 }}>
-                  <button
-                    onClick={() => navigate(`/audit/${audit.id}`)}
-                    className="w-full bg-card/50 border border-border/50 rounded-lg p-4 hover:bg-card hover:border-primary/20 transition-all duration-200 text-left group"
-                  >
-                    <div className="flex items-start justify-between mb-2">
-                      <div>
-                        <h3 className="font-mono text-sm font-medium text-foreground group-hover:text-primary transition-colors">
-                          {audit.project_number}_{audit.dc_name}
-                        </h3>
-                        <p className="text-[10px] text-muted-foreground mt-0.5 font-mono">{audit.revision}</p>
+                  <div className="w-full bg-card/50 border border-border/50 rounded-lg p-4 hover:bg-card hover:border-primary/20 transition-all duration-200 text-left group flex items-start gap-3">
+                    <button
+                      onClick={() => navigate(`/audit/${audit.id}`)}
+                      className="flex-1 text-left"
+                    >
+                      <div className="flex items-start justify-between mb-2">
+                        <div>
+                          <h3 className="font-mono text-sm font-medium text-foreground group-hover:text-primary transition-colors">
+                            {audit.project_number}_{audit.dc_name}
+                          </h3>
+                          <p className="text-[10px] text-muted-foreground mt-0.5 font-mono">{audit.revision}</p>
+                        </div>
+                        <Badge variant="outline" className={`text-[9px] font-mono uppercase tracking-wider border ${statusColors[audit.status] || ''}`}>
+                          {audit.status}
+                        </Badge>
                       </div>
-                      <Badge variant="outline" className={`text-[9px] font-mono uppercase tracking-wider border ${statusColors[audit.status] || ''}`}>
-                        {audit.status}
-                      </Badge>
-                    </div>
-                    <div className="flex items-center gap-4 text-[10px] font-mono text-muted-foreground/70">
-                      <span>{audit.location}</span>
-                      <span className="w-px h-3 bg-border" />
-                      <span>{new Date(audit.created_at).toLocaleDateString()}</span>
-                      <span className="w-px h-3 bg-border" />
-                      <span>{audit.prepared_by}</span>
-                    </div>
-                  </button>
+                      <div className="flex items-center gap-4 text-[10px] font-mono text-muted-foreground/70">
+                        <span>{audit.location}</span>
+                        <span className="w-px h-3 bg-border" />
+                        <span>{new Date(audit.created_at).toLocaleDateString()}</span>
+                        <span className="w-px h-3 bg-border" />
+                        <span>{audit.prepared_by}</span>
+                      </div>
+                    </button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDeleteAudit(audit);
+                        setDeleteEmail(user?.email || '');
+                        setDeleteStep('confirm');
+                      }}
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </Button>
+                  </div>
                 </motion.div>
               ))
             )}
@@ -250,6 +284,118 @@ const Dashboard = () => {
           </a>
         </p>
       </footer>
+
+      {/* Delete Audit Dialog */}
+      <Dialog open={!!deleteAudit} onOpenChange={(open) => { if (!open && !deleting) { setDeleteAudit(null); setDeleteEmail(''); } }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-mono text-sm flex items-center gap-2">
+              <Trash2 className="w-4 h-4 text-destructive" />
+              Delete Audit
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              {deleteStep === 'confirm' && (
+                <>Before deleting <strong>{deleteAudit?.project_number}_{deleteAudit?.dc_name}</strong>, a copy of the audit report will be emailed to you for your records.</>
+              )}
+              {deleteStep === 'emailing' && 'Sending audit report to your email...'}
+              {deleteStep === 'done' && 'Report sent! The audit will now be deleted.'}
+            </DialogDescription>
+          </DialogHeader>
+
+          {deleteStep === 'confirm' && (
+            <div className="space-y-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="delete-email" className="text-xs font-mono">Email address for audit backup</Label>
+                <Input
+                  id="delete-email"
+                  type="email"
+                  value={deleteEmail}
+                  onChange={(e) => setDeleteEmail(e.target.value)}
+                  placeholder="your@email.com"
+                  className="font-mono text-xs"
+                />
+              </div>
+              <p className="text-[10px] text-muted-foreground flex items-center gap-1.5">
+                <Mail className="w-3 h-3" />
+                The full audit report will be emailed before deletion
+              </p>
+            </div>
+          )}
+
+          {deleteStep === 'emailing' && (
+            <div className="flex items-center justify-center py-6">
+              <Loader2 className="w-6 h-6 animate-spin text-primary" />
+            </div>
+          )}
+
+          <DialogFooter className="gap-2">
+            {deleteStep === 'confirm' && (
+              <>
+                <Button variant="ghost" size="sm" onClick={() => setDeleteAudit(null)} className="font-mono text-xs">
+                  Cancel
+                </Button>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  disabled={!deleteEmail || deleting}
+                  className="font-mono text-xs gap-2"
+                  onClick={async () => {
+                    if (!deleteAudit || !deleteEmail) return;
+                    setDeleting(true);
+                    setDeleteStep('emailing');
+
+                    try {
+                      // Generate audit report via edge function
+                      const { data, error: reportError } = await supabase.functions.invoke('send-audit-report', {
+                        body: {
+                          auditId: deleteAudit.id,
+                          recipientEmail: deleteEmail,
+                        },
+                      });
+
+                      if (reportError) throw reportError;
+                      if (data?.error) throw new Error(data.error);
+
+                      // Download the report as HTML file for backup
+                      if (data?.reportHtml) {
+                        const blob = new Blob([data.reportHtml], { type: 'text/html' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `${deleteAudit.project_number}_${deleteAudit.dc_name}_report.html`;
+                        a.click();
+                        URL.revokeObjectURL(url);
+                      }
+
+                      setDeleteStep('done');
+
+                      // Now delete the audit
+                      const { error: deleteError } = await supabase
+                        .from('audits')
+                        .delete()
+                        .eq('id', deleteAudit.id);
+
+                      if (deleteError) throw deleteError;
+
+                      queryClient.invalidateQueries({ queryKey: ['audits'] });
+                      queryClient.invalidateQueries({ queryKey: ['evidence-count'] });
+                      toast({ title: '✅ Audit Deleted', description: `Report downloaded and audit removed.` });
+                    } catch (err: any) {
+                      toast({ title: 'Delete Failed', description: err.message || 'Could not complete deletion.', variant: 'destructive' });
+                    } finally {
+                      setDeleting(false);
+                      setTimeout(() => setDeleteAudit(null), 1500);
+                    }
+                  }}
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  Email & Delete
+                </Button>
+              </>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
