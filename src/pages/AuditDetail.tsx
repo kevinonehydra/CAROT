@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Camera, FileText, Shield, Sparkles, Loader2 } from 'lucide-react';
+import { ArrowLeft, Camera, FileText, Shield, Sparkles, Loader2, Save } from 'lucide-react';
 import { SectionsList } from '@/components/SectionsList';
 import { SectionEditor } from '@/components/SectionEditor';
 import { EvidenceCapture } from '@/components/EvidenceCapture';
@@ -21,6 +21,7 @@ const AuditDetail = () => {
   const queryClient = useQueryClient();
   const [activeSection, setActiveSection] = useState<AuditSection | null>(null);
   const [captureSection, setCaptureSection] = useState<AuditSection | null>(null);
+  const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'unsaved'>('saved');
   const { state: bulkState, runBulkAnalysis } = useBulkAIAnalysis(id || '');
 
   const { data: audit, isLoading } = useQuery({
@@ -52,10 +53,9 @@ const AuditDetail = () => {
   const updateSectionMutation = useMutation({
     mutationFn: async ({ sectionId, subsectionId, content }: { sectionId: string; subsectionId: string; content: string }) => {
       if (!audit) return;
+      setSaveStatus('saving');
       const sections = (audit.sections as any[]).map((s: any) => {
         if (s.id !== sectionId) return s;
-
-        // Handle standardsCited as a special field
         if (subsectionId === '__standardsCited__') {
           try {
             return { ...s, standardsCited: JSON.parse(content) };
@@ -63,7 +63,6 @@ const AuditDetail = () => {
             return s;
           }
         }
-
         return {
           ...s,
           subsections: s.subsections.map((sub: any) =>
@@ -73,14 +72,30 @@ const AuditDetail = () => {
       });
       const { error } = await supabase
         .from('audits')
-        .update({ sections })
+        .update({ sections, status: audit.status === 'draft' ? 'in-progress' : audit.status })
         .eq('id', audit.id);
       if (error) throw error;
     },
     onSuccess: () => {
+      setSaveStatus('saved');
       queryClient.invalidateQueries({ queryKey: ['audit', id] });
     },
+    onError: () => {
+      setSaveStatus('unsaved');
+    },
   });
+
+  // Warn user before leaving with unsaved changes
+  useEffect(() => {
+    const handler = (e: BeforeUnloadEvent) => {
+      if (updateSectionMutation.isPending) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, [updateSectionMutation.isPending]);
 
   if (isLoading) {
     return (
