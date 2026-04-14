@@ -202,10 +202,25 @@ const AuditDetail = () => {
     <div className="min-h-screen bg-background bg-grid">
       <header className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="container flex items-center justify-between h-14">
-          <Button variant="ghost" size="sm" onClick={() => navigate('/')} className="gap-2 font-mono text-xs">
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Dashboard
-          </Button>
+          <div className="flex items-center gap-3">
+            <Button variant="ghost" size="sm" onClick={() => navigate('/')} className="gap-2 font-mono text-xs">
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Dashboard
+            </Button>
+            <div className={`flex items-center gap-1.5 px-2 py-1 rounded-full text-[9px] font-mono ${
+              saveStatus === 'saving' ? 'bg-amber-500/10 text-amber-500' :
+              saveStatus === 'unsaved' ? 'bg-destructive/10 text-destructive' :
+              'bg-emerald-500/10 text-emerald-500'
+            }`}>
+              {saveStatus === 'saving' ? (
+                <><Loader2 className="w-2.5 h-2.5 animate-spin" /> Saving...</>
+              ) : saveStatus === 'unsaved' ? (
+                <><Save className="w-2.5 h-2.5" /> Unsaved</>
+              ) : (
+                <><Save className="w-2.5 h-2.5" /> Auto-saved</>
+              )}
+            </div>
+          </div>
           <div className="flex gap-2">
             <AddCustomSection onAdd={handleAddCustomSection} buttonLabel="Add Section" />
             {sectionsWithEvidenceNoContent > 0 && (
