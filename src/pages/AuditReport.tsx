@@ -78,9 +78,14 @@ const AuditReport = () => {
           <Button variant="ghost" size="sm" onClick={() => navigate(`/audit/${audit.id}`)} className="gap-2 font-mono text-xs">
             <ArrowLeft className="w-3.5 h-3.5" /> Back
           </Button>
-          <Button size="sm" variant="outline" onClick={() => window.print()} className="gap-2 font-mono text-xs">
-            <Download className="w-3.5 h-3.5" /> Export PDF
-          </Button>
+          <div className="flex gap-2">
+            <Button size="sm" variant="outline" onClick={() => navigate(`/audit/${audit.id}/remediation`)} className="gap-2 font-mono text-xs">
+              <Wrench className="w-3.5 h-3.5" /> Remediation
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => window.print()} className="gap-2 font-mono text-xs">
+              <Download className="w-3.5 h-3.5" /> Export PDF
+            </Button>
+          </div>
         </div>
       </header>
 

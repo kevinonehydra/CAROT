@@ -11,6 +11,7 @@ import NewAudit from "./pages/NewAudit";
 import AuditDetail from "./pages/AuditDetail";
 import Settings from "./pages/Settings";
 import AuditReport from "./pages/AuditReport";
+import Remediation from "./pages/Remediation";
 import Auth from "./pages/Auth";
 import ResetPassword from "./pages/ResetPassword";
 import Onboarding from "./pages/Onboarding";
@@ -40,6 +41,7 @@ const App = () => (
             <Route path="/audit/new" element={<ProtectedRoute><AuditorRoute><NewAudit /></AuditorRoute></ProtectedRoute>} />
             <Route path="/audit/:id" element={<ProtectedRoute><AuditorRoute><AuditDetail /></AuditorRoute></ProtectedRoute>} />
             <Route path="/audit/:id/report" element={<ProtectedRoute><AuditorRoute><AuditReport /></AuditorRoute></ProtectedRoute>} />
+            <Route path="/audit/:id/remediation" element={<ProtectedRoute><AuditorRoute><Remediation /></AuditorRoute></ProtectedRoute>} />
             <Route path="/settings" element={<ProtectedRoute><AuditorRoute><Settings /></AuditorRoute></ProtectedRoute>} />
             <Route path="/auditee" element={<ProtectedRoute><AuditeeDashboard /></ProtectedRoute>} />
             <Route path="/" element={<ProtectedRoute><PortalSelect /></ProtectedRoute>} />
