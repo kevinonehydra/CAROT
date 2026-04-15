@@ -1,7 +1,7 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Download, Shield, AlertTriangle, CheckCircle, FileText, Image, Video, Mic } from 'lucide-react';
+import { ArrowLeft, Download, Shield, AlertTriangle, CheckCircle, FileText, Image, Video, Mic, Wrench } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth-context';
 import { useQuery } from '@tanstack/react-query';
