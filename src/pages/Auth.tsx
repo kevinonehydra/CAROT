@@ -254,6 +254,15 @@ const Auth = () => {
               </>
             )}
           </p>
+
+          <div className="pt-2 border-t border-border">
+            <button
+              onClick={() => navigate('/site-advisor')}
+              className="w-full text-center text-xs text-muted-foreground font-mono hover:text-primary transition-colors"
+            >
+              No account? Try the free Site Selection Advisor →
+            </button>
+          </div>
         </motion.div>
       </div>
     </div>

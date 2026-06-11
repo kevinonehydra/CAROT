@@ -11,7 +11,9 @@ import NewAudit from "./pages/NewAudit";
 import AuditDetail from "./pages/AuditDetail";
 import Settings from "./pages/Settings";
 import AuditReport from "./pages/AuditReport";
+import AuditAnalysis from "./pages/AuditAnalysis";
 import Remediation from "./pages/Remediation";
+import SiteAdvisor from "./pages/SiteAdvisor";
 import Auth from "./pages/Auth";
 import ResetPassword from "./pages/ResetPassword";
 import Onboarding from "./pages/Onboarding";
@@ -34,6 +36,7 @@ const App = () => (
             <Route path="/about" element={<About />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/site-advisor" element={<SiteAdvisor />} />
             <Route path="/onboarding" element={<ProtectedRoute allowNoOrganization><Onboarding /></ProtectedRoute>} />
             <Route path="/portal" element={<ProtectedRoute><PortalSelect /></ProtectedRoute>} />
             <Route path="/auditor/gate" element={<ProtectedRoute><AuditorGate /></ProtectedRoute>} />
@@ -41,6 +44,7 @@ const App = () => (
             <Route path="/audit/new" element={<ProtectedRoute><AuditorRoute><NewAudit /></AuditorRoute></ProtectedRoute>} />
             <Route path="/audit/:id" element={<ProtectedRoute><AuditorRoute><AuditDetail /></AuditorRoute></ProtectedRoute>} />
             <Route path="/audit/:id/report" element={<ProtectedRoute><AuditorRoute><AuditReport /></AuditorRoute></ProtectedRoute>} />
+            <Route path="/audit/:id/analysis" element={<ProtectedRoute><AuditorRoute><AuditAnalysis /></AuditorRoute></ProtectedRoute>} />
             <Route path="/audit/:id/remediation" element={<ProtectedRoute><AuditorRoute><Remediation /></AuditorRoute></ProtectedRoute>} />
             <Route path="/settings" element={<ProtectedRoute><AuditorRoute><Settings /></AuditorRoute></ProtectedRoute>} />
             <Route path="/auditee" element={<ProtectedRoute><AuditeeDashboard /></ProtectedRoute>} />
