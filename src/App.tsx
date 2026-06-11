@@ -44,6 +44,7 @@ const App = () => (
             <Route path="/audit/new" element={<ProtectedRoute><AuditorRoute><NewAudit /></AuditorRoute></ProtectedRoute>} />
             <Route path="/audit/:id" element={<ProtectedRoute><AuditorRoute><AuditDetail /></AuditorRoute></ProtectedRoute>} />
             <Route path="/audit/:id/report" element={<ProtectedRoute><AuditorRoute><AuditReport /></AuditorRoute></ProtectedRoute>} />
+            <Route path="/audit/:id/analysis" element={<ProtectedRoute><AuditorRoute><AuditAnalysis /></AuditorRoute></ProtectedRoute>} />
             <Route path="/audit/:id/remediation" element={<ProtectedRoute><AuditorRoute><Remediation /></AuditorRoute></ProtectedRoute>} />
             <Route path="/settings" element={<ProtectedRoute><AuditorRoute><Settings /></AuditorRoute></ProtectedRoute>} />
             <Route path="/auditee" element={<ProtectedRoute><AuditeeDashboard /></ProtectedRoute>} />
