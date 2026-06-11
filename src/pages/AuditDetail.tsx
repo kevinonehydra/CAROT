@@ -237,6 +237,10 @@ const AuditDetail = () => {
                   : `AI Analyze All (${sectionsWithEvidenceNoContent})`}
               </Button>
             )}
+            <Button size="sm" variant="outline" onClick={() => navigate(`/audit/${audit.id}/analysis`)} className="gap-2 font-mono text-xs border-primary/30 text-primary hover:bg-primary/10">
+              <Gauge className="w-3.5 h-3.5" />
+              Design Intelligence
+            </Button>
             <Button size="sm" onClick={() => navigate(`/audit/${audit.id}/report`)} className="gap-2 font-mono text-xs">
               <FileText className="w-3.5 h-3.5" />
               Generate Report
