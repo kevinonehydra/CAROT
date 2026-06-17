@@ -42,7 +42,7 @@ const ResetPassword = () => {
           <div className="w-14 h-14 rounded-xl bg-primary/20 flex items-center justify-center mx-auto mb-4 glow-primary">
             <Shield className="w-7 h-7 text-primary" />
           </div>
-          <h2 className="font-mono text-xl font-bold text-foreground">Set New Password</h2>
+          <h1 className="font-mono text-xl font-bold text-foreground">Set New Password</h1>
           <p className="text-sm text-muted-foreground mt-1">Enter your new password below</p>
         </div>
 
