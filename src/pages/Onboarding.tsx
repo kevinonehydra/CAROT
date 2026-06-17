@@ -37,6 +37,18 @@ const Onboarding = () => {
     if (!user || !invitation) return;
     setLoading(true);
 
+    // Mark invitation as accepted FIRST — profile org linking requires an accepted invitation
+    const { error: inviteError } = await supabase
+      .from('invitations')
+      .update({ status: 'accepted' })
+      .eq('id', invitation.id);
+
+    if (inviteError) {
+      toast({ title: 'Error', description: inviteError.message, variant: 'destructive' });
+      setLoading(false);
+      return;
+    }
+
     // Link profile to the invited org
     const { error: profileError } = await supabase
       .from('profiles')
@@ -48,12 +60,6 @@ const Onboarding = () => {
       setLoading(false);
       return;
     }
-
-    // Mark invitation as accepted
-    await supabase
-      .from('invitations')
-      .update({ status: 'accepted' })
-      .eq('id', invitation.id);
 
     await refreshProfile();
     setLoading(false);
