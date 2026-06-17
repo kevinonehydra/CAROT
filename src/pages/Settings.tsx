@@ -130,7 +130,7 @@ const Settings = () => {
                 <Label className="font-mono text-xs text-muted-foreground">Logo</Label>
                 <div className="flex items-center gap-4">
                   {org?.logo_url ? (
-                    <img src={org.logo_url} alt="Org logo" className="w-14 h-14 rounded-lg object-contain border border-border bg-card" />
+                    <img src={org.logo_url} alt={`${org?.name ?? 'Organization'} logo`} className="w-14 h-14 rounded-lg object-contain border border-border bg-card" />
                   ) : (
                     <div className="w-14 h-14 rounded-lg bg-primary/10 flex items-center justify-center border border-border">
                       <Building2 className="w-6 h-6 text-primary/50" />

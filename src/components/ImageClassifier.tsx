@@ -404,7 +404,7 @@ export function ImageClassifier({ auditId, sections, organizationId, tier, evide
                   >
                     {/* Thumbnail */}
                     <div className="relative h-28">
-                      <img src={img.previewUrl} alt={img.file.name} className="w-full h-full object-cover" />
+                      <img src={img.previewUrl} alt="Evidence photo pending equipment classification" className="w-full h-full object-cover" />
                       {img.status === 'analyzing' && (
                         <div className="absolute inset-0 bg-background/70 flex items-center justify-center">
                           <Loader2 className="w-5 h-5 animate-spin text-primary" />

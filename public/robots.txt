@@ -12,3 +12,5 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://mobile-audit-wiz.lovable.app/sitemap.xml
