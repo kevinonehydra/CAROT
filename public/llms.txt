@@ -1,0 +1,15 @@
+# TIVA
+
+> TIVA is a mobile-first data center audit platform for assessing facilities against Uptime Institute Tier Standards, TIA-942, and industry best practices.
+
+TIVA helps auditors run structured data center inspections, capture field evidence, generate compliance reports, and advise on site suitability.
+
+## Pages
+
+- [Home](/): Overview of the TIVA data center audit platform.
+- [About](/about): What TIVA does and how the audit platform works.
+- [Site Advisor](/site-advisor): Public TIA-942 site suitability assessment tool.
+
+## Optional
+
+- [Sign In](/auth): Access the auditor and auditee portals.
