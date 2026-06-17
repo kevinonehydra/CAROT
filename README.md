@@ -1,73 +1,56 @@
-# Welcome to your Lovable project
+# TIVA — AI Audit Intelligence for Data Center Certification Readiness
 
-## Project info
+TIVA is an enterprise-grade audit-readiness platform for data center teams preparing for technical certification and compliance reviews.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+The platform is designed to help engineering and operations teams structure audit evidence, identify documentation gaps, manage organisation-level access, and generate readiness outputs aligned with data center standards and industry best practice.
 
-## How can I edit this code?
+## Problem
 
-There are several ways of editing your application.
+Data center audit preparation is often manual, fragmented, and document-heavy. Teams must coordinate drawings, photos, test records, asset data, design documents, operational procedures, and stakeholder approvals across multiple departments.
 
-**Use Lovable**
+This creates delays, inconsistent evidence quality, and weak visibility before formal certification or compliance review.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## Solution
 
-Changes made via Lovable will be committed automatically to this repo.
+TIVA provides a structured workspace for:
 
-**Use your preferred IDE**
+- Evidence capture and document organisation
+- Audit-readiness workflows
+- Role-based access control
+- Organisation-level data separation
+- Compliance-aligned report generation
+- Future AI-assisted evidence review and gap detection
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## Target Standards
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+The platform is being designed with reference to:
 
-Follow these steps:
+- TIA-942 data center infrastructure requirements
+- Uptime Institute tier-readiness workflows
+- ISO 27001-style evidence and security-control thinking
+- Internal engineering audit and technical review processes
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+This project is not a certification body and does not replace formal auditors. It is a preparation and decision-support tool.
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+## Current Build Status
 
-# Step 3: Install the necessary dependencies.
-npm i
+Current implemented areas include:
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
+- Authentication workflow
+- Organisation profile controls
+- Role-based access direction
+- Supabase-backed data layer
+- Initial audit workspace interface
+- Security review and database access-rule hardening
 
-**Edit a file directly in GitHub**
+## Product Vision
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+The long-term goal is to create AI-powered decision infrastructure for mission-critical facilities, helping data center operators and engineering teams improve compliance readiness, technical documentation quality, and operational risk visibility.
 
-**Use GitHub Codespaces**
+## Founder Context
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+This project is being developed by Kevin Chabangu, a South African data center design engineer building AI and automation systems for infrastructure, compliance, and financial decision workflows in emerging markets.
 
-## What technologies are used for this project?
+## Disclaimer
 
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+TIVA is an independent audit-readiness and decision-support platform. It is not affiliated with, endorsed by, or authorised by TIA, Uptime Institute, ISO, or any formal certification body.
