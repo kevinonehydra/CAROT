@@ -102,9 +102,9 @@ const Dashboard = () => {
               <img src={org.logo_url} alt={org.name} className="w-7 h-7 rounded object-contain" />
             )}
             <div>
-              <h1 className="text-xs font-mono font-semibold tracking-wider text-foreground">
+              <p className="text-xs font-mono font-semibold tracking-wider text-foreground">
                 {org?.name || 'TIVA'}
-              </h1>
+              </p>
               <p className="text-[9px] font-mono text-muted-foreground tracking-[0.2em] uppercase">
                 MPT · Uptime · TIA-942
               </p>
@@ -117,7 +117,7 @@ const Dashboard = () => {
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button id="tour-user-menu" variant="ghost" size="icon" className="h-8 w-8">
+                <Button id="tour-user-menu" variant="ghost" size="icon" className="h-8 w-8" aria-label="Open user menu">
                   <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20">
                     <User className="w-3 h-3 text-primary" />
                   </div>
@@ -166,9 +166,9 @@ const Dashboard = () => {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="text-center space-y-3"
           >
-            <h2 className="text-3xl md:text-4xl font-mono font-bold text-foreground leading-tight tracking-tight">
+            <h1 className="text-3xl md:text-4xl font-mono font-bold text-foreground leading-tight tracking-tight">
               Data Center <span className="text-gradient-primary">Audit Platform</span>
-            </h2>
+            </h1>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-lg mx-auto">
               Comprehensive facility assessments against Uptime Institute Tier Standards, 
               TIA-942, and industry best practices.
@@ -253,6 +253,7 @@ const Dashboard = () => {
                     <Button
                       variant="ghost"
                       size="icon"
+                      aria-label={`Delete audit ${audit.project_number}_${audit.dc_name}`}
                       className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                       onClick={(e) => {
                         e.stopPropagation();
