@@ -166,9 +166,9 @@ const Dashboard = () => {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="text-center space-y-3"
           >
-            <h2 className="text-3xl md:text-4xl font-mono font-bold text-foreground leading-tight tracking-tight">
+            <h1 className="text-3xl md:text-4xl font-mono font-bold text-foreground leading-tight tracking-tight">
               Data Center <span className="text-gradient-primary">Audit Platform</span>
-            </h2>
+            </h1>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-lg mx-auto">
               Comprehensive facility assessments against Uptime Institute Tier Standards, 
               TIA-942, and industry best practices.
