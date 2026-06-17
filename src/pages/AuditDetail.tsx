@@ -270,9 +270,9 @@ const AuditDetail = () => {
 
       <main className="container max-w-3xl py-6 space-y-6">
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-          <h2 className="text-xl font-bold text-foreground tracking-tight">
+          <h1 className="text-xl font-bold text-foreground tracking-tight">
             {audit.project_number}_{audit.dc_name}
-          </h2>
+          </h1>
           <p className="text-xs text-muted-foreground mt-1">
             {audit.revision} · {audit.location}
             {(audit as any).tier && <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-primary/10 text-primary border border-primary/20">{(audit as any).tier}</span>}
