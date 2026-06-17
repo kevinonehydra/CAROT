@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 import { ArrowRight, CheckCircle2, Target, Layers, BarChart3, Zap, Clock, FileOutput, TrendingUp } from 'lucide-react';
@@ -45,11 +46,19 @@ const About = () => {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <Helmet>
+        <title>About TIVA — Data Centre Audit Platform</title>
+        <meta name="description" content="TIVA structures every step of the data centre audit process — evidence capture, compliance tracking, and report generation against Uptime Tier and TIA-942." />
+        <link rel="canonical" href="https://mobile-audit-wiz.lovable.app/about" />
+        <meta property="og:title" content="About TIVA — Data Centre Audit Platform" />
+        <meta property="og:description" content="TIVA structures every step of the data centre audit process — evidence capture, compliance tracking, and report generation." />
+        <meta property="og:url" content="https://mobile-audit-wiz.lovable.app/about" />
+      </Helmet>
       {/* Nav */}
       <header className="border-b border-border/50 bg-background/80 backdrop-blur-xl sticky top-0 z-50">
         <div className="container flex items-center justify-between h-14">
           <button onClick={() => navigate('/')} className="flex items-center gap-2">
-            <h1 className="text-xs font-mono font-semibold tracking-wider text-foreground">TIVA</h1>
+            <span className="text-xs font-mono font-semibold tracking-wider text-foreground">TIVA</span>
             <span className="text-[9px] font-mono text-muted-foreground tracking-[0.15em] uppercase hidden sm:inline">
               Audit Platform
             </span>
