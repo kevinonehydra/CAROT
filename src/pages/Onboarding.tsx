@@ -142,7 +142,7 @@ const Onboarding = () => {
           <div className="w-14 h-14 rounded-xl bg-primary/20 flex items-center justify-center mx-auto mb-4 glow-primary">
             <Building2 className="w-7 h-7 text-primary" />
           </div>
-          <h2 className="font-mono text-xl font-bold text-foreground">Set Up Your Organization</h2>
+          <h1 className="font-mono text-xl font-bold text-foreground">Set Up Your Organization</h1>
           <p className="text-sm text-muted-foreground mt-1">Create your company workspace to start auditing</p>
         </div>
 
