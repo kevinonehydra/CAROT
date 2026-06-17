@@ -7,6 +7,15 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+function escHtml(s: unknown): string {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function buildReportHtml(audit: any, sections: any[], evidenceFiles: any[], teamMembers: any[], org: any): string {
   const execSummary = audit.executive_summary || {};
   const conclusion = audit.conclusion || {};
@@ -18,15 +27,15 @@ function buildReportHtml(audit: any, sections: any[], evidenceFiles: any[], team
         .filter((sub: any) => sub.content?.trim())
         .map((sub: any) => `
           <tr>
-            <td style="padding:6px 12px;border:1px solid #e5e7eb;font-weight:600;width:30%;vertical-align:top;">${sub.title}</td>
-            <td style="padding:6px 12px;border:1px solid #e5e7eb;white-space:pre-wrap;">${sub.content}</td>
+            <td style="padding:6px 12px;border:1px solid #e5e7eb;font-weight:600;width:30%;vertical-align:top;">${escHtml(sub.title)}</td>
+            <td style="padding:6px 12px;border:1px solid #e5e7eb;white-space:pre-wrap;">${escHtml(sub.content)}</td>
           </tr>
         `).join('');
 
       if (!subsRows) return '';
 
       return `
-        <h3 style="margin:24px 0 8px;color:#1e293b;">${s.number ? s.number + '. ' : ''}${s.title}</h3>
+        <h3 style="margin:24px 0 8px;color:#1e293b;">${s.number ? escHtml(s.number) + '. ' : ''}${escHtml(s.title)}</h3>
         <table style="width:100%;border-collapse:collapse;font-size:13px;">
           ${subsRows}
         </table>
@@ -35,25 +44,25 @@ function buildReportHtml(audit: any, sections: any[], evidenceFiles: any[], team
 
   const teamRows = teamMembers.map((m: any) => `
     <tr>
-      <td style="padding:4px 12px;border:1px solid #e5e7eb;">${m.name}</td>
-      <td style="padding:4px 12px;border:1px solid #e5e7eb;">${m.role}</td>
-      <td style="padding:4px 12px;border:1px solid #e5e7eb;">${m.email || '-'}</td>
+      <td style="padding:4px 12px;border:1px solid #e5e7eb;">${escHtml(m.name)}</td>
+      <td style="padding:4px 12px;border:1px solid #e5e7eb;">${escHtml(m.role)}</td>
+      <td style="padding:4px 12px;border:1px solid #e5e7eb;">${m.email ? escHtml(m.email) : '-'}</td>
     </tr>
   `).join('');
 
   return `
     <!DOCTYPE html>
     <html>
-    <head><meta charset="utf-8"><title>Audit Report - ${audit.project_number}</title></head>
+    <head><meta charset="utf-8"><title>Audit Report - ${escHtml(audit.project_number)}</title></head>
     <body style="font-family:Arial,sans-serif;color:#334155;max-width:800px;margin:0 auto;padding:20px;">
       <div style="text-align:center;margin-bottom:30px;">
-        <h1 style="margin:0;color:#0f172a;">${org?.name || 'Data Centre Audit Report'}</h1>
-        <h2 style="margin:8px 0;color:#475569;">${audit.project_number} — ${audit.dc_name}</h2>
+        <h1 style="margin:0;color:#0f172a;">${org?.name ? escHtml(org.name) : 'Data Centre Audit Report'}</h1>
+        <h2 style="margin:8px 0;color:#475569;">${escHtml(audit.project_number)} — ${escHtml(audit.dc_name)}</h2>
         <p style="color:#94a3b8;font-size:13px;">
-          ${audit.revision} · ${audit.location} · ${new Date(audit.issue_date).toLocaleDateString()}
-          ${audit.tier ? ` · ${audit.tier}` : ''}
+          ${escHtml(audit.revision)} · ${escHtml(audit.location)} · ${escHtml(new Date(audit.issue_date).toLocaleDateString())}
+          ${audit.tier ? ` · ${escHtml(audit.tier)}` : ''}
         </p>
-        <p style="color:#94a3b8;font-size:12px;">Prepared by: ${audit.prepared_by}</p>
+        <p style="color:#94a3b8;font-size:12px;">Prepared by: ${escHtml(audit.prepared_by)}</p>
       </div>
 
       ${teamMembers.length > 0 ? `
@@ -70,18 +79,18 @@ function buildReportHtml(audit: any, sections: any[], evidenceFiles: any[], team
 
       ${execSummary.overallPosition ? `
         <h3 style="color:#1e293b;">Executive Summary</h3>
-        <p>${execSummary.overallPosition}</p>
-        ${execSummary.keyStrengths ? `<p><strong>Key Strengths:</strong> ${execSummary.keyStrengths}</p>` : ''}
-        ${execSummary.principalRisks ? `<p><strong>Principal Risks:</strong> ${execSummary.principalRisks}</p>` : ''}
+        <p>${escHtml(execSummary.overallPosition)}</p>
+        ${execSummary.keyStrengths ? `<p><strong>Key Strengths:</strong> ${escHtml(execSummary.keyStrengths)}</p>` : ''}
+        ${execSummary.principalRisks ? `<p><strong>Principal Risks:</strong> ${escHtml(execSummary.principalRisks)}</p>` : ''}
       ` : ''}
 
       ${sectionRows}
 
       ${conclusion.overallAssessment ? `
         <h3 style="color:#1e293b;margin-top:30px;">Conclusion</h3>
-        <p>${conclusion.overallAssessment}</p>
-        ${conclusion.tierAlignment ? `<p><strong>Tier Alignment:</strong> ${conclusion.tierAlignment}</p>` : ''}
-        ${conclusion.strategicOutlook ? `<p><strong>Strategic Outlook:</strong> ${conclusion.strategicOutlook}</p>` : ''}
+        <p>${escHtml(conclusion.overallAssessment)}</p>
+        ${conclusion.tierAlignment ? `<p><strong>Tier Alignment:</strong> ${escHtml(conclusion.tierAlignment)}</p>` : ''}
+        ${conclusion.strategicOutlook ? `<p><strong>Strategic Outlook:</strong> ${escHtml(conclusion.strategicOutlook)}</p>` : ''}
       ` : ''}
 
       <hr style="margin:30px 0;border:none;border-top:1px solid #e5e7eb;" />
@@ -94,12 +103,38 @@ function buildReportHtml(audit: any, sections: any[], evidenceFiles: any[], team
   `;
 }
 
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
+    // Verify the caller is authenticated
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const token = authHeader.replace("Bearer ", "");
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+
+    const authClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: userData, error: userError } = await authClient.auth.getUser(token);
+    if (userError || !userData?.user) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const { auditId, recipientEmail } = await req.json();
 
     if (!auditId || !recipientEmail) {
@@ -109,8 +144,6 @@ serve(async (req) => {
       });
     }
 
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const client = createClient(supabaseUrl, serviceKey);
 
     // Fetch audit
@@ -120,6 +153,19 @@ serve(async (req) => {
       .eq("id", auditId)
       .single();
     if (auditError || !audit) throw new Error("Audit not found");
+
+    // Authorize: caller must belong to the same organisation as the audit
+    const { data: profile } = await client
+      .from("profiles")
+      .select("organization_id")
+      .eq("user_id", userData.user.id)
+      .maybeSingle();
+    if (!profile || profile.organization_id !== audit.organization_id) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     // Fetch related data
     const [evidenceRes, teamRes, orgRes] = await Promise.all([

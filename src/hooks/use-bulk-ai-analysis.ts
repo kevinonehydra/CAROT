@@ -70,8 +70,8 @@ export function useBulkAIAnalysis(auditId: string) {
         const imageUrls: string[] = [];
         for (const ef of sectionEvidence) {
           if (ef.file_type === 'photo' || ef.file_type === 'video') {
-            const { data: urlData } = supabase.storage.from('evidence').getPublicUrl(ef.storage_path);
-            if (urlData?.publicUrl) imageUrls.push(urlData.publicUrl);
+            const { data: urlData } = await supabase.storage.from('evidence').createSignedUrl(ef.storage_path, 3600);
+            if (urlData?.signedUrl) imageUrls.push(urlData.signedUrl);
           }
         }
 

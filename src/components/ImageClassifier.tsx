@@ -107,9 +107,9 @@ export function ImageClassifier({ auditId, sections, organizationId, tier, evide
       const { error: uploadError } = await supabase.storage.from('evidence').upload(path, item.file);
       if (uploadError) throw uploadError;
 
-      const { data: urlData } = supabase.storage.from('evidence').getPublicUrl(path);
-      const publicUrl = urlData?.publicUrl;
-      if (!publicUrl) throw new Error('Failed to get public URL');
+      const { data: urlData } = await supabase.storage.from('evidence').createSignedUrl(path, 3600);
+      const publicUrl = urlData?.signedUrl;
+      if (!publicUrl) throw new Error('Failed to get evidence URL');
 
       const { data, error } = await supabase.functions.invoke('analyze-evidence', {
         body: { mode: 'classify', imageUrl: publicUrl },
@@ -218,8 +218,8 @@ export function ImageClassifier({ auditId, sections, organizationId, tier, evide
         const imageUrls: string[] = [];
         for (const ef of sectionEvidence) {
           if (ef.file_type === 'photo' || ef.file_type === 'video') {
-            const { data: urlData } = supabase.storage.from('evidence').getPublicUrl(ef.storage_path);
-            if (urlData?.publicUrl) imageUrls.push(urlData.publicUrl);
+            const { data: urlData } = await supabase.storage.from('evidence').createSignedUrl(ef.storage_path, 3600);
+            if (urlData?.signedUrl) imageUrls.push(urlData.signedUrl);
           }
         }
 

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { TIA942_KB } from "../_shared/tia942-kb.ts";
+import { getAuthedUser, unauthorized } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -132,6 +133,9 @@ const simTools = [
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  const user = await getAuthedUser(req);
+  if (!user) return unauthorized(corsHeaders);
 
   try {
     const { mode, sections, tier, dcName } = await req.json();
