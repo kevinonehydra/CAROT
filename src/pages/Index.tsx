@@ -253,6 +253,7 @@ const Dashboard = () => {
                     <Button
                       variant="ghost"
                       size="icon"
+                      aria-label={`Delete audit ${audit.project_number}_${audit.dc_name}`}
                       className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                       onClick={(e) => {
                         e.stopPropagation();
