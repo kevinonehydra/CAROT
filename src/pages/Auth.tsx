@@ -92,7 +92,7 @@ const Auth = () => {
         >
           <h1 className="font-mono text-3xl font-bold text-foreground mb-3">TIVA</h1>
           <p className="text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
-            Enterprise-grade data centre auditing platform. Aligned with TIA-942, Uptime Institute Tier standards, and industry best practice.
+            Enterprise-grade data centre auditing platform. Aligned with TIA-942, Uptime Institute Tier standards, and industry best practice. Uptime Institute Certification Preparation &amp; Current Standards Compliance.
           </p>
           <div className="mt-8 grid grid-cols-3 gap-4">
             {['TIA-942', 'Uptime Tier', 'ISO 27001'].map(std => (
