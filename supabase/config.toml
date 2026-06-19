@@ -1,19 +1,17 @@
 project_id = "ldbusbusurkvurmtitaa"
 
-[functions.analyze-evidence]
-verify_jwt = false
-
-[functions.process-email-queue]
-verify_jwt = true
-
-[functions.send-audit-report]
-verify_jwt = false
-
-[functions.generate-remediation]
-verify_jwt = false
-
-[functions.site-advisor]
-verify_jwt = false
-
-[functions.audit-intelligence]
-verify_jwt = false
+[functions]
+  [functions.analyze-evidence]
+    verify_jwt = false
+  [functions.audit-intelligence]
+    verify_jwt = false
+  [functions.auth-email-hook]
+    verify_jwt = false
+  [functions.generate-remediation]
+    verify_jwt = false
+  [functions.process-email-queue]
+    verify_jwt = true
+  [functions.send-audit-report]
+    verify_jwt = false
+  [functions.site-advisor]
+    verify_jwt = false
