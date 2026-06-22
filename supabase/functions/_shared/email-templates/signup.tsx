@@ -56,12 +56,7 @@ export const SignupEmail = ({
             </Button>
           </Section>
 
-          <Text style={smallText}>
-            Or paste this link into your browser:
-          </Text>
-          <Link href={confirmationUrl} style={link}>
-            {confirmationUrl}
-          </Link>
+
 
           <Hr style={hr} />
           <Text style={footer}>
