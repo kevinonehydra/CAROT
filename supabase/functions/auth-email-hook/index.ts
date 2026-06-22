@@ -37,9 +37,9 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
 
 // Configuration
 const SITE_NAME = "mobile-audit-wiz"
-const SENDER_DOMAIN = "notify.ahware.io"
-const ROOT_DOMAIN = "ahware.io"
-const FROM_DOMAIN = "ahware.io" // Domain shown in From address (may be root or sender subdomain)
+const SENDER_DOMAIN = "notify.one-hydra.com"
+const ROOT_DOMAIN = "one-hydra.com"
+const FROM_DOMAIN = "one-hydra.com" // Domain shown in From address (may be root or sender subdomain)
 
 // Sample data for preview mode ONLY (not used in actual email sending).
 // URLs are baked in at scaffold time from the project's real data.
