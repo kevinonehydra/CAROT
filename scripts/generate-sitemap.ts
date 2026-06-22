@@ -3,7 +3,7 @@
 import { writeFileSync } from "fs";
 import { resolve } from "path";
 
-const BASE_URL = "https://mobile-audit-wiz.lovable.app";
+const BASE_URL = "https://ahware.io";
 
 interface SitemapEntry {
   path: string;

@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://mobile-audit-wiz.lovable.app/</loc>
+    <loc>https://ahware.io/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://mobile-audit-wiz.lovable.app/about</loc>
+    <loc>https://ahware.io/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mobile-audit-wiz.lovable.app/site-advisor</loc>
+    <loc>https://ahware.io/site-advisor</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://mobile-audit-wiz.lovable.app/auth</loc>
+    <loc>https://ahware.io/auth</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
