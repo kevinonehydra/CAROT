@@ -254,15 +254,25 @@ export default function Marketplace() {
     setSiteLoading(true);
     setSiteResult(null);
     try {
+      // Build a readable, structured answer set for the AI advisor.
+      const answers: Record<string, string> = {};
+      for (const sec of SITE_SECTIONS) {
+        for (const q of sec.questions) {
+          const v = site[q.key];
+          if (!v) continue;
+          if (q.type === 'select') answers[q.label] = q.options?.find((o) => o.value === v)?.label || v;
+          else answers[q.label] = v === 'yes' ? 'Yes' : v === 'no' ? 'No' : v;
+        }
+      }
       const { data, error } = await supabase.functions.invoke('site-advisor', {
         body: {
           tenantType,
           site: {
-            location: site.location, landSize: site.landSize,
-            powerAvailability: site.powerAvailability, fiberConnectivity: site.fiberConnectivity,
-            waterAvailability: site.waterAvailability, floodZone: site.floodZone,
-            seismic: site.seismic, airportProximity: site.airportProximity,
-            nearbyHazards: site.nearbyHazards, notes: site.notes,
+            location: site.location,
+            answers,
+            flaggedHazards,
+            nearbyHazards: flaggedHazards.join('; '),
+            notes: site.notes,
           },
         },
       });
