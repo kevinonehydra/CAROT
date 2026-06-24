@@ -79,12 +79,45 @@ export default function Marketplace() {
   const [savingLead, setSavingLead] = useState(false);
 
   // ----- Site selection state (organisation looking to build) -----
+  const [tenantType, setTenantType] = useState('');
   const [site, setSite] = useState({
     orgName: '', location: '', landSize: '', powerAvailability: '',
-    fiberConnectivity: '', waterAvailability: '', notes: '',
+    fiberConnectivity: '', waterAvailability: '', floodZone: '', seismic: '',
+    airportProximity: '', nearbyHazards: '', notes: '',
   });
   const setSiteField = (k: keyof typeof site, v: string) => setSite((p) => ({ ...p, [k]: v }));
   const siteCaptured = !!(site.orgName.trim() || site.location.trim());
+  const [siteLoading, setSiteLoading] = useState(false);
+  const [siteResult, setSiteResult] = useState<SiteResult | null>(null);
+
+  const evaluateSite = async () => {
+    if (!tenantType) { toast.error('Select the operator / customer you want to attract'); return; }
+    if (!site.location.trim()) { toast.error('Enter the site location'); return; }
+    setSiteLoading(true);
+    setSiteResult(null);
+    try {
+      const { data, error } = await supabase.functions.invoke('site-advisor', {
+        body: {
+          tenantType,
+          site: {
+            location: site.location, landSize: site.landSize,
+            powerAvailability: site.powerAvailability, fiberConnectivity: site.fiberConnectivity,
+            waterAvailability: site.waterAvailability, floodZone: site.floodZone,
+            seismic: site.seismic, airportProximity: site.airportProximity,
+            nearbyHazards: site.nearbyHazards, notes: site.notes,
+          },
+        },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setSiteResult(data as SiteResult);
+    } catch (err: any) {
+      toast.error(err?.message || 'Evaluation failed. Please try again.');
+    } finally {
+      setSiteLoading(false);
+    }
+  };
+
 
   // Auto-link the three IT-load fields so they always agree.
   // total IT load = kW per rack × number of racks.
