@@ -362,7 +362,12 @@ export default function Marketplace() {
                         <div className="flex items-center gap-2 flex-wrap">
                           <h3 className="font-mono font-semibold text-foreground">{p.company_name}</h3>
                           {p.is_leader && <Badge variant="outline" className="text-[9px] font-mono border-amber-500/40 text-amber-400"><Trophy className="w-2.5 h-2.5 mr-1" />Leader</Badge>}
-                          <Badge variant="outline" className="text-[9px] font-mono">{p.provider_type === 'turnkey' ? 'Turnkey' : 'Specialist'}</Badge>
+                          <Badge variant="outline" className="text-[9px] font-mono">
+                            {p.provider_type === 'turnkey' ? 'Turnkey builder' : p.provider_type === 'operator' ? 'Operator' : 'Specialist'}
+                          </Badge>
+                          {p.provider_type === 'specialist' && p.specialist_category && (
+                            <Badge variant="outline" className="text-[9px] font-mono text-primary border-primary/40">{p.specialist_category}</Badge>
+                          )}
                           <Badge variant="outline" className="text-[9px] font-mono text-muted-foreground">{p.continent}{p.country ? ` · ${p.country}` : ''}</Badge>
                         </div>
                         {p.description && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{p.description}</p>}
@@ -371,13 +376,29 @@ export default function Marketplace() {
                             <span key={c} className="text-[9px] font-mono bg-muted px-1.5 py-0.5 rounded text-muted-foreground">{c}</span>
                           ))}
                         </div>
-                        <div className="flex gap-4 mt-2 text-[10px] font-mono text-muted-foreground">
-                          <span>{p.years_experience} yrs exp</span>
-                          <span>{p.project_count} projects</span>
-                          <span>{formatUsd(p.total_project_value)} delivered</span>
-                          {p.website && <a href={p.website} target="_blank" rel="noopener noreferrer" className="text-primary inline-flex items-center gap-1">Website <ExternalLink className="w-2.5 h-2.5" /></a>}
-                        </div>
+                        {p.provider_type === 'operator' ? (
+                          <div className="flex gap-4 mt-2 text-[10px] font-mono text-muted-foreground">
+                            <span className="text-emerald-400">{p.operational_capacity_mw} MW operational</span>
+                            <span className="text-amber-400">{p.planned_capacity_mw} MW planned</span>
+                            <span>{p.years_experience} yrs</span>
+                          </div>
+                        ) : (
+                          <div className="flex gap-4 mt-2 text-[10px] font-mono text-muted-foreground">
+                            <span>{p.years_experience} yrs exp</span>
+                            <span>{p.project_count} projects</span>
+                            <span>{formatUsd(p.total_project_value)} delivered</span>
+                          </div>
+                        )}
+                        {(p.address || p.phone || p.email || p.website) && (
+                          <div className="flex flex-wrap gap-x-4 gap-y-0.5 mt-2 text-[10px] font-mono text-muted-foreground border-t border-border pt-2">
+                            {p.address && <span>📍 {p.address}</span>}
+                            {p.phone && <span>☎ {p.phone}</span>}
+                            {p.email && <a href={`mailto:${p.email}`} className="text-primary">✉ {p.email}</a>}
+                            {p.website && <a href={p.website} target="_blank" rel="noopener noreferrer" className="text-primary inline-flex items-center gap-1">Website <ExternalLink className="w-2.5 h-2.5" /></a>}
+                          </div>
+                        )}
                       </div>
+
                       <div className="text-right shrink-0">
                         <span className="text-[9px] font-mono text-muted-foreground uppercase block">Score</span>
                         <span className="text-xl font-mono font-bold text-foreground">{p.score}</span>
