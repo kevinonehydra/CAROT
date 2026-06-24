@@ -23,7 +23,7 @@ import {
   type CoolingType, type BuildType,
 } from '@/lib/dc-planner';
 import {
-  CONTINENTS, SPECIALIST_CAPABILITIES, TURNKEY_CAPABILITIES, OPERATOR_CAPABILITIES,
+  CONTINENTS, SPECIALIST_CAPABILITIES, SPECIALIST_GROUPS, TURNKEY_CAPABILITIES, OPERATOR_CAPABILITIES,
   PROVIDER_TYPES, SPECIALIST_CATEGORIES, type Continent, type ProviderType,
 } from '@/lib/dc-marketplace';
 import DataCenterGlobe, { type ContinentLeader } from '@/components/DataCenterGlobe';
