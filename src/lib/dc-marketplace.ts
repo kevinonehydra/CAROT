@@ -21,22 +21,27 @@ export const CONTINENT_COORDS: Record<Continent, { lat: number; lng: number }> =
   Oceania: { lat: -25, lng: 135 },
 };
 
-// Specialist disciplines (non-turnkey providers register under one or more).
+// Specialist disciplines — atomic, NOT grouped. A provider can register under
+// one or more. Keeping them separate lets single-product specialists appear
+// (e.g. a company that only does batteries, or only ventilation).
 export const SPECIALIST_CAPABILITIES = [
   'Fire protection systems',
-  'DCIM / BMS systems',
-  'Power cables / Fibre / Network cabling',
-  'Civil engineering & construction',
-  'Busbar systems',
-  'Distribution board systems',
-  'Generator systems',
-  'UPS & battery systems',
+  'Cooling systems',
+  'Ventilation systems',
+  'UPS systems',
+  'Battery systems',
+  'Power distribution & busbar',
   'Medium voltage switchgear',
-  'Cooling & ventilation systems',
+  'Generator systems',
+  'DCIM / BMS systems',
+  'Cabling & fibre',
+  'Civil engineering & construction',
   'Earthing & lightning protection',
   'Internal & external lighting',
-  'IT racks & rack power distribution',
+  'IT racks & rack PDU',
 ] as const;
+
+export type SpecialistCapability = (typeof SPECIALIST_CAPABILITIES)[number];
 
 // Turnkey builders deliver the full data center.
 export const TURNKEY_CAPABILITIES = [
@@ -63,18 +68,8 @@ export const PROVIDER_TYPES = [
 
 export type ProviderType = (typeof PROVIDER_TYPES)[number]['value'];
 
-// Clean, filterable specialist categories (so the directory isn't cluttered).
-export const SPECIALIST_CATEGORIES = [
-  'Fire & safety systems',
-  'Cooling & ventilation',
-  'Cooling, UPS & DCIM',
-  'Power, UPS & switchgear',
-  'DCIM, power distribution & busbar',
-  'Cabling, fibre & busbar',
-  'Cabling, fibre & lighting',
-  'Civil & construction',
-  'Earthing & lightning protection',
-  'IT racks & rack PDU',
-] as const;
+// Specialist disciplines double as the filterable categories (no grouping).
+export const SPECIALIST_CATEGORIES = SPECIALIST_CAPABILITIES;
 
-export type SpecialistCategory = (typeof SPECIALIST_CATEGORIES)[number];
+export type SpecialistCategory = SpecialistCapability;
+

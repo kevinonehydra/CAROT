@@ -1,14 +1,92 @@
 // Pure, unit-testable logic for the data center cost & readiness planner.
 
-export type CoolingType = 'air' | 'inrow' | 'reardoor' | 'liquid';
+export type CoolingType = 'dx' | 'onchip' | 'liquid' | 'chilled';
 export type BuildType = 'new' | 'retrofit';
 
-export const COOLING_OPTIONS: { value: CoolingType; label: string; desc: string; multiplier: number }[] = [
-  { value: 'air', label: 'Air (CRAC / CRAH)', desc: 'Traditional perimeter cooling — lowest cost', multiplier: 1.0 },
-  { value: 'inrow', label: 'In-row cooling', desc: 'Close-coupled, better for higher density', multiplier: 1.1 },
-  { value: 'reardoor', label: 'Rear-door heat exchangers', desc: 'High density, water-assisted', multiplier: 1.2 },
-  { value: 'liquid', label: 'Liquid / Immersion', desc: 'Highest density (AI/HPC) — most expensive', multiplier: 1.35 },
+export interface CoolingOption {
+  value: CoolingType;
+  label: string;
+  desc: string;
+  multiplier: number;
+  pue: string;
+  capex: string;
+  opex: string;
+  bestFor: string;
+}
+
+export const COOLING_OPTIONS: CoolingOption[] = [
+  {
+    value: 'dx',
+    label: 'Direct expansion (DX / CRAC)',
+    desc: 'Air-cooled refrigerant. Lowest CAPEX, simplest to deploy.',
+    multiplier: 1.0,
+    pue: '~1.5 – 1.8',
+    capex: 'Low',
+    opex: 'Higher (energy-hungry at scale)',
+    bestFor: 'Sub-1 MW IT loads, edge & enterprise rooms',
+  },
+  {
+    value: 'chilled',
+    label: 'Chilled water',
+    desc: 'Central chillers + CRAHs. CAPEX-heavy, but the lowest PUE and OPEX once the IT load is large enough.',
+    multiplier: 1.25,
+    pue: '~1.2 – 1.4',
+    capex: 'High (chillers, pumps, pipework)',
+    opex: 'Lowest at scale',
+    bestFor: 'Above 1 MW IT, where the efficiency gain pays back the CAPEX',
+  },
+  {
+    value: 'onchip',
+    label: 'Direct-to-chip (on-chip liquid)',
+    desc: 'Coolant plates on the CPUs/GPUs, usually with a chilled-water loop. For dense AI/HPC.',
+    multiplier: 1.3,
+    pue: '~1.1 – 1.3',
+    capex: 'High',
+    opex: 'Low for high-density AI/HPC',
+    bestFor: 'High-density AI/HPC racks (30 kW+)',
+  },
+  {
+    value: 'liquid',
+    label: 'Liquid / immersion',
+    desc: 'Servers submerged in dielectric fluid. Highest density, highest CAPEX.',
+    multiplier: 1.35,
+    pue: '~1.03 – 1.1',
+    capex: 'Highest',
+    opex: 'Lowest per kW at extreme density',
+    bestFor: 'Extreme-density AI/HPC, space-constrained sites',
+  },
 ];
+
+// Plain-language guidance tying cooling choice to IT load — so operators going
+// to tender understand the trade-off before they brief a turnkey builder.
+export function coolingAdvice(cooling: CoolingType, mw: number): { tone: 'good' | 'warn' | 'info'; message: string } {
+  if (mw <= 0) {
+    return { tone: 'info', message: 'Enter your IT load to see whether this cooling choice is justified at your scale.' };
+  }
+  if (cooling === 'chilled' && mw < 1) {
+    return {
+      tone: 'warn',
+      message: `At ${mw.toFixed(2)} MW the IT load doesn't yet justify chilled water. Below 1 MW, DX is usually more cost-effective — the chiller CAPEX rarely pays back at this scale.`,
+    };
+  }
+  if (cooling === 'dx' && mw >= 1) {
+    return {
+      tone: 'info',
+      message: `At ${mw.toFixed(2)} MW, chilled water becomes worth evaluating: higher CAPEX, but a meaningfully lower PUE and OPEX over the facility's life.`,
+    };
+  }
+  if (cooling === 'dx' && mw < 1) {
+    return { tone: 'good', message: 'DX is well-suited to sub-1 MW loads — low CAPEX and quick to deploy.' };
+  }
+  if (cooling === 'chilled' && mw >= 1) {
+    return { tone: 'good', message: 'Above 1 MW, chilled water unlocks its real benefit: lower PUE drives lower OPEX over time.' };
+  }
+  if ((cooling === 'onchip' || cooling === 'liquid') && mw < 0.5) {
+    return { tone: 'info', message: 'On-chip / immersion shines with dense AI/HPC. At small loads, confirm your rack density really needs it.' };
+  }
+  return { tone: 'good', message: 'Good fit for high-density AI/HPC — expect the lowest PUE of any option.' };
+}
+
 
 export const BUILD_OPTIONS: { value: BuildType; label: string; desc: string }[] = [
   { value: 'new', label: 'New build', desc: 'Ground-up: structure down to the nuts and bolts' },
