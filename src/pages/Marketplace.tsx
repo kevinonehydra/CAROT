@@ -313,25 +313,39 @@ export default function Marketplace() {
 
           {/* ---------- FIND PARTNERS ---------- */}
           <TabsContent value="find" className="space-y-6">
-            <DataCenterGlobe />
+            <DataCenterGlobe leaders={leaders} />
+            <p className="text-[11px] text-muted-foreground font-mono -mt-2">
+              Each marker shows the #1 ranked company in that continent — with address, landline and email.
+            </p>
             <div className="flex flex-wrap items-center gap-3">
               <Select value={filterContinent} onValueChange={setFilterContinent}>
-                <SelectTrigger className="w-[200px] font-mono text-xs"><SelectValue placeholder="Continent" /></SelectTrigger>
+                <SelectTrigger className="w-[180px] font-mono text-xs"><SelectValue placeholder="Continent" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All continents</SelectItem>
                   {CONTINENTS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <Select value={filterType} onValueChange={setFilterType}>
+              <Select value={filterType} onValueChange={(v) => { setFilterType(v); if (v !== 'specialist') setFilterCategory('all'); }}>
                 <SelectTrigger className="w-[220px] font-mono text-xs"><SelectValue placeholder="Type" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All providers</SelectItem>
-                  <SelectItem value="turnkey">Turnkey builders</SelectItem>
+                  <SelectItem value="turnkey">Turnkey data center builders</SelectItem>
                   <SelectItem value="specialist">Specialists</SelectItem>
+                  <SelectItem value="operator">Data center operators</SelectItem>
                 </SelectContent>
               </Select>
+              {filterType === 'specialist' && (
+                <Select value={filterCategory} onValueChange={setFilterCategory}>
+                  <SelectTrigger className="w-[240px] font-mono text-xs"><SelectValue placeholder="Specialist category" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All specialist categories</SelectItem>
+                    {SPECIALIST_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              )}
               <span className="text-xs text-muted-foreground font-mono ml-auto">{filtered.length} ranked providers</span>
             </div>
+
 
             {isLoading ? (
               <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
