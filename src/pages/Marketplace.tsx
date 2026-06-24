@@ -470,25 +470,67 @@ export default function Marketplace() {
                     </Select>
                   </div>
 
-                  <div className="grid md:grid-cols-2 gap-3">
-                    <SiteField label="Organisation name" value={site.orgName} onChange={(v) => setSiteField('orgName', v)} placeholder="e.g. Acme Cloud Ltd" />
-                    <SiteField label="Site location (city / country) *" value={site.location} onChange={(v) => setSiteField('location', v)} placeholder="e.g. Nairobi, Kenya" />
-                    <SiteField label="Land size" value={site.landSize} onChange={(v) => setSiteField('landSize', v)} placeholder="e.g. 5 hectares" />
-                    <SiteField label="Power availability" value={site.powerAvailability} onChange={(v) => setSiteField('powerAvailability', v)} placeholder="e.g. 2× 33kV feeds, 20 MW" />
-                    <SiteField label="Fibre connectivity" value={site.fiberConnectivity} onChange={(v) => setSiteField('fiberConnectivity', v)} placeholder="e.g. 3 carriers, diverse routes" />
-                    <SiteField label="Water availability" value={site.waterAvailability} onChange={(v) => setSiteField('waterAvailability', v)} placeholder="e.g. municipal + borehole" />
-                    <SiteField label="Flood zone status" value={site.floodZone} onChange={(v) => setSiteField('floodZone', v)} placeholder="e.g. outside 100-yr flood plain" />
-                    <SiteField label="Seismic profile" value={site.seismic} onChange={(v) => setSiteField('seismic', v)} placeholder="e.g. low seismic zone" />
-                  </div>
-                  <SiteField label="Distance to nearest airport" value={site.airportProximity} onChange={(v) => setSiteField('airportProximity', v)} placeholder="e.g. 12 km, not in flight path" />
-                  <div className="space-y-2">
-                    <Label className="text-xs font-mono">Nearby hazards / adjacent land use</Label>
-                    <Textarea value={site.nearbyHazards} onChange={(e) => setSiteField('nearbyHazards', e.target.value)} rows={3} placeholder="e.g. fuel station 50m east, residential to the north, highway 200m away" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-xs font-mono">Other site notes</Label>
+                  {SITE_SECTIONS.map((section) => (
+                    <div key={section.title} className="space-y-3 border-t border-border pt-4 first:border-t-0 first:pt-0">
+                      <div>
+                        <p className="text-xs font-mono font-semibold text-foreground">{section.title}</p>
+                        <p className="text-[11px] text-muted-foreground">{section.blurb}</p>
+                      </div>
+                      {section.questions.map((q) => {
+                        if (q.type === 'text') {
+                          return (
+                            <SiteField
+                              key={q.key}
+                              label={q.label}
+                              value={site[q.key] || ''}
+                              onChange={(v) => setSiteField(q.key, v)}
+                              placeholder={q.placeholder}
+                            />
+                          );
+                        }
+                        if (q.type === 'select') {
+                          return (
+                            <div key={q.key} className="space-y-2">
+                              <Label className="text-xs font-mono">{q.label}</Label>
+                              <Select value={site[q.key] || ''} onValueChange={(v) => setSiteField(q.key, v)}>
+                                <SelectTrigger><SelectValue placeholder="Select…" /></SelectTrigger>
+                                <SelectContent>
+                                  {q.options!.map((o) => (
+                                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          );
+                        }
+                        // yes/no
+                        const flagged = q.riskAnswer && site[q.key] === q.riskAnswer;
+                        return (
+                          <YesNoField
+                            key={q.key}
+                            label={q.label}
+                            value={site[q.key] || ''}
+                            flagged={!!flagged}
+                            onChange={(v) => setSiteField(q.key, v)}
+                          />
+                        );
+                      })}
+                    </div>
+                  ))}
+
+                  {flaggedHazards.length > 0 && (
+                    <div className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2">
+                      <p className="text-[11px] font-mono text-destructive flex items-center gap-1.5">
+                        <AlertTriangle className="w-3.5 h-3.5" /> {flaggedHazards.length} potential red flag{flaggedHazards.length > 1 ? 's' : ''} selected — the report will assess them.
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="space-y-2 border-t border-border pt-4">
+                    <Label className="text-xs font-mono">Anything else? (optional)</Label>
                     <Textarea value={site.notes} onChange={(e) => setSiteField('notes', e.target.value)} rows={2} placeholder="Grid timelines, planning status, anything else relevant" />
                   </div>
+
 
                   <Button onClick={evaluateSite} disabled={siteLoading} className="w-full gap-2 font-mono">
                     {siteLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
