@@ -641,14 +641,12 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                 </Select>
               </div>
               {type === 'specialist' && (
-                <div className="space-y-2">
-                  <Label className="text-xs font-mono">Specialist category *</Label>
-                  <Select value={form.specialist_category} onValueChange={(v) => set('specialist_category', v)}>
-                    <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
-                    <SelectContent>{SPECIALIST_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
-                  </Select>
-                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  Tick every discipline you deliver below — each is filterable on its own, so single-product specialists
+                  (e.g. only batteries, or only ventilation) still show up.
+                </p>
               )}
+
               <div className="space-y-2">
                 <Label className="text-xs font-mono">Company name *</Label>
                 <Input value={form.company_name} onChange={(e) => set('company_name', e.target.value)} />
