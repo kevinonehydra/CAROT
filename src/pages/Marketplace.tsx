@@ -890,7 +890,6 @@ export default function Marketplace() {
                           <div className="flex gap-4 mt-2 text-[10px] font-mono text-muted-foreground">
                             <span className="text-emerald-400">{p.operational_capacity_mw} MW operational</span>
                             <span className="text-amber-400">{p.planned_capacity_mw} MW planned</span>
-                            <span>{p.years_experience} yrs</span>
                           </div>
                         ) : (
                           <div className="flex gap-4 mt-2 text-[10px] font-mono text-muted-foreground">
