@@ -1117,3 +1117,39 @@ function SiteField({ label, value, onChange, placeholder }: { label: string; val
   );
 }
 
+function YesNoField({ label, value, flagged, onChange }: { label: string; value: string; flagged: boolean; onChange: (v: string) => void }) {
+  const opts = [
+    { v: 'yes', l: 'Yes' },
+    { v: 'no', l: 'No' },
+    { v: 'unsure', l: 'Unsure' },
+  ];
+  return (
+    <div className="flex items-start justify-between gap-3 py-1">
+      <Label className={`text-xs leading-snug pt-1 ${flagged ? 'text-destructive' : 'text-foreground'}`}>{label}</Label>
+      <div className="flex shrink-0 rounded-md border border-border overflow-hidden">
+        {opts.map((o) => {
+          const active = value === o.v;
+          const danger = active && flagged;
+          return (
+            <button
+              key={o.v}
+              type="button"
+              onClick={() => onChange(o.v)}
+              className={`px-3 py-1.5 text-[11px] font-mono transition-colors ${
+                danger
+                  ? 'bg-destructive text-destructive-foreground'
+                  : active
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-transparent text-muted-foreground hover:bg-muted'
+              }`}
+            >
+              {o.l}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+
