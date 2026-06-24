@@ -65,6 +65,27 @@ const PortalSelect = () => {
               Enter Portal →
             </span>
           </motion.button>
+
+          {/* Marketplace Portal (IDCMP) */}
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => navigate('/marketplace')}
+            className="bg-card border border-border rounded-lg p-8 text-left hover:border-primary/40 transition-all group"
+          >
+            <div className="w-12 h-12 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center mb-4">
+              <Globe2 className="w-6 h-6 text-primary" />
+            </div>
+            <h2 className="font-mono text-lg font-semibold text-foreground group-hover:text-primary transition-colors">
+              Marketplace
+            </h2>
+            <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
+              Plan your data center build, estimate cost &amp; readiness, and connect with ranked builders and specialists worldwide.
+            </p>
+            <span className="inline-block mt-4 text-[10px] font-mono text-primary/60 uppercase tracking-wider">
+              Enter IDCMP →
+            </span>
+          </motion.button>
         </div>
 
         <div className="flex justify-center">
