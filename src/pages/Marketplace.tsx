@@ -1476,6 +1476,82 @@ function ExpansionSpecs({ userId }: { userId?: string }) {
   );
 }
 
+function SpecDocument({ path, name, canDownload }: { path: string; name: string | null; canDownload: boolean }) {
+  const isPdf = (name || path).toLowerCase().endsWith('.pdf');
+
+  const { data: url } = useQuery({
+    queryKey: ['spec_doc_url', path],
+    queryFn: async () => {
+      const { data } = await supabase.storage.from('spec-documents').createSignedUrl(path, 600);
+      return data?.signedUrl ?? null;
+    },
+  });
+
+  const download = async () => {
+    if (!canDownload) { toast.error('Downloading specs requires an active subscription'); return; }
+    const { data, error } = await supabase.storage.from('spec-documents').download(path);
+    if (error || !data) { toast.error('Could not download document'); return; }
+    const objectUrl = URL.createObjectURL(data);
+    const a = document.createElement('a');
+    a.href = objectUrl;
+    a.download = name || 'specification';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(objectUrl);
+  };
+
+  return (
+    <div className="mt-3 border-t border-border pt-3 space-y-2">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <span className="flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground">
+          <FileText className="w-3.5 h-3.5 text-primary" /> {name || 'Specification document'}
+        </span>
+        <Button
+          size="sm"
+          variant={canDownload ? 'default' : 'outline'}
+          className="gap-1.5 font-mono text-[10px] h-7"
+          onClick={download}
+          disabled={!canDownload}
+        >
+          {canDownload ? <Download className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+          {canDownload ? 'Download' : 'Subscribe to download'}
+        </Button>
+      </div>
+
+      {/* Faint preview — readable but watermarked, full download is gated */}
+      <div className="relative rounded-md border border-border overflow-hidden bg-muted/30" style={{ height: 320 }}>
+        {url ? (
+          isPdf ? (
+            <iframe
+              src={`${url}#toolbar=0&navpanes=0`}
+              title="Specification preview"
+              className="w-full h-full opacity-40 pointer-events-none select-none"
+            />
+          ) : (
+            <img
+              src={url}
+              alt="Specification preview"
+              className="w-full h-full object-contain opacity-40 pointer-events-none select-none"
+            />
+          )
+        ) : (
+          <div className="flex items-center justify-center h-full text-muted-foreground">
+            <Loader2 className="w-5 h-5 animate-spin" />
+          </div>
+        )}
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <span className="text-base font-mono uppercase tracking-[0.3em] text-foreground/20 -rotate-12 flex items-center gap-2">
+            <Eye className="w-4 h-4" /> Preview only
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+
 
 
 function SiteField({ label, value, onChange, placeholder }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string }) {
