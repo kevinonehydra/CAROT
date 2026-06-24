@@ -22,6 +22,7 @@ import AuditorGate from "./pages/AuditorGate";
 import AuditeeDashboard from "./pages/AuditeeDashboard";
 import NotFound from "./pages/NotFound";
 import About from "./pages/About";
+import Marketplace from "./pages/Marketplace";
 
 const queryClient = new QueryClient();
 
