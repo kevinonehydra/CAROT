@@ -540,6 +540,32 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                   <Input type="number" value={form.total_project_value} onChange={(e) => set('total_project_value', e.target.value)} placeholder="USD" />
                 </div>
               </div>
+              {type === 'operator' && (
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Operational capacity (MW)</Label>
+                    <Input type="number" value={form.operational_capacity_mw} onChange={(e) => set('operational_capacity_mw', e.target.value)} placeholder="Live today" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Planned capacity (MW)</Label>
+                    <Input type="number" value={form.planned_capacity_mw} onChange={(e) => set('planned_capacity_mw', e.target.value)} placeholder="Pipeline" />
+                  </div>
+                </div>
+              )}
+              <div className="space-y-2">
+                <Label className="text-xs font-mono">Address</Label>
+                <Input value={form.address} onChange={(e) => set('address', e.target.value)} placeholder="Head office address" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-2">
+                  <Label className="text-xs font-mono">Landline (with country code)</Label>
+                  <Input value={form.phone} onChange={(e) => set('phone', e.target.value)} placeholder="+27 11 000 0000" />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-xs font-mono">Email</Label>
+                  <Input type="email" value={form.email} onChange={(e) => set('email', e.target.value)} placeholder="sales@company.com" />
+                </div>
+              </div>
               <div className="space-y-2">
                 <Label className="text-xs font-mono">Capabilities</Label>
                 <div className="grid grid-cols-1 gap-1.5 max-h-44 overflow-y-auto border border-border rounded-md p-2">
