@@ -1103,17 +1103,27 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                     className="text-xs"
                   />
                 )}
-                <div className="grid grid-cols-1 gap-1.5 max-h-56 overflow-y-auto border border-border rounded-md p-2">
-                  {filteredCapOptions.map((c) => (
-                    <label key={c} className="flex items-center gap-2 text-xs cursor-pointer">
-                      <Checkbox checked={caps.includes(c)} onCheckedChange={() => toggleCap(c)} />
-                      {c}
-                    </label>
+                <div className="grid grid-cols-1 gap-1.5 max-h-64 overflow-y-auto border border-border rounded-md p-2">
+                  {capGroups.map((g) => (
+                    <div key={g.family || 'all'} className="space-y-1.5">
+                      {g.family && (
+                        <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground pt-1.5 pb-0.5 border-b border-border/60">
+                          {g.family}
+                        </p>
+                      )}
+                      {g.items.map((c) => (
+                        <label key={c} className="flex items-center gap-2 text-xs cursor-pointer pl-0.5">
+                          <Checkbox checked={caps.includes(c)} onCheckedChange={() => toggleCap(c)} />
+                          {c}
+                        </label>
+                      ))}
+                    </div>
                   ))}
-                  {filteredCapOptions.length === 0 && (
+                  {capGroups.length === 0 && (
                     <p className="text-[11px] text-muted-foreground py-2 text-center">No component matches "{capSearch}".</p>
                   )}
                 </div>
+
               </div>
 
               <div className="space-y-2">
