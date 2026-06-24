@@ -944,6 +944,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
     operational_capacity_mw: '', planned_capacity_mw: '',
   });
   const [caps, setCaps] = useState<string[]>([]);
+  const [capSearch, setCapSearch] = useState('');
 
   const capOptions = type === 'turnkey' ? TURNKEY_CAPABILITIES : type === 'operator' ? OPERATOR_CAPABILITIES : SPECIALIST_CAPABILITIES;
   const set = (k: string, v: string) => setForm((p) => ({ ...p, [k]: v }));
