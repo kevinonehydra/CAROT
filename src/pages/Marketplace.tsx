@@ -947,6 +947,9 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
   const [capSearch, setCapSearch] = useState('');
 
   const capOptions = type === 'turnkey' ? TURNKEY_CAPABILITIES : type === 'operator' ? OPERATOR_CAPABILITIES : SPECIALIST_CAPABILITIES;
+  const filteredCapOptions = capSearch.trim()
+    ? capOptions.filter((c) => c.toLowerCase().includes(capSearch.trim().toLowerCase()))
+    : capOptions;
   const set = (k: string, v: string) => setForm((p) => ({ ...p, [k]: v }));
   const toggleCap = (c: string) => setCaps((prev) => prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]);
 
