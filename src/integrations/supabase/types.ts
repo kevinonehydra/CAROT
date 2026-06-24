@@ -223,7 +223,7 @@ export type Database = {
           continent: string
           country: string | null
           created_at: string
-          created_by: string
+          created_by: string | null
           description: string | null
           evidence_links: string[]
           id: string
@@ -242,7 +242,7 @@ export type Database = {
           continent: string
           country?: string | null
           created_at?: string
-          created_by: string
+          created_by?: string | null
           description?: string | null
           evidence_links?: string[]
           id?: string
@@ -261,7 +261,7 @@ export type Database = {
           continent?: string
           country?: string | null
           created_at?: string
-          created_by?: string
+          created_by?: string | null
           description?: string | null
           evidence_links?: string[]
           id?: string
