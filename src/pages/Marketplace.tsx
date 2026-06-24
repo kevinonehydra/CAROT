@@ -1,0 +1,492 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { motion } from 'framer-motion';
+import { Helmet } from 'react-helmet-async';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/lib/auth-context';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
+import { ArrowLeft, Globe2, Calculator, Building2, Trophy, Loader2, Plus, ExternalLink, Sparkles } from 'lucide-react';
+import {
+  COOLING_OPTIONS, BUILD_OPTIONS, READINESS_ITEMS,
+  estimateCost, computeReadiness, formatUsd,
+  type CoolingType, type BuildType,
+} from '@/lib/dc-planner';
+import { CONTINENTS, SPECIALIST_CAPABILITIES, TURNKEY_CAPABILITIES } from '@/lib/dc-marketplace';
+import DataCenterGlobe from '@/components/DataCenterGlobe';
+
+interface Provider {
+  id: string;
+  company_name: string;
+  provider_type: 'turnkey' | 'specialist';
+  continent: string;
+  country: string | null;
+  years_experience: number;
+  project_count: number;
+  total_project_value: number;
+  capabilities: string[];
+  description: string | null;
+  website: string | null;
+  score: number;
+  is_leader: boolean;
+}
+
+export default function Marketplace() {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+
+  const { data: providers = [], isLoading } = useQuery({
+    queryKey: ['dc_providers'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('dc_providers')
+        .select('*')
+        .order('score', { ascending: false });
+      if (error) throw error;
+      return data as Provider[];
+    },
+  });
+
+  // ----- Planner state -----
+  const [kwPerRack, setKwPerRack] = useState('');
+  const [rackCount, setRackCount] = useState('');
+  const [totalLoad, setTotalLoad] = useState('');
+  const [cooling, setCooling] = useState<CoolingType>('air');
+  const [build, setBuild] = useState<BuildType>('new');
+  const [checked, setChecked] = useState<Record<string, boolean>>({});
+  const [estimate, setEstimate] = useState<ReturnType<typeof estimateCost> | null>(null);
+  const [readiness, setReadiness] = useState<ReturnType<typeof computeReadiness> | null>(null);
+  const [savingLead, setSavingLead] = useState(false);
+
+  const runPlanner = async () => {
+    const input = {
+      kwPerRack: parseFloat(kwPerRack) || undefined,
+      rackCount: parseInt(rackCount) || undefined,
+      totalItLoadKw: parseFloat(totalLoad) || undefined,
+      cooling,
+      build,
+    };
+    const est = estimateCost(input);
+    if (est.totalItLoadKw <= 0) {
+      toast.error('Enter total IT load, or kW per rack and rack count');
+      return;
+    }
+    const rd = computeReadiness(checked);
+    setEstimate(est);
+    setReadiness(rd);
+
+    if (user) {
+      setSavingLead(true);
+      const { error } = await supabase.from('dc_planner_leads').insert({
+        user_id: user.id,
+        kw_per_rack: input.kwPerRack ?? null,
+        rack_count: input.rackCount ?? null,
+        total_it_load_kw: est.totalItLoadKw,
+        cooling_type: cooling,
+        build_type: build,
+        est_capex_min: est.capexMin,
+        est_capex_max: est.capexMax,
+        readiness_score: rd.score,
+        missing_items: rd.missing,
+      });
+      setSavingLead(false);
+      if (error) toast.error('Could not save your plan');
+      else toast.success('Plan saved');
+    }
+  };
+
+  // ----- Directory filters -----
+  const [filterContinent, setFilterContinent] = useState<string>('all');
+  const [filterType, setFilterType] = useState<string>('all');
+
+  const filtered = providers
+    .filter((p) => filterContinent === 'all' || p.continent === filterContinent)
+    .filter((p) => filterType === 'all' || p.provider_type === filterType);
+
+  return (
+    <div className="min-h-screen bg-background bg-grid">
+      <Helmet>
+        <title>Intercontinental Data Center Marketplace (IDCMP) | TIVA</title>
+        <meta name="description" content="Plan your data center build, estimate CAPEX, check readiness, and connect with ranked turnkey builders and specialists across every continent." />
+      </Helmet>
+
+      <header className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
+        <div className="container flex items-center justify-between h-14">
+          <Button variant="ghost" size="sm" onClick={() => navigate('/portal')} className="gap-2 font-mono text-xs">
+            <ArrowLeft className="w-3.5 h-3.5" /> Portals
+          </Button>
+          <span className="text-[10px] font-mono font-semibold tracking-[0.25em] uppercase text-primary">IDCMP</span>
+        </div>
+      </header>
+
+      <main className="container max-w-6xl py-10">
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="mb-8">
+          <span className="inline-flex items-center gap-2 text-[10px] font-mono font-semibold tracking-[0.25em] uppercase text-primary mb-3">
+            <Globe2 className="w-3.5 h-3.5" /> Intercontinental Data Center Marketplace
+          </span>
+          <h1 className="text-3xl md:text-4xl font-mono font-bold tracking-tight mb-3">
+            Build your data center. Find your partner.
+          </h1>
+          <p className="text-muted-foreground max-w-3xl text-sm leading-relaxed">
+            Owners: plan your IT load and cooling, estimate CAPEX, and check your readiness to build.
+            Then explore the globe to connect with the highest-ranked turnkey builders and specialists on every continent.
+          </p>
+        </motion.div>
+
+        <Tabs defaultValue="plan" className="space-y-6">
+          <TabsList className="font-mono">
+            <TabsTrigger value="plan" className="gap-2"><Calculator className="w-3.5 h-3.5" /> Plan & Cost</TabsTrigger>
+            <TabsTrigger value="find" className="gap-2"><Globe2 className="w-3.5 h-3.5" /> Find Partners</TabsTrigger>
+            <TabsTrigger value="list" className="gap-2"><Building2 className="w-3.5 h-3.5" /> List Your Company</TabsTrigger>
+          </TabsList>
+
+          {/* ---------- PLANNER ---------- */}
+          <TabsContent value="plan">
+            <div className="grid lg:grid-cols-2 gap-6">
+              <Card className="border-border">
+                <CardHeader>
+                  <CardTitle className="text-lg font-mono flex items-center gap-2">
+                    <Calculator className="w-4 h-4 text-primary" /> Your build
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Total IT load (kW)</Label>
+                    <Input type="number" value={totalLoad} onChange={(e) => setTotalLoad(e.target.value)} placeholder="e.g. 1000 (= 1 MW)" />
+                    <p className="text-[10px] text-muted-foreground">Or specify per-rack below and we'll total it for you.</p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-2">
+                      <Label className="text-xs font-mono">kW per rack</Label>
+                      <Input type="number" value={kwPerRack} onChange={(e) => setKwPerRack(e.target.value)} placeholder="e.g. 10" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-xs font-mono">Number of racks</Label>
+                      <Input type="number" value={rackCount} onChange={(e) => setRackCount(e.target.value)} placeholder="e.g. 100" />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Cooling type</Label>
+                    <Select value={cooling} onValueChange={(v) => setCooling(v as CoolingType)}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {COOLING_OPTIONS.map((c) => (
+                          <SelectItem key={c.value} value={c.value}>
+                            <span className="font-medium">{c.label}</span>
+                            <span className="text-muted-foreground"> — {c.desc}</span>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Build type</Label>
+                    <Select value={build} onValueChange={(v) => setBuild(v as BuildType)}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {BUILD_OPTIONS.map((b) => (
+                          <SelectItem key={b.value} value={b.value}>
+                            <span className="font-medium">{b.label}</span>
+                            <span className="text-muted-foreground"> — {b.desc}</span>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2 pt-2">
+                    <Label className="text-xs font-mono">Readiness checklist</Label>
+                    <div className="space-y-2">
+                      {READINESS_ITEMS.map((item) => (
+                        <label key={item.key} className="flex items-center gap-2 text-sm cursor-pointer">
+                          <Checkbox
+                            checked={!!checked[item.key]}
+                            onCheckedChange={(v) => setChecked((prev) => ({ ...prev, [item.key]: !!v }))}
+                          />
+                          {item.label}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  <Button onClick={runPlanner} disabled={savingLead} className="w-full gap-2 font-mono">
+                    {savingLead ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                    Estimate cost & readiness
+                  </Button>
+                </CardContent>
+              </Card>
+
+              <div className="space-y-4">
+                {!estimate && (
+                  <Card className="border-dashed border-border h-full flex items-center justify-center min-h-[300px]">
+                    <CardContent className="text-center text-muted-foreground text-sm py-10">
+                      <Calculator className="w-8 h-8 mx-auto mb-3 opacity-40" />
+                      Your estimate and readiness report will appear here.
+                    </CardContent>
+                  </Card>
+                )}
+                {estimate && (
+                  <>
+                    <Card className="border-border">
+                      <CardContent className="pt-6">
+                        <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Estimated CAPEX</p>
+                        <p className="text-3xl font-mono font-bold text-foreground">
+                          {formatUsd(estimate.capexMin)} – {formatUsd(estimate.capexMax)}
+                        </p>
+                        <p className="text-sm text-muted-foreground mt-2">
+                          {estimate.totalItLoadMw.toFixed(2)} MW total IT load
+                          {estimate.rackCount ? ` · ${estimate.rackCount} racks` : ''}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground mt-3 leading-relaxed border-t border-border pt-3">
+                          Benchmark: a new-build 1 MW data center costs <strong>$10M–$15M</strong> from the structure down to the
+                          nuts and bolts (basic spec). Retrofits are cheaper. Cooling choice shifts cost — air is cheapest,
+                          liquid/immersion is the most expensive.
+                        </p>
+                      </CardContent>
+                    </Card>
+                    {readiness && (
+                      <Card className="border-border">
+                        <CardContent className="pt-6">
+                          <div className="flex items-center justify-between mb-2">
+                            <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Readiness</p>
+                            <p className="text-2xl font-mono font-bold text-primary">{readiness.score}%</p>
+                          </div>
+                          {readiness.missing.length > 0 ? (
+                            <>
+                              <p className="text-xs text-muted-foreground mb-1">Still needed before you build:</p>
+                              <ul className="space-y-1">
+                                {readiness.missing.map((m) => (
+                                  <li key={m} className="text-sm text-foreground/90 flex gap-2"><span className="text-amber-400">•</span>{m}</li>
+                                ))}
+                              </ul>
+                            </>
+                          ) : (
+                            <p className="text-sm text-emerald-400">You're fully ready to engage a builder.</p>
+                          )}
+                        </CardContent>
+                      </Card>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+          </TabsContent>
+
+          {/* ---------- FIND PARTNERS ---------- */}
+          <TabsContent value="find" className="space-y-6">
+            <DataCenterGlobe />
+            <div className="flex flex-wrap items-center gap-3">
+              <Select value={filterContinent} onValueChange={setFilterContinent}>
+                <SelectTrigger className="w-[200px] font-mono text-xs"><SelectValue placeholder="Continent" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All continents</SelectItem>
+                  {CONTINENTS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <Select value={filterType} onValueChange={setFilterType}>
+                <SelectTrigger className="w-[220px] font-mono text-xs"><SelectValue placeholder="Type" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All providers</SelectItem>
+                  <SelectItem value="turnkey">Turnkey builders</SelectItem>
+                  <SelectItem value="specialist">Specialists</SelectItem>
+                </SelectContent>
+              </Select>
+              <span className="text-xs text-muted-foreground font-mono ml-auto">{filtered.length} ranked providers</span>
+            </div>
+
+            {isLoading ? (
+              <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
+            ) : (
+              <div className="grid gap-3">
+                {filtered.map((p, i) => (
+                  <Card key={p.id} className="border-border">
+                    <CardContent className="py-4 flex items-start gap-4">
+                      <div className="flex flex-col items-center justify-center w-10 shrink-0">
+                        <span className="text-[9px] font-mono text-muted-foreground uppercase">Rank</span>
+                        <span className="text-lg font-mono font-bold text-primary">#{i + 1}</span>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h3 className="font-mono font-semibold text-foreground">{p.company_name}</h3>
+                          {p.is_leader && <Badge variant="outline" className="text-[9px] font-mono border-amber-500/40 text-amber-400"><Trophy className="w-2.5 h-2.5 mr-1" />Leader</Badge>}
+                          <Badge variant="outline" className="text-[9px] font-mono">{p.provider_type === 'turnkey' ? 'Turnkey' : 'Specialist'}</Badge>
+                          <Badge variant="outline" className="text-[9px] font-mono text-muted-foreground">{p.continent}{p.country ? ` · ${p.country}` : ''}</Badge>
+                        </div>
+                        {p.description && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{p.description}</p>}
+                        <div className="flex flex-wrap gap-1 mt-2">
+                          {p.capabilities.slice(0, 5).map((c) => (
+                            <span key={c} className="text-[9px] font-mono bg-muted px-1.5 py-0.5 rounded text-muted-foreground">{c}</span>
+                          ))}
+                        </div>
+                        <div className="flex gap-4 mt-2 text-[10px] font-mono text-muted-foreground">
+                          <span>{p.years_experience} yrs exp</span>
+                          <span>{p.project_count} projects</span>
+                          <span>{formatUsd(p.total_project_value)} delivered</span>
+                          {p.website && <a href={p.website} target="_blank" rel="noopener noreferrer" className="text-primary inline-flex items-center gap-1">Website <ExternalLink className="w-2.5 h-2.5" /></a>}
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <span className="text-[9px] font-mono text-muted-foreground uppercase block">Score</span>
+                        <span className="text-xl font-mono font-bold text-foreground">{p.score}</span>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+                {filtered.length === 0 && (
+                  <p className="text-center text-sm text-muted-foreground py-10 font-mono">No providers match these filters yet.</p>
+                )}
+              </div>
+            )}
+          </TabsContent>
+
+          {/* ---------- LIST YOUR COMPANY ---------- */}
+          <TabsContent value="list">
+            <ProviderRegister onCreated={() => queryClient.invalidateQueries({ queryKey: ['dc_providers'] })} userId={user?.id} />
+          </TabsContent>
+        </Tabs>
+      </main>
+    </div>
+  );
+}
+
+function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId?: string }) {
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [type, setType] = useState<'turnkey' | 'specialist'>('turnkey');
+  const [form, setForm] = useState({
+    company_name: '', continent: '', country: '', years_experience: '', project_count: '',
+    total_project_value: '', description: '', website: '',
+  });
+  const [caps, setCaps] = useState<string[]>([]);
+
+  const capOptions = type === 'turnkey' ? TURNKEY_CAPABILITIES : SPECIALIST_CAPABILITIES;
+  const set = (k: string, v: string) => setForm((p) => ({ ...p, [k]: v }));
+  const toggleCap = (c: string) => setCaps((prev) => prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]);
+
+  const submit = async () => {
+    if (!userId) { toast.error('Please sign in first'); return; }
+    if (!form.company_name.trim() || !form.continent) { toast.error('Company name and continent are required'); return; }
+    setSaving(true);
+    const { error } = await supabase.from('dc_providers').insert({
+      created_by: userId,
+      company_name: form.company_name.trim(),
+      provider_type: type,
+      continent: form.continent,
+      country: form.country.trim() || null,
+      years_experience: parseInt(form.years_experience) || 0,
+      project_count: parseInt(form.project_count) || 0,
+      total_project_value: parseFloat(form.total_project_value) || 0,
+      capabilities: caps,
+      description: form.description.trim() || null,
+      website: form.website.trim() || null,
+    });
+    setSaving(false);
+    if (error) { toast.error('Could not save listing'); return; }
+    toast.success('Your company is now listed and ranked');
+    setOpen(false);
+    setForm({ company_name: '', continent: '', country: '', years_experience: '', project_count: '', total_project_value: '', description: '', website: '' });
+    setCaps([]);
+    onCreated();
+  };
+
+  return (
+    <Card className="border-border">
+      <CardHeader>
+        <CardTitle className="text-lg font-mono">List your company in the marketplace</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          Register as a <strong>turnkey data center builder</strong> or a <strong>specialist</strong> (fire, DCIM/BMS, power,
+          civil, cooling, UPS, switchgear and more). Your ranking is calculated automatically from the depth of experience you
+          provide — more verifiable detail on experience, projects and value ranks you higher.
+        </p>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <Button className="gap-2 font-mono"><Plus className="w-4 h-4" /> Add your company</Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+            <DialogHeader><DialogTitle className="font-mono">Company listing</DialogTitle></DialogHeader>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label className="text-xs font-mono">Provider type</Label>
+                <Select value={type} onValueChange={(v) => { setType(v as 'turnkey' | 'specialist'); setCaps([]); }}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="turnkey">Turnkey data center builder</SelectItem>
+                    <SelectItem value="specialist">Specialist provider</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs font-mono">Company name *</Label>
+                <Input value={form.company_name} onChange={(e) => set('company_name', e.target.value)} />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-2">
+                  <Label className="text-xs font-mono">Continent *</Label>
+                  <Select value={form.continent} onValueChange={(v) => set('continent', v)}>
+                    <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                    <SelectContent>{CONTINENTS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-xs font-mono">Country</Label>
+                  <Input value={form.country} onChange={(e) => set('country', e.target.value)} />
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div className="space-y-2">
+                  <Label className="text-xs font-mono">Years exp.</Label>
+                  <Input type="number" value={form.years_experience} onChange={(e) => set('years_experience', e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-xs font-mono">Projects</Label>
+                  <Input type="number" value={form.project_count} onChange={(e) => set('project_count', e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-xs font-mono">Value ($)</Label>
+                  <Input type="number" value={form.total_project_value} onChange={(e) => set('total_project_value', e.target.value)} placeholder="USD" />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs font-mono">Capabilities</Label>
+                <div className="grid grid-cols-1 gap-1.5 max-h-44 overflow-y-auto border border-border rounded-md p-2">
+                  {capOptions.map((c) => (
+                    <label key={c} className="flex items-center gap-2 text-xs cursor-pointer">
+                      <Checkbox checked={caps.includes(c)} onCheckedChange={() => toggleCap(c)} />
+                      {c}
+                    </label>
+                  ))}
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs font-mono">Experience / project highlights</Label>
+                <Textarea value={form.description} onChange={(e) => set('description', e.target.value)} rows={3} placeholder="Describe your depth of experience and notable projects — more detail ranks you higher." />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs font-mono">Website</Label>
+                <Input value={form.website} onChange={(e) => set('website', e.target.value)} placeholder="https://" />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button onClick={submit} disabled={saving} className="gap-2 font-mono">
+                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Submit listing
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </CardContent>
+    </Card>
+  );
+}
