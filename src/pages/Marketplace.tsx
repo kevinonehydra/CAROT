@@ -1183,6 +1183,20 @@ function ExpansionSpecs({ userId }: { userId?: string }) {
   const [saving, setSaving] = useState(false);
   const [scopeSearch, setScopeSearch] = useState('');
   const [scope, setScope] = useState<string[]>([]);
+  const [docFile, setDocFile] = useState<File | null>(null);
+
+  const { data: subscribed = false } = useQuery({
+    queryKey: ['my_subscription', userId],
+    enabled: !!userId,
+    queryFn: async () => {
+      const { data } = await (supabase as any)
+        .from('profiles')
+        .select('subscription_active')
+        .eq('user_id', userId)
+        .maybeSingle();
+      return !!data?.subscription_active;
+    },
+  });
   const [form, setForm] = useState({
     operator_company: '', continent: '', country: '', title: '', description: '',
     budget_usd: '', timeline: '', contact_email: '', contact_phone: '',
