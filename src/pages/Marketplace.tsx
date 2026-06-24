@@ -947,9 +947,12 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
   const [capSearch, setCapSearch] = useState('');
 
   const capOptions = type === 'turnkey' ? TURNKEY_CAPABILITIES : type === 'operator' ? OPERATOR_CAPABILITIES : SPECIALIST_CAPABILITIES;
-  const filteredCapOptions = capSearch.trim()
-    ? capOptions.filter((c) => c.toLowerCase().includes(capSearch.trim().toLowerCase()))
-    : capOptions;
+  const q = capSearch.trim().toLowerCase();
+  const filteredCapOptions = q ? capOptions.filter((c) => c.toLowerCase().includes(q)) : capOptions;
+  // Grouped view for specialists; non-specialists keep the flat list under one heading.
+  const capGroups = type === 'specialist'
+    ? SPECIALIST_GROUPS.map((g) => ({ family: g.family, items: g.items.filter((c) => !q || c.toLowerCase().includes(q)) })).filter((g) => g.items.length > 0)
+    : [{ family: '', items: filteredCapOptions }];
   const set = (k: string, v: string) => setForm((p) => ({ ...p, [k]: v }));
   const toggleCap = (c: string) => setCaps((prev) => prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]);
 
