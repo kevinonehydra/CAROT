@@ -1172,6 +1172,8 @@ interface ExpansionSpec {
   timeline: string | null;
   contact_email: string | null;
   contact_phone: string | null;
+  document_path: string | null;
+  document_name: string | null;
   created_at: string;
 }
 
