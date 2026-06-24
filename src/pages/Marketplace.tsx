@@ -1079,16 +1079,39 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-xs font-mono">Capabilities</Label>
-                <div className="grid grid-cols-1 gap-1.5 max-h-44 overflow-y-auto border border-border rounded-md p-2">
-                  {capOptions.map((c) => (
+                <Label className="text-xs font-mono">
+                  What you specialise in {type === 'specialist' && '— tick every component you provide'}
+                </Label>
+                {caps.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {caps.map((c) => (
+                      <Badge key={c} variant="secondary" className="text-[10px] cursor-pointer" onClick={() => toggleCap(c)}>
+                        {c} ✕
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+                {type === 'specialist' && (
+                  <Input
+                    value={capSearch}
+                    onChange={(e) => setCapSearch(e.target.value)}
+                    placeholder="Search components (e.g. tiles, windows, busbar, UPS)…"
+                    className="text-xs"
+                  />
+                )}
+                <div className="grid grid-cols-1 gap-1.5 max-h-56 overflow-y-auto border border-border rounded-md p-2">
+                  {filteredCapOptions.map((c) => (
                     <label key={c} className="flex items-center gap-2 text-xs cursor-pointer">
                       <Checkbox checked={caps.includes(c)} onCheckedChange={() => toggleCap(c)} />
                       {c}
                     </label>
                   ))}
+                  {filteredCapOptions.length === 0 && (
+                    <p className="text-[11px] text-muted-foreground py-2 text-center">No component matches "{capSearch}".</p>
+                  )}
                 </div>
               </div>
+
               <div className="space-y-2">
                 <Label className="text-xs font-mono">Experience / project highlights</Label>
                 <Textarea value={form.description} onChange={(e) => set('description', e.target.value)} rows={3} placeholder="Describe your depth of experience and notable projects — more detail ranks you higher." />
