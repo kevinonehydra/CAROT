@@ -1158,6 +1158,268 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
   );
 }
 
+interface ExpansionSpec {
+  id: string;
+  created_by: string;
+  operator_company: string;
+  continent: string | null;
+  country: string | null;
+  title: string;
+  description: string | null;
+  scope_items: string[];
+  is_full_mep: boolean;
+  budget_usd: number | null;
+  timeline: string | null;
+  contact_email: string | null;
+  contact_phone: string | null;
+  created_at: string;
+}
+
+function ExpansionSpecs({ userId, providers }: { userId?: string; providers: Provider[] }) {
+  const queryClient = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [scopeSearch, setScopeSearch] = useState('');
+  const [scope, setScope] = useState<string[]>([]);
+  const [form, setForm] = useState({
+    operator_company: '', continent: '', country: '', title: '', description: '',
+    budget_usd: '', timeline: '', contact_email: '', contact_phone: '',
+  });
+  const set = (k: string, v: string) => setForm((p) => ({ ...p, [k]: v }));
+  const toggleScope = (c: string) =>
+    setScope((prev) => (prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]));
+
+  const fullMep = isFullMepScope(scope);
+  const q = scopeSearch.trim().toLowerCase();
+  const scopeGroups = SPECIALIST_GROUPS
+    .map((g) => ({ family: g.family, items: g.items.filter((c) => !q || c.toLowerCase().includes(q)) }))
+    .filter((g) => g.items.length > 0);
+
+  const { data: specs = [], isLoading } = useQuery({
+    queryKey: ['dc_expansion_specs'],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from('dc_expansion_specs')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return data as ExpansionSpec[];
+    },
+  });
+
+  const submit = async () => {
+    if (!userId) { toast.error('Please sign in first'); return; }
+    if (!form.operator_company.trim() || !form.title.trim()) { toast.error('Company name and a spec title are required'); return; }
+    if (scope.length === 0) { toast.error('Pick at least one component to upgrade'); return; }
+    setSaving(true);
+    const { error } = await (supabase as any).from('dc_expansion_specs').insert({
+      created_by: userId,
+      operator_company: form.operator_company.trim(),
+      continent: form.continent || null,
+      country: form.country.trim() || null,
+      title: form.title.trim(),
+      description: form.description.trim() || null,
+      scope_items: scope,
+      is_full_mep: fullMep,
+      budget_usd: parseFloat(form.budget_usd) || null,
+      timeline: form.timeline.trim() || null,
+      contact_email: form.contact_email.trim() || null,
+      contact_phone: form.contact_phone.trim() || null,
+    });
+    setSaving(false);
+    if (error) { toast.error('Could not publish spec'); return; }
+    toast.success(fullMep ? 'Full MEP spec published — turnkey builders can now see it' : 'Spec published — only matching specialists can see it');
+    setOpen(false);
+    setForm({ operator_company: '', continent: '', country: '', title: '', description: '', budget_usd: '', timeline: '', contact_email: '', contact_phone: '' });
+    setScope([]);
+    setScopeSearch('');
+    queryClient.invalidateQueries({ queryKey: ['dc_expansion_specs'] });
+  };
+
+  const remove = async (id: string) => {
+    const { error } = await (supabase as any).from('dc_expansion_specs').delete().eq('id', id);
+    if (error) { toast.error('Could not delete spec'); return; }
+    toast.success('Spec deleted');
+    queryClient.invalidateQueries({ queryKey: ['dc_expansion_specs'] });
+  };
+
+  return (
+    <div className="space-y-6">
+      <Card className="border-border">
+        <CardHeader>
+          <CardTitle className="text-lg font-mono flex items-center gap-2">
+            <Layers className="w-4 h-4 text-primary" /> Expansion & upgrade specifications
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            For <strong>existing data center operators</strong> who want to expand or upgrade a facility. Publish a spec of
+            exactly what you want done. <strong>Full MEP (mechanical + electrical + plumbing) upgrades</strong> are shown to
+            turnkey data center builders first. Narrower, niche upgrades are visible <strong>only to the companies in that
+            scope</strong> — e.g. a camera upgrade is seen only by security &amp; access-control firms, never by a doors,
+            civil or racks company.
+          </p>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button className="gap-2 font-mono"><Plus className="w-4 h-4" /> Publish an upgrade spec</Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+              <DialogHeader><DialogTitle className="font-mono">New expansion / upgrade spec</DialogTitle></DialogHeader>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label className="text-xs font-mono">Operator / facility company *</Label>
+                  <Input value={form.operator_company} onChange={(e) => set('operator_company', e.target.value)} placeholder="Your company / facility name" />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-xs font-mono">Spec title *</Label>
+                  <Input value={form.title} onChange={(e) => set('title', e.target.value)} placeholder="e.g. Phase 2 cooling upgrade, CCTV refresh" />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Continent</Label>
+                    <Select value={form.continent} onValueChange={(v) => set('continent', v)}>
+                      <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                      <SelectContent>{CONTINENTS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Country</Label>
+                    <Input value={form.country} onChange={(e) => set('country', e.target.value)} />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-xs font-mono">Scope — what needs upgrading? *</Label>
+                  <p className="text-[11px] text-muted-foreground">
+                    Tick every component in scope. Picking work across mechanical, electrical and plumbing marks this as a
+                    full MEP upgrade for turnkey builders.
+                  </p>
+                  {scope.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {scope.map((c) => (
+                        <Badge key={c} variant="secondary" className="text-[10px] cursor-pointer" onClick={() => toggleScope(c)}>{c} ✕</Badge>
+                      ))}
+                    </div>
+                  )}
+                  <div className={`rounded-md border px-3 py-2 text-[11px] font-mono ${fullMep ? 'border-primary/40 bg-primary/5 text-primary' : 'border-border text-muted-foreground'}`}>
+                    {fullMep
+                      ? '✓ Full MEP upgrade — visible to turnkey data center builders.'
+                      : 'Niche upgrade — visible only to specialists matching the selected scope.'}
+                  </div>
+                  <Input value={scopeSearch} onChange={(e) => setScopeSearch(e.target.value)} placeholder="Search components (e.g. cameras, chillers, distribution boards)…" className="text-xs" />
+                  <div className="grid grid-cols-1 gap-1.5 max-h-64 overflow-y-auto border border-border rounded-md p-2">
+                    {scopeGroups.map((g) => (
+                      <div key={g.family} className="space-y-1.5">
+                        <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground pt-1.5 pb-0.5 border-b border-border/60">{g.family}</p>
+                        {g.items.map((c) => (
+                          <label key={c} className="flex items-center gap-2 text-xs cursor-pointer pl-0.5">
+                            <Checkbox checked={scope.includes(c)} onCheckedChange={() => toggleScope(c)} />
+                            {c}
+                          </label>
+                        ))}
+                      </div>
+                    ))}
+                    {scopeGroups.length === 0 && (
+                      <p className="text-[11px] text-muted-foreground py-2 text-center">No component matches "{scopeSearch}".</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-xs font-mono">Spec details</Label>
+                  <Textarea value={form.description} onChange={(e) => set('description', e.target.value)} rows={3} placeholder="Describe the scope, quantities, standards and constraints in as much detail as possible." />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Budget ($)</Label>
+                    <Input type="number" value={form.budget_usd} onChange={(e) => set('budget_usd', e.target.value)} placeholder="USD (optional)" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Timeline</Label>
+                    <Input value={form.timeline} onChange={(e) => set('timeline', e.target.value)} placeholder="e.g. Q3 2026" />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Contact email</Label>
+                    <Input type="email" value={form.contact_email} onChange={(e) => set('contact_email', e.target.value)} placeholder="procurement@company.com" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Contact phone</Label>
+                    <Input value={form.contact_phone} onChange={(e) => set('contact_phone', e.target.value)} placeholder="+27 11 000 0000" />
+                  </div>
+                </div>
+              </div>
+              <DialogFooter>
+                <Button onClick={submit} disabled={saving} className="gap-2 font-mono">
+                  {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Publish spec
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </CardContent>
+      </Card>
+
+      <div className="flex items-center gap-2 text-xs text-muted-foreground font-mono">
+        <Lock className="w-3.5 h-3.5 text-primary" />
+        You only see specs that match your scope of work.
+      </div>
+
+      {isLoading ? (
+        <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
+      ) : (
+        <div className="grid gap-3">
+          {specs.map((s) => (
+            <Card key={s.id} className="border-border">
+              <CardContent className="py-4">
+                <div className="flex items-start justify-between gap-3 flex-wrap">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="font-mono font-semibold text-foreground">{s.title}</h3>
+                      {s.is_full_mep ? (
+                        <Badge variant="outline" className="text-[9px] font-mono border-primary/40 text-primary">Full MEP</Badge>
+                      ) : (
+                        <Badge variant="outline" className="text-[9px] font-mono">Niche upgrade</Badge>
+                      )}
+                      <Badge variant="outline" className="text-[9px] font-mono text-muted-foreground">
+                        {s.operator_company}{s.continent ? ` · ${s.continent}` : ''}{s.country ? ` · ${s.country}` : ''}
+                      </Badge>
+                    </div>
+                    {s.description && <p className="text-xs text-muted-foreground mt-1">{s.description}</p>}
+                    <div className="flex flex-wrap gap-1 mt-2">
+                      {s.scope_items.map((c) => (
+                        <span key={c} className="text-[9px] font-mono bg-muted px-1.5 py-0.5 rounded text-muted-foreground">{c}</span>
+                      ))}
+                    </div>
+                    <div className="flex flex-wrap gap-x-4 gap-y-0.5 mt-2 text-[10px] font-mono text-muted-foreground border-t border-border pt-2">
+                      {s.budget_usd ? <span>{formatUsd(s.budget_usd)} budget</span> : null}
+                      {s.timeline && <span>🗓 {s.timeline}</span>}
+                      {s.contact_email && <a href={`mailto:${s.contact_email}`} className="text-primary">✉ {s.contact_email}</a>}
+                      {s.contact_phone && <span>☎ {s.contact_phone}</span>}
+                    </div>
+                  </div>
+                  {s.created_by === userId && (
+                    <Button variant="ghost" size="sm" className="gap-1 text-destructive shrink-0" onClick={() => remove(s.id)}>
+                      <Trash2 className="w-3.5 h-3.5" /> Delete
+                    </Button>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+          {specs.length === 0 && (
+            <p className="text-center text-sm text-muted-foreground py-10 font-mono">
+              No expansion specs visible to you yet. Operators: publish one above. Providers: only specs matching your scope appear here.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+
 function SiteField({ label, value, onChange, placeholder }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string }) {
   return (
     <div className="space-y-2">
