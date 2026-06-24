@@ -22,13 +22,16 @@ import {
   estimateCost, computeReadiness, formatUsd,
   type CoolingType, type BuildType,
 } from '@/lib/dc-planner';
-import { CONTINENTS, SPECIALIST_CAPABILITIES, TURNKEY_CAPABILITIES } from '@/lib/dc-marketplace';
-import DataCenterGlobe from '@/components/DataCenterGlobe';
+import {
+  CONTINENTS, SPECIALIST_CAPABILITIES, TURNKEY_CAPABILITIES, OPERATOR_CAPABILITIES,
+  PROVIDER_TYPES, SPECIALIST_CATEGORIES, type Continent, type ProviderType,
+} from '@/lib/dc-marketplace';
+import DataCenterGlobe, { type ContinentLeader } from '@/components/DataCenterGlobe';
 
 interface Provider {
   id: string;
   company_name: string;
-  provider_type: 'turnkey' | 'specialist';
+  provider_type: ProviderType;
   continent: string;
   country: string | null;
   years_experience: number;
@@ -37,6 +40,12 @@ interface Provider {
   capabilities: string[];
   description: string | null;
   website: string | null;
+  address: string | null;
+  phone: string | null;
+  email: string | null;
+  specialist_category: string | null;
+  operational_capacity_mw: number;
+  planned_capacity_mw: number;
   score: number;
   is_leader: boolean;
 }
@@ -109,10 +118,29 @@ export default function Marketplace() {
   // ----- Directory filters -----
   const [filterContinent, setFilterContinent] = useState<string>('all');
   const [filterType, setFilterType] = useState<string>('all');
+  const [filterCategory, setFilterCategory] = useState<string>('all');
 
   const filtered = providers
     .filter((p) => filterContinent === 'all' || p.continent === filterContinent)
-    .filter((p) => filterType === 'all' || p.provider_type === filterType);
+    .filter((p) => filterType === 'all' || p.provider_type === filterType)
+    .filter((p) => filterType !== 'specialist' || filterCategory === 'all' || p.specialist_category === filterCategory);
+
+  // #1 ranked company per continent (for the globe markers).
+  const leaders = providers.reduce((acc, p) => {
+    const c = p.continent as Continent;
+    if (!acc[c] || p.score > acc[c]!.score) {
+      acc[c] = {
+        company_name: p.company_name,
+        provider_type: p.provider_type,
+        country: p.country,
+        address: p.address,
+        phone: p.phone,
+        email: p.email,
+        score: p.score,
+      };
+    }
+    return acc;
+  }, {} as Partial<Record<Continent, ContinentLeader>>);
 
   return (
     <div className="min-h-screen bg-background bg-grid">
@@ -285,25 +313,39 @@ export default function Marketplace() {
 
           {/* ---------- FIND PARTNERS ---------- */}
           <TabsContent value="find" className="space-y-6">
-            <DataCenterGlobe />
+            <DataCenterGlobe leaders={leaders} />
+            <p className="text-[11px] text-muted-foreground font-mono -mt-2">
+              Each marker shows the #1 ranked company in that continent — with address, landline and email.
+            </p>
             <div className="flex flex-wrap items-center gap-3">
               <Select value={filterContinent} onValueChange={setFilterContinent}>
-                <SelectTrigger className="w-[200px] font-mono text-xs"><SelectValue placeholder="Continent" /></SelectTrigger>
+                <SelectTrigger className="w-[180px] font-mono text-xs"><SelectValue placeholder="Continent" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All continents</SelectItem>
                   {CONTINENTS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <Select value={filterType} onValueChange={setFilterType}>
+              <Select value={filterType} onValueChange={(v) => { setFilterType(v); if (v !== 'specialist') setFilterCategory('all'); }}>
                 <SelectTrigger className="w-[220px] font-mono text-xs"><SelectValue placeholder="Type" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All providers</SelectItem>
-                  <SelectItem value="turnkey">Turnkey builders</SelectItem>
+                  <SelectItem value="turnkey">Turnkey data center builders</SelectItem>
                   <SelectItem value="specialist">Specialists</SelectItem>
+                  <SelectItem value="operator">Data center operators</SelectItem>
                 </SelectContent>
               </Select>
+              {filterType === 'specialist' && (
+                <Select value={filterCategory} onValueChange={setFilterCategory}>
+                  <SelectTrigger className="w-[240px] font-mono text-xs"><SelectValue placeholder="Specialist category" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All specialist categories</SelectItem>
+                    {SPECIALIST_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              )}
               <span className="text-xs text-muted-foreground font-mono ml-auto">{filtered.length} ranked providers</span>
             </div>
+
 
             {isLoading ? (
               <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
@@ -320,7 +362,12 @@ export default function Marketplace() {
                         <div className="flex items-center gap-2 flex-wrap">
                           <h3 className="font-mono font-semibold text-foreground">{p.company_name}</h3>
                           {p.is_leader && <Badge variant="outline" className="text-[9px] font-mono border-amber-500/40 text-amber-400"><Trophy className="w-2.5 h-2.5 mr-1" />Leader</Badge>}
-                          <Badge variant="outline" className="text-[9px] font-mono">{p.provider_type === 'turnkey' ? 'Turnkey' : 'Specialist'}</Badge>
+                          <Badge variant="outline" className="text-[9px] font-mono">
+                            {p.provider_type === 'turnkey' ? 'Turnkey builder' : p.provider_type === 'operator' ? 'Operator' : 'Specialist'}
+                          </Badge>
+                          {p.provider_type === 'specialist' && p.specialist_category && (
+                            <Badge variant="outline" className="text-[9px] font-mono text-primary border-primary/40">{p.specialist_category}</Badge>
+                          )}
                           <Badge variant="outline" className="text-[9px] font-mono text-muted-foreground">{p.continent}{p.country ? ` · ${p.country}` : ''}</Badge>
                         </div>
                         {p.description && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{p.description}</p>}
@@ -329,13 +376,29 @@ export default function Marketplace() {
                             <span key={c} className="text-[9px] font-mono bg-muted px-1.5 py-0.5 rounded text-muted-foreground">{c}</span>
                           ))}
                         </div>
-                        <div className="flex gap-4 mt-2 text-[10px] font-mono text-muted-foreground">
-                          <span>{p.years_experience} yrs exp</span>
-                          <span>{p.project_count} projects</span>
-                          <span>{formatUsd(p.total_project_value)} delivered</span>
-                          {p.website && <a href={p.website} target="_blank" rel="noopener noreferrer" className="text-primary inline-flex items-center gap-1">Website <ExternalLink className="w-2.5 h-2.5" /></a>}
-                        </div>
+                        {p.provider_type === 'operator' ? (
+                          <div className="flex gap-4 mt-2 text-[10px] font-mono text-muted-foreground">
+                            <span className="text-emerald-400">{p.operational_capacity_mw} MW operational</span>
+                            <span className="text-amber-400">{p.planned_capacity_mw} MW planned</span>
+                            <span>{p.years_experience} yrs</span>
+                          </div>
+                        ) : (
+                          <div className="flex gap-4 mt-2 text-[10px] font-mono text-muted-foreground">
+                            <span>{p.years_experience} yrs exp</span>
+                            <span>{p.project_count} projects</span>
+                            <span>{formatUsd(p.total_project_value)} delivered</span>
+                          </div>
+                        )}
+                        {(p.address || p.phone || p.email || p.website) && (
+                          <div className="flex flex-wrap gap-x-4 gap-y-0.5 mt-2 text-[10px] font-mono text-muted-foreground border-t border-border pt-2">
+                            {p.address && <span>📍 {p.address}</span>}
+                            {p.phone && <span>☎ {p.phone}</span>}
+                            {p.email && <a href={`mailto:${p.email}`} className="text-primary">✉ {p.email}</a>}
+                            {p.website && <a href={p.website} target="_blank" rel="noopener noreferrer" className="text-primary inline-flex items-center gap-1">Website <ExternalLink className="w-2.5 h-2.5" /></a>}
+                          </div>
+                        )}
                       </div>
+
                       <div className="text-right shrink-0">
                         <span className="text-[9px] font-mono text-muted-foreground uppercase block">Score</span>
                         <span className="text-xl font-mono font-bold text-foreground">{p.score}</span>
@@ -363,20 +426,23 @@ export default function Marketplace() {
 function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId?: string }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [type, setType] = useState<'turnkey' | 'specialist'>('turnkey');
+  const [type, setType] = useState<ProviderType>('turnkey');
   const [form, setForm] = useState({
     company_name: '', continent: '', country: '', years_experience: '', project_count: '',
     total_project_value: '', description: '', website: '',
+    address: '', phone: '', email: '', specialist_category: '',
+    operational_capacity_mw: '', planned_capacity_mw: '',
   });
   const [caps, setCaps] = useState<string[]>([]);
 
-  const capOptions = type === 'turnkey' ? TURNKEY_CAPABILITIES : SPECIALIST_CAPABILITIES;
+  const capOptions = type === 'turnkey' ? TURNKEY_CAPABILITIES : type === 'operator' ? OPERATOR_CAPABILITIES : SPECIALIST_CAPABILITIES;
   const set = (k: string, v: string) => setForm((p) => ({ ...p, [k]: v }));
   const toggleCap = (c: string) => setCaps((prev) => prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]);
 
   const submit = async () => {
     if (!userId) { toast.error('Please sign in first'); return; }
     if (!form.company_name.trim() || !form.continent) { toast.error('Company name and continent are required'); return; }
+    if (type === 'specialist' && !form.specialist_category) { toast.error('Please choose a specialist category'); return; }
     setSaving(true);
     const { error } = await supabase.from('dc_providers').insert({
       created_by: userId,
@@ -387,18 +453,25 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
       years_experience: parseInt(form.years_experience) || 0,
       project_count: parseInt(form.project_count) || 0,
       total_project_value: parseFloat(form.total_project_value) || 0,
+      operational_capacity_mw: parseFloat(form.operational_capacity_mw) || 0,
+      planned_capacity_mw: parseFloat(form.planned_capacity_mw) || 0,
+      specialist_category: type === 'specialist' ? form.specialist_category : null,
       capabilities: caps,
       description: form.description.trim() || null,
       website: form.website.trim() || null,
+      address: form.address.trim() || null,
+      phone: form.phone.trim() || null,
+      email: form.email.trim() || null,
     });
     setSaving(false);
     if (error) { toast.error('Could not save listing'); return; }
     toast.success('Your company is now listed and ranked');
     setOpen(false);
-    setForm({ company_name: '', continent: '', country: '', years_experience: '', project_count: '', total_project_value: '', description: '', website: '' });
+    setForm({ company_name: '', continent: '', country: '', years_experience: '', project_count: '', total_project_value: '', description: '', website: '', address: '', phone: '', email: '', specialist_category: '', operational_capacity_mw: '', planned_capacity_mw: '' });
     setCaps([]);
     onCreated();
   };
+
 
   return (
     <Card className="border-border">
@@ -407,9 +480,9 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm text-muted-foreground leading-relaxed">
-          Register as a <strong>turnkey data center builder</strong> or a <strong>specialist</strong> (fire, DCIM/BMS, power,
-          civil, cooling, UPS, switchgear and more). Your ranking is calculated automatically from the depth of experience you
-          provide — more verifiable detail on experience, projects and value ranks you higher.
+          Register as a <strong>turnkey data center builder</strong>, a <strong>specialist</strong> (fire, cooling, power,
+          DCIM, civil, UPS, switchgear and more), or a <strong>data center operator</strong> (showing your operational and
+          planned capacity). Your ranking is calculated automatically from the depth of detail you provide.
         </p>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
@@ -420,14 +493,22 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label className="text-xs font-mono">Provider type</Label>
-                <Select value={type} onValueChange={(v) => { setType(v as 'turnkey' | 'specialist'); setCaps([]); }}>
+                <Select value={type} onValueChange={(v) => { setType(v as ProviderType); setCaps([]); }}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="turnkey">Turnkey data center builder</SelectItem>
-                    <SelectItem value="specialist">Specialist provider</SelectItem>
+                    {PROVIDER_TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
+              {type === 'specialist' && (
+                <div className="space-y-2">
+                  <Label className="text-xs font-mono">Specialist category *</Label>
+                  <Select value={form.specialist_category} onValueChange={(v) => set('specialist_category', v)}>
+                    <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
+                    <SelectContent>{SPECIALIST_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+              )}
               <div className="space-y-2">
                 <Label className="text-xs font-mono">Company name *</Label>
                 <Input value={form.company_name} onChange={(e) => set('company_name', e.target.value)} />
@@ -457,6 +538,32 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                 <div className="space-y-2">
                   <Label className="text-xs font-mono">Value ($)</Label>
                   <Input type="number" value={form.total_project_value} onChange={(e) => set('total_project_value', e.target.value)} placeholder="USD" />
+                </div>
+              </div>
+              {type === 'operator' && (
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Operational capacity (MW)</Label>
+                    <Input type="number" value={form.operational_capacity_mw} onChange={(e) => set('operational_capacity_mw', e.target.value)} placeholder="Live today" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Planned capacity (MW)</Label>
+                    <Input type="number" value={form.planned_capacity_mw} onChange={(e) => set('planned_capacity_mw', e.target.value)} placeholder="Pipeline" />
+                  </div>
+                </div>
+              )}
+              <div className="space-y-2">
+                <Label className="text-xs font-mono">Address</Label>
+                <Input value={form.address} onChange={(e) => set('address', e.target.value)} placeholder="Head office address" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-2">
+                  <Label className="text-xs font-mono">Landline (with country code)</Label>
+                  <Input value={form.phone} onChange={(e) => set('phone', e.target.value)} placeholder="+27 11 000 0000" />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-xs font-mono">Email</Label>
+                  <Input type="email" value={form.email} onChange={(e) => set('email', e.target.value)} placeholder="sales@company.com" />
                 </div>
               </div>
               <div className="space-y-2">

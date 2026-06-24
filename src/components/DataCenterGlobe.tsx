@@ -9,6 +9,16 @@ const BUMP_TEXTURE = 'https://unpkg.com/three-globe@2.31.0/example/img/earth-top
 
 const RADIUS = 2;
 
+export interface ContinentLeader {
+  company_name: string;
+  provider_type: string;
+  country: string | null;
+  address: string | null;
+  phone: string | null;
+  email: string | null;
+  score: number;
+}
+
 function latLngToVec3(lat: number, lng: number, r: number): THREE.Vector3 {
   const phi = (90 - lat) * (Math.PI / 180);
   const theta = (lng + 180) * (Math.PI / 180);
@@ -19,7 +29,7 @@ function latLngToVec3(lat: number, lng: number, r: number): THREE.Vector3 {
   );
 }
 
-function EarthMesh({ autoRotate }: { autoRotate: boolean }) {
+function EarthMesh({ autoRotate, leaders }: { autoRotate: boolean; leaders: Partial<Record<Continent, ContinentLeader>> }) {
   const ref = useRef<THREE.Mesh>(null);
   const [map, bump] = useLoader(THREE.TextureLoader, [EARTH_TEXTURE, BUMP_TEXTURE]);
 
@@ -32,13 +42,19 @@ function EarthMesh({ autoRotate }: { autoRotate: boolean }) {
       <sphereGeometry args={[RADIUS, 64, 64]} />
       <meshStandardMaterial map={map} bumpMap={bump} bumpScale={0.05} metalness={0.1} roughness={0.85} />
       {CONTINENTS.map((c) => (
-        <ContinentMarker key={c} continent={c} />
+        <ContinentMarker key={c} continent={c} leader={leaders[c]} />
       ))}
     </mesh>
   );
 }
 
-function ContinentMarker({ continent }: { continent: Continent }) {
+const TYPE_LABEL: Record<string, string> = {
+  turnkey: 'Turnkey builder',
+  specialist: 'Specialist',
+  operator: 'Operator',
+};
+
+function ContinentMarker({ continent, leader }: { continent: Continent; leader?: ContinentLeader }) {
   const { lat, lng } = CONTINENT_COORDS[continent];
   const pos = useMemo(() => latLngToVec3(lat, lng, RADIUS + 0.02), [lat, lng]);
 
@@ -48,9 +64,27 @@ function ContinentMarker({ continent }: { continent: Continent }) {
         <sphereGeometry args={[0.045, 16, 16]} />
         <meshBasicMaterial color="#38bdf8" />
       </mesh>
-      <Html distanceFactor={8} center occlude>
-        <div className="pointer-events-none select-none whitespace-nowrap rounded-full border border-primary/40 bg-background/85 px-2 py-0.5 text-[10px] font-mono font-semibold text-primary backdrop-blur-sm">
-          {continent}
+      <Html distanceFactor={7} center occlude={false} zIndexRange={[100, 0]}>
+        <div className="pointer-events-none w-48 -translate-y-2 select-none rounded-md border border-primary/40 bg-background/95 px-2.5 py-2 text-left shadow-lg backdrop-blur-sm">
+          <p className="text-[10px] font-mono font-bold tracking-wide text-primary">{continent}</p>
+          {leader ? (
+            <>
+              <p className="mt-0.5 text-[11px] font-semibold leading-tight text-foreground">
+                #1 {leader.company_name}
+              </p>
+              <p className="text-[9px] font-mono uppercase text-muted-foreground">
+                {TYPE_LABEL[leader.provider_type] ?? leader.provider_type}
+                {leader.country ? ` · ${leader.country}` : ''}
+              </p>
+              {leader.address && (
+                <p className="mt-1 text-[9px] leading-snug text-muted-foreground">{leader.address}</p>
+              )}
+              {leader.phone && <p className="text-[9px] font-mono text-foreground/90">☎ {leader.phone}</p>}
+              {leader.email && <p className="truncate text-[9px] font-mono text-primary">✉ {leader.email}</p>}
+            </>
+          ) : (
+            <p className="mt-0.5 text-[9px] text-muted-foreground">No ranked provider yet</p>
+          )}
         </div>
       </Html>
     </group>
@@ -74,16 +108,22 @@ function Fallback() {
   );
 }
 
-export default function DataCenterGlobe({ autoRotate = true }: { autoRotate?: boolean }) {
+export default function DataCenterGlobe({
+  autoRotate = true,
+  leaders = {},
+}: {
+  autoRotate?: boolean;
+  leaders?: Partial<Record<Continent, ContinentLeader>>;
+}) {
   return (
-    <div className="h-[420px] w-full overflow-hidden rounded-lg border border-border bg-[#05070d]">
+    <div className="h-[460px] w-full overflow-hidden rounded-lg border border-border bg-[#05070d]">
       <Canvas camera={{ position: [0, 0, 5.5], fov: 45 }} dpr={[1, 2]}>
         <ambientLight intensity={0.9} />
         <directionalLight position={[5, 3, 5]} intensity={1.1} />
         <Stars radius={50} depth={30} count={1500} factor={3} fade speed={0.5} />
         <Suspense fallback={<Fallback />}>
           <Atmosphere />
-          <EarthMesh autoRotate={autoRotate} />
+          <EarthMesh autoRotate={autoRotate} leaders={leaders} />
         </Suspense>
         <OrbitControls
           enablePan={false}
