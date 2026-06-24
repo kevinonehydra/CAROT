@@ -1041,20 +1041,22 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                   <Input value={form.country} onChange={(e) => set('country', e.target.value)} />
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-3">
-                <div className="space-y-2">
-                  <Label className="text-xs font-mono">Years exp.</Label>
-                  <Input type="number" value={form.years_experience} onChange={(e) => set('years_experience', e.target.value)} />
+              {type !== 'operator' && (
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Years exp.</Label>
+                    <Input type="number" value={form.years_experience} onChange={(e) => set('years_experience', e.target.value)} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Projects</Label>
+                    <Input type="number" value={form.project_count} onChange={(e) => set('project_count', e.target.value)} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Value ($)</Label>
+                    <Input type="number" value={form.total_project_value} onChange={(e) => set('total_project_value', e.target.value)} placeholder="USD" />
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <Label className="text-xs font-mono">Projects</Label>
-                  <Input type="number" value={form.project_count} onChange={(e) => set('project_count', e.target.value)} />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-xs font-mono">Value ($)</Label>
-                  <Input type="number" value={form.total_project_value} onChange={(e) => set('total_project_value', e.target.value)} placeholder="USD" />
-                </div>
-              </div>
+              )}
               {type === 'operator' && (
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
