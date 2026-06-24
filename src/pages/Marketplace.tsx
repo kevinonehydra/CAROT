@@ -333,10 +333,9 @@ export default function Marketplace() {
       const siteNotes = [
         tenantType && `Target operator: ${TENANT_TYPES.find((t) => t.value === tenantType)?.label}`,
         siteResult && `Site suitability: ${siteResult.suitabilityScore}/100 (${siteResult.tenantFitVerdict}, ${siteResult.recommendedRating})`,
-        site.landSize && `Land: ${site.landSize}`,
-        site.powerAvailability && `Power: ${site.powerAvailability}`,
-        site.fiberConnectivity && `Fibre: ${site.fiberConnectivity}`,
-        site.waterAvailability && `Water: ${site.waterAvailability}`,
+        site.landSize && `Land: ${SITE_SECTIONS[0].questions.find((q) => q.key === 'landSize')?.options?.find((o) => o.value === site.landSize)?.label}`,
+        site.powerCapacity && `Power: ${site.powerCapacity} MW`,
+        flaggedHazards.length > 0 && `Flagged: ${flaggedHazards.join('; ')}`,
         site.notes && `Notes: ${site.notes}`,
       ].filter(Boolean).join(' | ');
 
