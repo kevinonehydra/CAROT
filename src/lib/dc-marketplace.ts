@@ -185,3 +185,21 @@ export const SPECIALIST_CATEGORIES = SPECIALIST_CAPABILITIES;
 
 export type SpecialistCategory = SpecialistCapability;
 
+// The three MEP families. An expansion spec that touches all three counts as a
+// "full MEP" upgrade and is surfaced to turnkey builders (first privilege).
+// Anything narrower is a niche upgrade visible only to matching specialists.
+export const MEP_FAMILIES = [
+  'Mechanical (Cooling & HVAC)',
+  'Electrical',
+  'Plumbing & Water',
+] as const;
+
+// Returns true when the chosen scope items cover all three MEP families.
+export function isFullMepScope(scopeItems: string[]): boolean {
+  const selected = new Set(scopeItems);
+  return MEP_FAMILIES.every((fam) => {
+    const group = SPECIALIST_GROUPS.find((g) => g.family === fam);
+    return group ? group.items.some((it) => selected.has(it)) : false;
+  });
+}
+
