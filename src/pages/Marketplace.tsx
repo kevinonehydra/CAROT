@@ -23,7 +23,7 @@ import {
   type CoolingType, type BuildType,
 } from '@/lib/dc-planner';
 import {
-  CONTINENTS, SPECIALIST_CAPABILITIES, TURNKEY_CAPABILITIES, OPERATOR_CAPABILITIES,
+  CONTINENTS, SPECIALIST_CAPABILITIES, SPECIALIST_GROUPS, TURNKEY_CAPABILITIES, OPERATOR_CAPABILITIES,
   PROVIDER_TYPES, SPECIALIST_CATEGORIES, type Continent, type ProviderType,
 } from '@/lib/dc-marketplace';
 import DataCenterGlobe, { type ContinentLeader } from '@/components/DataCenterGlobe';
@@ -947,9 +947,12 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
   const [capSearch, setCapSearch] = useState('');
 
   const capOptions = type === 'turnkey' ? TURNKEY_CAPABILITIES : type === 'operator' ? OPERATOR_CAPABILITIES : SPECIALIST_CAPABILITIES;
-  const filteredCapOptions = capSearch.trim()
-    ? capOptions.filter((c) => c.toLowerCase().includes(capSearch.trim().toLowerCase()))
-    : capOptions;
+  const q = capSearch.trim().toLowerCase();
+  const filteredCapOptions = q ? capOptions.filter((c) => c.toLowerCase().includes(q)) : capOptions;
+  // Grouped view for specialists; non-specialists keep the flat list under one heading.
+  const capGroups = type === 'specialist'
+    ? SPECIALIST_GROUPS.map((g) => ({ family: g.family, items: g.items.filter((c) => !q || c.toLowerCase().includes(q)) })).filter((g) => g.items.length > 0)
+    : [{ family: '', items: filteredCapOptions }];
   const set = (k: string, v: string) => setForm((p) => ({ ...p, [k]: v }));
   const toggleCap = (c: string) => setCaps((prev) => prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]);
 
@@ -1100,17 +1103,27 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                     className="text-xs"
                   />
                 )}
-                <div className="grid grid-cols-1 gap-1.5 max-h-56 overflow-y-auto border border-border rounded-md p-2">
-                  {filteredCapOptions.map((c) => (
-                    <label key={c} className="flex items-center gap-2 text-xs cursor-pointer">
-                      <Checkbox checked={caps.includes(c)} onCheckedChange={() => toggleCap(c)} />
-                      {c}
-                    </label>
+                <div className="grid grid-cols-1 gap-1.5 max-h-64 overflow-y-auto border border-border rounded-md p-2">
+                  {capGroups.map((g) => (
+                    <div key={g.family || 'all'} className="space-y-1.5">
+                      {g.family && (
+                        <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground pt-1.5 pb-0.5 border-b border-border/60">
+                          {g.family}
+                        </p>
+                      )}
+                      {g.items.map((c) => (
+                        <label key={c} className="flex items-center gap-2 text-xs cursor-pointer pl-0.5">
+                          <Checkbox checked={caps.includes(c)} onCheckedChange={() => toggleCap(c)} />
+                          {c}
+                        </label>
+                      ))}
+                    </div>
                   ))}
-                  {filteredCapOptions.length === 0 && (
+                  {capGroups.length === 0 && (
                     <p className="text-[11px] text-muted-foreground py-2 text-center">No component matches "{capSearch}".</p>
                   )}
                 </div>
+
               </div>
 
               <div className="space-y-2">

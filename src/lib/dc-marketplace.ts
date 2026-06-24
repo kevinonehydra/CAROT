@@ -21,98 +21,137 @@ export const CONTINENT_COORDS: Record<Continent, { lat: number; lng: number }> =
   Oceania: { lat: -25, lng: 135 },
 };
 
-// Specialist disciplines — atomic, NOT grouped. A provider can register under
-// one or more. Every component needed to build and fit out a data center is
-// listed individually (from heavy infrastructure down to finishes like tiles
-// and windows) so even a single-trade business can register exactly what it does.
-export const SPECIALIST_CAPABILITIES = [
-  // Civil, structural & building shell
-  'Site clearing & earthworks',
-  'Foundations & piling',
-  'Concrete works',
-  'Structural steel',
-  'Bricklaying & blockwork',
-  'Roofing & waterproofing',
-  'Facade & cladding',
-  'Windows & glazing',
-  'Doors & door hardware',
-  'Steel security doors',
-  'Internal partitions & drywall',
-  'Suspended ceilings',
-  'Raised access flooring',
-  'Floor tiling',
-  'Wall tiling',
-  'Screeding & flooring finishes',
-  'Epoxy & resin floor coating',
-  'Painting & decorating',
-  'Plastering',
-  'Joinery & carpentry',
-  'Insulation works',
-  'Scaffolding & access',
-  'Demolition',
-  'Landscaping & external works',
-  'Fencing & perimeter walls',
-  'Paving & road works',
-  // Power
-  'Medium voltage switchgear',
-  'Low voltage switchgear',
-  'Transformers',
-  'Generator systems',
-  'Fuel storage & management',
-  'UPS systems',
-  'Battery systems',
-  'Power distribution & busbar',
-  'Power distribution units (PDU)',
-  'Automatic transfer switches (ATS)',
-  'Cable management & containment',
-  'Cabling & fibre',
-  'Earthing & lightning protection',
-  'Surge protection',
-  'Solar & renewable power',
-  // Cooling & mechanical
-  'Cooling systems',
-  'Chillers',
-  'CRAC / CRAH units',
-  'Cooling towers',
-  'Ventilation systems',
-  'Air handling units (AHU)',
-  'Ductwork',
-  'Containment (hot/cold aisle)',
-  'Piping & pumps',
-  'Humidity control',
-  'Leak detection systems',
-  // Fire & safety
-  'Fire detection systems',
-  'Fire suppression (gas)',
-  'Sprinkler systems',
-  'Fire stopping & sealing',
-  'Smoke management',
-  'Emergency & exit lighting',
-  // Security & monitoring
-  'CCTV & surveillance',
-  'Access control systems',
-  'Intruder detection',
-  'DCIM / BMS systems',
-  'Environmental monitoring',
-  // IT space & fit-out
-  'IT racks & enclosures',
-  'Rack PDU',
-  'Structured cabling',
-  'Network infrastructure',
-  'Containment & cable trays',
-  'Signage & wayfinding',
-  'Furniture & NOC fit-out',
-  // Lighting & electrical finishes
-  'Internal & external lighting',
-  'Lighting control systems',
-  'Small power & sockets',
-  // Plumbing & water
-  'Plumbing & drainage',
-  'Water treatment',
-  // Commissioning & specialist services
-  'Testing & commissioning',
-  'Cleaning & decontamination',
+// Specialist disciplines grouped by MEP family (Mechanical, Electrical,
+// Plumbing) plus the building/civil and specialist-services families. Every
+// component is still atomic and individually selectable so even a single-trade
+// business can register exactly what it does — the families only organise them.
+export const SPECIALIST_GROUPS = [
+  {
+    family: 'Civil & Structural',
+    items: [
+      'Site clearing & earthworks',
+      'Foundations & piling',
+      'Concrete works',
+      'Structural steel',
+      'Bricklaying & blockwork',
+      'Roofing & waterproofing',
+      'Facade & cladding',
+      'Demolition',
+      'Scaffolding & access',
+      'Landscaping & external works',
+      'Fencing & perimeter walls',
+      'Paving & road works',
+    ],
+  },
+  {
+    family: 'Architectural & Fit-out',
+    items: [
+      'Windows & glazing',
+      'Doors & door hardware',
+      'Steel security doors',
+      'Internal partitions & drywall',
+      'Suspended ceilings',
+      'Raised access flooring',
+      'Floor tiling',
+      'Wall tiling',
+      'Screeding & flooring finishes',
+      'Epoxy & resin floor coating',
+      'Painting & decorating',
+      'Plastering',
+      'Joinery & carpentry',
+      'Insulation works',
+      'Signage & wayfinding',
+      'Furniture & NOC fit-out',
+    ],
+  },
+  {
+    family: 'Mechanical (Cooling & HVAC)',
+    items: [
+      'Cooling systems',
+      'Chillers',
+      'CRAC / CRAH units',
+      'Cooling towers',
+      'Ventilation systems',
+      'Air handling units (AHU)',
+      'Ductwork',
+      'Containment (hot/cold aisle)',
+      'Piping & pumps',
+      'Humidity control',
+      'Leak detection systems',
+    ],
+  },
+  {
+    family: 'Electrical',
+    items: [
+      'Medium voltage switchgear',
+      'Low voltage switchgear',
+      'Transformers',
+      'Generator systems',
+      'Fuel storage & management',
+      'UPS systems',
+      'Battery systems',
+      'Power distribution & busbar',
+      'Power distribution units (PDU)',
+      'Automatic transfer switches (ATS)',
+      'Cable management & containment',
+      'Cabling & fibre',
+      'Earthing & lightning protection',
+      'Surge protection',
+      'Solar & renewable power',
+      'Internal & external lighting',
+      'Lighting control systems',
+      'Small power & sockets',
+    ],
+  },
+  {
+    family: 'Plumbing & Water',
+    items: [
+      'Plumbing & drainage',
+      'Water treatment',
+    ],
+  },
+  {
+    family: 'Fire & Safety',
+    items: [
+      'Fire detection systems',
+      'Fire suppression (gas)',
+      'Sprinkler systems',
+      'Fire stopping & sealing',
+      'Smoke management',
+      'Emergency & exit lighting',
+    ],
+  },
+  {
+    family: 'Security & Monitoring',
+    items: [
+      'CCTV & surveillance',
+      'Access control systems',
+      'Intruder detection',
+      'DCIM / BMS systems',
+      'Environmental monitoring',
+    ],
+  },
+  {
+    family: 'IT Space & Network',
+    items: [
+      'IT racks & enclosures',
+      'Rack PDU',
+      'Structured cabling',
+      'Network infrastructure',
+      'Containment & cable trays',
+    ],
+  },
+  {
+    family: 'Specialist Services',
+    items: [
+      'Testing & commissioning',
+      'Cleaning & decontamination',
+    ],
+  },
 ] as const;
+
+// Flat list derived from the groups — keeps existing consumers working.
+export const SPECIALIST_CAPABILITIES = SPECIALIST_GROUPS.flatMap((g) => g.items);
 
 export type SpecialistCapability = (typeof SPECIALIST_CAPABILITIES)[number];
 
