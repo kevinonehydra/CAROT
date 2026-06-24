@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { Shield, Building2, LogOut } from 'lucide-react';
+import { Shield, Building2, LogOut, Globe2 } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 
 const PortalSelect = () => {
