@@ -303,36 +303,157 @@ export default function Marketplace() {
 
           {/* ---------- SITE SELECTION ---------- */}
           <TabsContent value="site">
-            <Card className="border-border">
-              <CardHeader>
-                <CardTitle className="text-lg font-mono flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-primary" /> Your site &amp; organisation
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  This section is for <strong>organisations looking to build a data center</strong>. Capture your
-                  candidate site here — it is carried into <strong>Plan &amp; Cost</strong> and saved with your plan, so
-                  a turnkey builder can reference real site context when responding to your tender / RFP.
-                </p>
-                <div className="grid md:grid-cols-2 gap-3">
-                  <SiteField label="Organisation name" value={site.orgName} onChange={(v) => setSiteField('orgName', v)} placeholder="e.g. Acme Cloud Ltd" />
-                  <SiteField label="Site location (city / country)" value={site.location} onChange={(v) => setSiteField('location', v)} placeholder="e.g. Nairobi, Kenya" />
-                  <SiteField label="Land size" value={site.landSize} onChange={(v) => setSiteField('landSize', v)} placeholder="e.g. 5 hectares" />
-                  <SiteField label="Power availability" value={site.powerAvailability} onChange={(v) => setSiteField('powerAvailability', v)} placeholder="e.g. 2× 33kV feeds, 20 MW" />
-                  <SiteField label="Fibre connectivity" value={site.fiberConnectivity} onChange={(v) => setSiteField('fiberConnectivity', v)} placeholder="e.g. 3 carriers, diverse routes" />
-                  <SiteField label="Water availability" value={site.waterAvailability} onChange={(v) => setSiteField('waterAvailability', v)} placeholder="e.g. municipal + borehole" />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-xs font-mono">Other site notes</Label>
-                  <Textarea value={site.notes} onChange={(e) => setSiteField('notes', e.target.value)} rows={3} placeholder="Adjacent land use, hazards, grid timelines, planning status…" />
-                </div>
-                <p className="text-[11px] text-muted-foreground">
-                  {siteCaptured ? '✓ Site captured — switch to Plan & Cost to size the build.' : 'Fill in at least your organisation and location.'}
-                </p>
-              </CardContent>
-            </Card>
+            <div className="grid lg:grid-cols-2 gap-6">
+              <Card className="border-border">
+                <CardHeader>
+                  <CardTitle className="text-lg font-mono flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-primary" /> Site &amp; target operator
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    For <strong>organisations looking to build a data center</strong>. Tell us the operator / customer you
+                    want to attract and describe the candidate site. We score suitability against TIA-942-B, flag risks &amp;
+                    disqualifiers, and the captured site is carried into <strong>Plan &amp; Cost</strong> and saved with your plan.
+                  </p>
+
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Operator / customer you want to attract *</Label>
+                    <Select value={tenantType} onValueChange={setTenantType}>
+                      <SelectTrigger><SelectValue placeholder="Select target operator type" /></SelectTrigger>
+                      <SelectContent>
+                        {TENANT_TYPES.map((t) => (
+                          <SelectItem key={t.value} value={t.value}>
+                            <span className="font-medium">{t.label}</span>
+                            <span className="text-muted-foreground"> — {t.desc}</span>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="grid md:grid-cols-2 gap-3">
+                    <SiteField label="Organisation name" value={site.orgName} onChange={(v) => setSiteField('orgName', v)} placeholder="e.g. Acme Cloud Ltd" />
+                    <SiteField label="Site location (city / country) *" value={site.location} onChange={(v) => setSiteField('location', v)} placeholder="e.g. Nairobi, Kenya" />
+                    <SiteField label="Land size" value={site.landSize} onChange={(v) => setSiteField('landSize', v)} placeholder="e.g. 5 hectares" />
+                    <SiteField label="Power availability" value={site.powerAvailability} onChange={(v) => setSiteField('powerAvailability', v)} placeholder="e.g. 2× 33kV feeds, 20 MW" />
+                    <SiteField label="Fibre connectivity" value={site.fiberConnectivity} onChange={(v) => setSiteField('fiberConnectivity', v)} placeholder="e.g. 3 carriers, diverse routes" />
+                    <SiteField label="Water availability" value={site.waterAvailability} onChange={(v) => setSiteField('waterAvailability', v)} placeholder="e.g. municipal + borehole" />
+                    <SiteField label="Flood zone status" value={site.floodZone} onChange={(v) => setSiteField('floodZone', v)} placeholder="e.g. outside 100-yr flood plain" />
+                    <SiteField label="Seismic profile" value={site.seismic} onChange={(v) => setSiteField('seismic', v)} placeholder="e.g. low seismic zone" />
+                  </div>
+                  <SiteField label="Distance to nearest airport" value={site.airportProximity} onChange={(v) => setSiteField('airportProximity', v)} placeholder="e.g. 12 km, not in flight path" />
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Nearby hazards / adjacent land use</Label>
+                    <Textarea value={site.nearbyHazards} onChange={(e) => setSiteField('nearbyHazards', e.target.value)} rows={3} placeholder="e.g. fuel station 50m east, residential to the north, highway 200m away" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Other site notes</Label>
+                    <Textarea value={site.notes} onChange={(e) => setSiteField('notes', e.target.value)} rows={2} placeholder="Grid timelines, planning status, anything else relevant" />
+                  </div>
+
+                  <Button onClick={evaluateSite} disabled={siteLoading} className="w-full gap-2 font-mono">
+                    {siteLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                    {siteLoading ? 'Evaluating site…' : 'Evaluate site & risks'}
+                  </Button>
+                  <p className="text-[11px] text-muted-foreground">
+                    {siteCaptured ? '✓ Site captured — it will be referenced in Plan & Cost.' : 'Captured site details flow into Plan & Cost.'}
+                  </p>
+                </CardContent>
+              </Card>
+
+              <div className="space-y-4">
+                {!siteResult && !siteLoading && (
+                  <Card className="border-dashed border-border h-full flex items-center justify-center min-h-[300px]">
+                    <CardContent className="text-center text-muted-foreground text-sm py-10">
+                      <MapPin className="w-8 h-8 mx-auto mb-3 opacity-40" />
+                      Your suitability report and risks will appear here.
+                    </CardContent>
+                  </Card>
+                )}
+                {siteLoading && (
+                  <Card className="border-border h-full flex items-center justify-center min-h-[300px]">
+                    <CardContent className="text-center py-10">
+                      <Loader2 className="w-8 h-8 mx-auto mb-3 animate-spin text-primary" />
+                      <p className="text-sm text-muted-foreground font-mono">Analysing against TIA-942-B…</p>
+                    </CardContent>
+                  </Card>
+                )}
+                {siteResult && (
+                  <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
+                    <Card className="border-border">
+                      <CardContent className="pt-6">
+                        <div className="flex items-center justify-between mb-4">
+                          <div>
+                            <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Suitability Score</p>
+                            <p className="text-4xl font-mono font-bold text-foreground">{siteResult.suitabilityScore}<span className="text-lg text-muted-foreground">/100</span></p>
+                          </div>
+                          <div className="text-right space-y-2">
+                            <Badge className={`font-mono ${verdictColor(siteResult.tenantFitVerdict)}`} variant="outline">{siteResult.tenantFitVerdict}</Badge>
+                            <p className="text-xs font-mono text-primary">{siteResult.recommendedRating}</p>
+                          </div>
+                        </div>
+                        <p className="text-sm text-foreground/90 leading-relaxed">{siteResult.verdictSummary}</p>
+                      </CardContent>
+                    </Card>
+
+                    {siteResult.disqualifiers?.length > 0 && (
+                      <Card className="border-destructive/30">
+                        <CardHeader className="pb-2">
+                          <CardTitle className="text-sm font-mono flex items-center gap-2 text-destructive">
+                            <AlertTriangle className="w-4 h-4" /> Red Flags &amp; Risks
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                          {siteResult.disqualifiers.map((d, i) => (
+                            <div key={i} className="border-l-2 border-destructive/50 pl-3">
+                              <p className="text-sm font-medium text-foreground">{d.issue}</p>
+                              <p className="text-xs text-muted-foreground mt-0.5">{d.impact}</p>
+                              {d.standard && <p className="text-[10px] font-mono text-primary mt-1">{d.standard}</p>}
+                            </div>
+                          ))}
+                        </CardContent>
+                      </Card>
+                    )}
+
+                    {siteResult.strengths?.length > 0 && (
+                      <Card className="border-border">
+                        <CardHeader className="pb-2">
+                          <CardTitle className="text-sm font-mono flex items-center gap-2 text-emerald-400">
+                            <CheckCircle2 className="w-4 h-4" /> Strengths
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <ul className="space-y-1.5">
+                            {siteResult.strengths.map((s, i) => (
+                              <li key={i} className="text-sm text-foreground/90 flex gap-2"><span className="text-emerald-400">•</span>{s}</li>
+                            ))}
+                          </ul>
+                        </CardContent>
+                      </Card>
+                    )}
+
+                    {siteResult.recommendations?.length > 0 && (
+                      <Card className="border-border">
+                        <CardHeader className="pb-2">
+                          <CardTitle className="text-sm font-mono">Recommendations</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                          {siteResult.recommendations.map((r, i) => (
+                            <div key={i} className="flex items-start gap-2">
+                              <Badge variant="outline" className={`text-[9px] font-mono shrink-0 ${priorityColor(r.priority)}`}>{r.priority}</Badge>
+                              <p className="text-sm text-foreground/90">{r.action}</p>
+                            </div>
+                          ))}
+                        </CardContent>
+                      </Card>
+                    )}
+                  </motion.div>
+                )}
+              </div>
+            </div>
           </TabsContent>
+
 
 
           {/* ---------- PLANNER ---------- */}
