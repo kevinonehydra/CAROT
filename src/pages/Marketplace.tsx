@@ -824,7 +824,7 @@ export default function Marketplace() {
 
           {/* ---------- EXPANSION SPECS ---------- */}
           <TabsContent value="expand">
-            <ExpansionSpecs userId={user?.id} providers={providers} />
+            <ExpansionSpecs userId={user?.id} />
           </TabsContent>
 
 
@@ -1175,7 +1175,7 @@ interface ExpansionSpec {
   created_at: string;
 }
 
-function ExpansionSpecs({ userId, providers }: { userId?: string; providers: Provider[] }) {
+function ExpansionSpecs({ userId }: { userId?: string }) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
