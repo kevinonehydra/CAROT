@@ -1448,6 +1448,13 @@ function ExpansionSpecs({ userId }: { userId?: string }) {
                       {s.contact_email && <a href={`mailto:${s.contact_email}`} className="text-primary">✉ {s.contact_email}</a>}
                       {s.contact_phone && <span>☎ {s.contact_phone}</span>}
                     </div>
+                    {s.document_path && (
+                      <SpecDocument
+                        path={s.document_path}
+                        name={s.document_name}
+                        canDownload={subscribed || s.created_by === userId}
+                      />
+                    )}
                   </div>
                   {s.created_by === userId && (
                     <Button variant="ghost" size="sm" className="gap-1 text-destructive shrink-0" onClick={() => remove(s.id)}>
