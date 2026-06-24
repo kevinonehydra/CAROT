@@ -665,15 +665,13 @@ export default function Marketplace() {
                     <Input type="number" value={totalLoad} onChange={(e) => onTotalLoad(e.target.value)} placeholder="e.g. 1000 (= 1 MW)" />
                     <p className="text-[10px] text-muted-foreground">Total IT load = kW per rack × number of racks. Edit any two and the third updates automatically.</p>
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-2">
-                      <Label className="text-xs font-mono">kW per rack</Label>
-                      <Input type="number" value={kwPerRack} onChange={(e) => onKwPerRack(e.target.value)} placeholder="e.g. 10" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="text-xs font-mono">Number of racks</Label>
-                      <Input type="number" value={rackCount} onChange={(e) => onRackCount(e.target.value)} placeholder="e.g. 100" />
-                    </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Number of racks</Label>
+                    <Input type="number" value={rackCount} onChange={(e) => onRackCount(e.target.value)} placeholder="e.g. 100" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">kW per rack</Label>
+                    <Input type="number" value={kwPerRack} onChange={(e) => onKwPerRack(e.target.value)} placeholder="e.g. 10" />
                   </div>
                   {liveMw > 0 && (
                     <p className="text-[11px] font-mono text-primary">= {liveMw.toFixed(2)} MW total IT load</p>
