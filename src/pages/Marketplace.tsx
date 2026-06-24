@@ -1380,6 +1380,26 @@ function ExpansionSpecs({ userId }: { userId?: string }) {
                     <Input value={form.contact_phone} onChange={(e) => set('contact_phone', e.target.value)} placeholder="+27 11 000 0000" />
                   </div>
                 </div>
+
+                <div className="space-y-2">
+                  <Label className="text-xs font-mono">Specification document</Label>
+                  <p className="text-[11px] text-muted-foreground">
+                    Attach the full specification (PDF or image). It will be previewed faintly to providers — only subscribers can download the usable file.
+                  </p>
+                  <label className="flex items-center gap-2 rounded-md border border-dashed border-border px-3 py-3 text-xs font-mono cursor-pointer hover:border-primary/40 transition-colors">
+                    <Upload className="w-4 h-4 text-primary" />
+                    <span className="truncate">{docFile ? docFile.name : 'Choose a PDF or image…'}</span>
+                    <input
+                      type="file"
+                      accept="application/pdf,image/*"
+                      className="hidden"
+                      onChange={(e) => setDocFile(e.target.files?.[0] ?? null)}
+                    />
+                  </label>
+                  {docFile && (
+                    <button type="button" className="text-[10px] font-mono text-destructive" onClick={() => setDocFile(null)}>Remove file</button>
+                  )}
+                </div>
               </div>
               <DialogFooter>
                 <Button onClick={submit} disabled={saving} className="gap-2 font-mono">
