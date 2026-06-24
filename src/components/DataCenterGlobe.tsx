@@ -3,16 +3,12 @@ import { Canvas, useFrame, useLoader } from '@react-three/fiber';
 import { OrbitControls, Html, Stars } from '@react-three/drei';
 import * as THREE from 'three';
 import { CONTINENTS, CONTINENT_COORDS, type Continent } from '@/lib/dc-marketplace';
-import { Sun, Moon } from 'lucide-react';
 
 const DAY_TEXTURE = 'https://unpkg.com/three-globe@2.31.0/example/img/earth-blue-marble.jpg';
-const NIGHT_TEXTURE = 'https://unpkg.com/three-globe@2.31.0/example/img/earth-night.jpg';
 const BUMP_TEXTURE = 'https://unpkg.com/three-globe@2.31.0/example/img/earth-topology.png';
 const SPEC_TEXTURE = 'https://unpkg.com/three-globe@2.31.0/example/img/earth-water.png';
 
 const RADIUS = 2;
-
-type Mode = 'day' | 'night';
 
 export interface ContinentLeader {
   company_name: string;
@@ -21,6 +17,7 @@ export interface ContinentLeader {
   address: string | null;
   phone: string | null;
   email: string | null;
+  specialist_category?: string | null;
   score: number;
 }
 
@@ -37,43 +34,31 @@ function latLngToVec3(lat: number, lng: number, r: number): THREE.Vector3 {
 function EarthMesh({
   autoRotate,
   leaders,
-  mode,
   selected,
   setSelected,
 }: {
   autoRotate: boolean;
   leaders: Partial<Record<Continent, ContinentLeader>>;
-  mode: Mode;
   selected: Continent | null;
   setSelected: (c: Continent | null) => void;
 }) {
   const ref = useRef<THREE.Mesh>(null);
-  const [day, night, bump, spec] = useLoader(THREE.TextureLoader, [
-    DAY_TEXTURE,
-    NIGHT_TEXTURE,
-    BUMP_TEXTURE,
-    SPEC_TEXTURE,
-  ]);
+  const [day, bump, spec] = useLoader(THREE.TextureLoader, [DAY_TEXTURE, BUMP_TEXTURE, SPEC_TEXTURE]);
 
   useFrame((_, delta) => {
     if (autoRotate && !selected && ref.current) ref.current.rotation.y += delta * 0.05;
   });
 
-  const isNight = mode === 'night';
-
   return (
     <mesh ref={ref}>
       <sphereGeometry args={[RADIUS, 96, 96]} />
       <meshStandardMaterial
-        map={isNight ? night : day}
+        map={day}
         bumpMap={bump}
         bumpScale={0.06}
         metalnessMap={spec}
-        metalness={isNight ? 0.2 : 0.35}
-        roughness={isNight ? 0.95 : 0.7}
-        emissiveMap={isNight ? night : undefined}
-        emissive={isNight ? new THREE.Color('#ffd27f') : new THREE.Color('#000000')}
-        emissiveIntensity={isNight ? 1.1 : 0}
+        metalness={0.35}
+        roughness={0.7}
       />
       {CONTINENTS.map((c) => (
         <ContinentMarker
@@ -116,6 +101,9 @@ function ContinentMarker({
     }
   });
 
+  // Dim markers with no provider in the current filter.
+  const hasLeader = !!leader;
+
   return (
     <group position={pos}>
       <mesh
@@ -124,11 +112,11 @@ function ContinentMarker({
         onPointerOut={() => { document.body.style.cursor = 'auto'; }}
       >
         <sphereGeometry args={[open ? 0.06 : 0.045, 16, 16]} />
-        <meshBasicMaterial color={open ? '#bae6fd' : '#38bdf8'} />
+        <meshBasicMaterial color={open ? '#bae6fd' : hasLeader ? '#38bdf8' : '#475569'} />
       </mesh>
       <mesh ref={ring}>
         <sphereGeometry args={[0.07, 16, 16]} />
-        <meshBasicMaterial color="#38bdf8" transparent opacity={open ? 0.3 : 0.18} />
+        <meshBasicMaterial color="#38bdf8" transparent opacity={hasLeader ? (open ? 0.3 : 0.18) : 0.06} />
       </mesh>
       {open && (
         <Html distanceFactor={7} center occlude={false} zIndexRange={[200, 0]}>
@@ -143,6 +131,9 @@ function ContinentMarker({
                   {TYPE_LABEL[leader.provider_type] ?? leader.provider_type}
                   {leader.country ? ` · ${leader.country}` : ''}
                 </p>
+                {leader.specialist_category && (
+                  <p className="text-[9px] font-mono text-primary">{leader.specialist_category}</p>
+                )}
                 {leader.address && (
                   <p className="mt-1 text-[9px] leading-snug text-muted-foreground">{leader.address}</p>
                 )}
@@ -150,7 +141,7 @@ function ContinentMarker({
                 {leader.email && <p className="truncate text-[9px] font-mono text-primary">✉ {leader.email}</p>}
               </>
             ) : (
-              <p className="mt-0.5 text-[9px] text-muted-foreground">No ranked provider yet</p>
+              <p className="mt-0.5 text-[9px] text-muted-foreground">No match in this continent</p>
             )}
           </div>
         </Html>
@@ -159,8 +150,8 @@ function ContinentMarker({
   );
 }
 
-function Atmosphere({ mode }: { mode: Mode }) {
-  const color = mode === 'night' ? '#1d4ed8' : '#3b9eff';
+function Atmosphere() {
+  const color = '#3b9eff';
   return (
     <>
       <mesh>
@@ -190,36 +181,23 @@ export default function DataCenterGlobe({
   autoRotate?: boolean;
   leaders?: Partial<Record<Continent, ContinentLeader>>;
 }) {
-  const [mode, setMode] = useState<Mode>('day');
   const [selected, setSelected] = useState<Continent | null>(null);
-  const isNight = mode === 'night';
 
   return (
     <div className="relative h-[460px] w-full overflow-hidden rounded-xl border border-border bg-gradient-to-b from-[#020409] to-[#080d18]">
-      {/* Day / Night toggle */}
-      <button
-        type="button"
-        onClick={() => setMode(isNight ? 'day' : 'night')}
-        className="absolute right-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-border bg-background/80 px-3 py-1.5 text-[10px] font-mono font-semibold text-foreground shadow-lg backdrop-blur-md transition-colors hover:bg-background"
-      >
-        {isNight ? <Moon className="h-3.5 w-3.5 text-sky-300" /> : <Sun className="h-3.5 w-3.5 text-amber-400" />}
-        {isNight ? 'Night' : 'Day'}
-      </button>
-
       <Canvas
         camera={{ position: [0, 0, 5.5], fov: 45 }}
         dpr={[1, 2]}
         onPointerMissed={() => setSelected(null)}
       >
-        <ambientLight intensity={isNight ? 0.25 : 0.85} />
-        <directionalLight position={[5, 3, 5]} intensity={isNight ? 0.6 : 1.3} color={isNight ? '#9fc7ff' : '#ffffff'} />
+        <ambientLight intensity={0.85} />
+        <directionalLight position={[5, 3, 5]} intensity={1.3} color="#ffffff" />
         <Stars radius={60} depth={40} count={2200} factor={3.5} fade speed={0.4} />
         <Suspense fallback={<Fallback />}>
-          <Atmosphere mode={mode} />
+          <Atmosphere />
           <EarthMesh
             autoRotate={autoRotate}
             leaders={leaders}
-            mode={mode}
             selected={selected}
             setSelected={setSelected}
           />

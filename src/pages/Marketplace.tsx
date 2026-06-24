@@ -125,22 +125,27 @@ export default function Marketplace() {
     .filter((p) => filterType === 'all' || p.provider_type === filterType)
     .filter((p) => filterType !== 'specialist' || filterCategory === 'all' || p.specialist_category === filterCategory);
 
-  // #1 ranked company per continent (for the globe markers).
-  const leaders = providers.reduce((acc, p) => {
-    const c = p.continent as Continent;
-    if (!acc[c] || p.score > acc[c]!.score) {
-      acc[c] = {
-        company_name: p.company_name,
-        provider_type: p.provider_type,
-        country: p.country,
-        address: p.address,
-        phone: p.phone,
-        email: p.email,
-        score: p.score,
-      };
-    }
-    return acc;
-  }, {} as Partial<Record<Continent, ContinentLeader>>);
+  // #1 ranked company per continent for the globe — respects the current type/category filter
+  // (but not the continent filter, since the globe always shows every continent).
+  const leaders = providers
+    .filter((p) => filterType === 'all' || p.provider_type === filterType)
+    .filter((p) => filterType !== 'specialist' || filterCategory === 'all' || p.specialist_category === filterCategory)
+    .reduce((acc, p) => {
+      const c = p.continent as Continent;
+      if (!acc[c] || p.score > acc[c]!.score) {
+        acc[c] = {
+          company_name: p.company_name,
+          provider_type: p.provider_type,
+          country: p.country,
+          address: p.address,
+          phone: p.phone,
+          email: p.email,
+          specialist_category: p.specialist_category,
+          score: p.score,
+        };
+      }
+      return acc;
+    }, {} as Partial<Record<Continent, ContinentLeader>>);
 
   return (
     <div className="min-h-screen bg-background bg-grid">
@@ -315,7 +320,7 @@ export default function Marketplace() {
           <TabsContent value="find" className="space-y-6">
             <DataCenterGlobe leaders={leaders} />
             <p className="text-[11px] text-muted-foreground font-mono -mt-2">
-              Click any marker on the globe to reveal that continent’s #1 ranked company — address, landline and email.
+              Click a marker to reveal that continent’s #1 company for your current filter — address, landline and email.
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <Select value={filterContinent} onValueChange={setFilterContinent}>
