@@ -45,3 +45,36 @@ export const TURNKEY_CAPABILITIES = [
   'Project management',
   'Commissioning & handover',
 ] as const;
+
+// Operators own/run data centers and commission builders via tender/RFP.
+export const OPERATOR_CAPABILITIES = [
+  'Colocation services',
+  'Hyperscale capacity',
+  'Edge data centers',
+  'Cloud & managed services',
+] as const;
+
+// Provider classes.
+export const PROVIDER_TYPES = [
+  { value: 'turnkey', label: 'Turnkey data center builder' },
+  { value: 'specialist', label: 'Specialist provider' },
+  { value: 'operator', label: 'Data center operator' },
+] as const;
+
+export type ProviderType = (typeof PROVIDER_TYPES)[number]['value'];
+
+// Clean, filterable specialist categories (so the directory isn't cluttered).
+export const SPECIALIST_CATEGORIES = [
+  'Fire & safety systems',
+  'Cooling & ventilation',
+  'Cooling, UPS & DCIM',
+  'Power, UPS & switchgear',
+  'DCIM, power distribution & busbar',
+  'Cabling, fibre & busbar',
+  'Cabling, fibre & lighting',
+  'Civil & construction',
+  'Earthing & lightning protection',
+  'IT racks & rack PDU',
+] as const;
+
+export type SpecialistCategory = (typeof SPECIALIST_CATEGORIES)[number];
