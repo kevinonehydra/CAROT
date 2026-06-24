@@ -822,6 +822,15 @@ export default function Marketplace() {
           </TabsContent>
 
 
+          {/* ---------- EXPANSION SPECS ---------- */}
+          <TabsContent value="expand">
+            <ExpansionSpecs userId={user?.id} providers={providers} />
+          </TabsContent>
+
+
+
+
+
           {/* ---------- FIND PARTNERS ---------- */}
           <TabsContent value="find" className="space-y-6">
             <DataCenterGlobe leaders={leaders} />
