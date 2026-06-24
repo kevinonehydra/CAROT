@@ -195,12 +195,15 @@ export default function Marketplace() {
     if (user) {
       setSavingLead(true);
       const siteNotes = [
+        tenantType && `Target operator: ${TENANT_TYPES.find((t) => t.value === tenantType)?.label}`,
+        siteResult && `Site suitability: ${siteResult.suitabilityScore}/100 (${siteResult.tenantFitVerdict}, ${siteResult.recommendedRating})`,
         site.landSize && `Land: ${site.landSize}`,
         site.powerAvailability && `Power: ${site.powerAvailability}`,
         site.fiberConnectivity && `Fibre: ${site.fiberConnectivity}`,
         site.waterAvailability && `Water: ${site.waterAvailability}`,
         site.notes && `Notes: ${site.notes}`,
       ].filter(Boolean).join(' | ');
+
       const { error } = await supabase.from('dc_planner_leads').insert({
         user_id: user.id,
         project_name: site.orgName.trim() || null,
