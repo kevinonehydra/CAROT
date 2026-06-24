@@ -320,7 +320,7 @@ export default function Marketplace() {
           <TabsContent value="find" className="space-y-6">
             <DataCenterGlobe leaders={leaders} />
             <p className="text-[11px] text-muted-foreground font-mono -mt-2">
-              Click any marker on the globe to reveal that continent’s #1 ranked company — address, landline and email.
+              Click a marker to reveal that continent’s #1 company for your current filter — address, landline and email.
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <Select value={filterContinent} onValueChange={setFilterContinent}>
