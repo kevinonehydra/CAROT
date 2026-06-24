@@ -58,6 +58,134 @@ const TENANT_TYPES = [
   { value: 'sovereign', label: 'Sovereign / Government', desc: 'Data residency, max security' },
 ];
 
+// Structured site-selection questionnaire. Owners answer guided questions
+// (mostly yes/no) instead of free-typing every hazard. Each question maps to a
+// TIA-942-B Annex E site rule. For yes/no questions, `riskAnswer` marks which
+// answer is the red flag so we can summarise hazards for the AI advisor.
+type SiteQType = 'text' | 'yesno' | 'select';
+interface SiteQuestion {
+  key: string;
+  label: string;
+  type: SiteQType;
+  placeholder?: string;
+  options?: { value: string; label: string }[];
+  riskAnswer?: 'yes' | 'no';
+  required?: boolean;
+}
+interface SiteSectionDef {
+  title: string;
+  blurb: string;
+  questions: SiteQuestion[];
+}
+
+const SITE_SECTIONS: SiteSectionDef[] = [
+  {
+    title: '1 · Organisation & site basics',
+    blurb: 'Who is building, and where.',
+    questions: [
+      { key: 'orgName', label: 'Organisation name', type: 'text', placeholder: 'e.g. Acme Cloud Ltd' },
+      { key: 'location', label: 'Site location (city / country) *', type: 'text', placeholder: 'e.g. Nairobi, Kenya', required: true },
+      {
+        key: 'landSize', label: 'Available land size', type: 'select', options: [
+          { value: 'under-1ha', label: 'Under 1 hectare' },
+          { value: '1-3ha', label: '1 – 3 hectares' },
+          { value: '3-10ha', label: '3 – 10 hectares' },
+          { value: 'over-10ha', label: 'Over 10 hectares' },
+        ],
+      },
+      { key: 'landSecured', label: 'Is the land secured (owned or under option)?', type: 'yesno', riskAnswer: 'no' },
+      { key: 'zoning', label: 'Is the land zoned / permitted for data-centre use?', type: 'yesno', riskAnswer: 'no' },
+      { key: 'environmentalPermit', label: 'Is an environmental / construction permit in place or feasible?', type: 'yesno', riskAnswer: 'no' },
+    ],
+  },
+  {
+    title: '2 · Power, connectivity & utilities',
+    blurb: 'The lifelines of the facility.',
+    questions: [
+      {
+        key: 'powerFeeds', label: 'Utility power feeds available', type: 'select', options: [
+          { value: 'none', label: 'No grid power yet' },
+          { value: 'single', label: 'Single feed' },
+          { value: 'dual-feed', label: 'Dual feed (one substation)' },
+          { value: 'dual-substation', label: 'Dual feed from two substations' },
+        ],
+      },
+      { key: 'powerCapacity', label: 'Power capacity available (MW)', type: 'text', placeholder: 'e.g. 20' },
+      {
+        key: 'gridTimeline', label: 'When can grid power be delivered?', type: 'select', options: [
+          { value: 'now', label: 'Available now' },
+          { value: 'under-12', label: 'Within 12 months' },
+          { value: '12-24', label: '12 – 24 months' },
+          { value: 'over-24', label: 'More than 24 months' },
+          { value: 'unknown', label: 'Unknown' },
+        ],
+      },
+      { key: 'onsiteGeneration', label: 'Is on-site / backup generation feasible (space & fuel access)?', type: 'yesno', riskAnswer: 'no' },
+      {
+        key: 'fiberCarriers', label: 'Fibre carriers reaching the site', type: 'select', options: [
+          { value: '0', label: 'None' },
+          { value: '1', label: '1 carrier' },
+          { value: '2', label: '2 carriers' },
+          { value: '3plus', label: '3 or more carriers' },
+        ],
+      },
+      { key: 'fiberDiverse', label: 'Are physically diverse fibre routes available?', type: 'yesno', riskAnswer: 'no' },
+      {
+        key: 'waterSource', label: 'Water source for cooling', type: 'select', options: [
+          { value: 'none', label: 'No reliable source' },
+          { value: 'municipal', label: 'Municipal supply' },
+          { value: 'borehole', label: 'Borehole / well' },
+          { value: 'both', label: 'Municipal + borehole' },
+        ],
+      },
+      { key: 'roadAccess', label: 'Is there suitable heavy-vehicle road access?', type: 'yesno', riskAnswer: 'no' },
+    ],
+  },
+  {
+    title: '3 · Hazard & proximity screening (TIA-942 Annex E)',
+    blurb: 'A "Yes" here is usually a red flag. Answer honestly — these can disqualify a site.',
+    questions: [
+      { key: 'floodPlain', label: 'Is the site within a 100-year flood plain?', type: 'yesno', riskAnswer: 'yes' },
+      { key: 'earthquakeFault', label: 'Is the site near a known earthquake fault?', type: 'yesno', riskAnswer: 'yes' },
+      { key: 'landslide', label: 'Is it on a hillside with landslide / slide risk?', type: 'yesno', riskAnswer: 'yes' },
+      { key: 'damDownstream', label: 'Is it downstream from a dam or elevated water tower?', type: 'yesno', riskAnswer: 'yes' },
+      { key: 'airportFlightPath', label: 'Is it in the direct flight path of an airport?', type: 'yesno', riskAnswer: 'yes' },
+      { key: 'chemicalPlant', label: 'Chemical plant, landfill, river or coastline within 0.4 km?', type: 'yesno', riskAnswer: 'yes' },
+      { key: 'militaryBase', label: 'Military base within 0.8 km?', type: 'yesno', riskAnswer: 'yes' },
+      { key: 'nuclearPlant', label: 'Nuclear, munitions or defense plant within 1.6 km?', type: 'yesno', riskAnswer: 'yes' },
+      { key: 'embassy', label: 'Adjacent to a foreign embassy?', type: 'yesno', riskAnswer: 'yes' },
+      { key: 'fuelStation', label: 'Fuel station / fuel storage immediately adjacent?', type: 'yesno', riskAnswer: 'yes' },
+      { key: 'parkingGarage', label: 'In close proximity to a parking garage?', type: 'yesno', riskAnswer: 'yes' },
+      { key: 'highwayRail', label: 'Major highway or rail line immediately adjacent (spill / derailment)?', type: 'yesno', riskAnswer: 'yes' },
+    ],
+  },
+  {
+    title: '4 · Environmental & siting',
+    blurb: 'Conditions that affect cooling efficiency and equipment safety.',
+    questions: [
+      {
+        key: 'elevation', label: 'Site elevation', type: 'select', options: [
+          { value: 'below-3050', label: 'Below 3,050 m (good for cooling)' },
+          { value: 'above-3050', label: 'Above 3,050 m (cooling penalty)' },
+        ],
+      },
+      { key: 'basement', label: 'Will any critical equipment sit in a basement level?', type: 'yesno', riskAnswer: 'yes' },
+    ],
+  },
+];
+
+const SITE_INITIAL: Record<string, string> = SITE_SECTIONS
+  .flatMap((s) => s.questions)
+  .reduce((acc, q) => ({ ...acc, [q.key]: '' }), { notes: '' } as Record<string, string>);
+
+const QUESTION_LABELS: Record<string, string> = SITE_SECTIONS
+  .flatMap((s) => s.questions)
+  .reduce((acc, q) => ({ ...acc, [q.key]: q.label }), {} as Record<string, string>);
+
+const RISK_QUESTIONS = SITE_SECTIONS
+  .flatMap((s) => s.questions)
+  .filter((q) => q.type === 'yesno' && q.riskAnswer);
+
 interface SiteResult {
   suitabilityScore: number;
   tenantFitVerdict: string;
@@ -112,13 +240,11 @@ export default function Marketplace() {
 
   // ----- Site selection state (organisation looking to build) -----
   const [tenantType, setTenantType] = useState('');
-  const [site, setSite] = useState({
-    orgName: '', location: '', landSize: '', powerAvailability: '',
-    fiberConnectivity: '', waterAvailability: '', floodZone: '', seismic: '',
-    airportProximity: '', nearbyHazards: '', notes: '',
-  });
-  const setSiteField = (k: keyof typeof site, v: string) => setSite((p) => ({ ...p, [k]: v }));
-  const siteCaptured = !!(site.orgName.trim() || site.location.trim());
+  const [site, setSite] = useState<Record<string, string>>(SITE_INITIAL);
+  const setSiteField = (k: string, v: string) => setSite((p) => ({ ...p, [k]: v }));
+  const siteCaptured = !!(site.orgName?.trim() || site.location?.trim());
+  // Hazards flagged by the questionnaire (risk answers chosen).
+  const flaggedHazards = RISK_QUESTIONS.filter((q) => site[q.key] === q.riskAnswer).map((q) => q.label);
   const [siteLoading, setSiteLoading] = useState(false);
   const [siteResult, setSiteResult] = useState<SiteResult | null>(null);
 
@@ -128,15 +254,25 @@ export default function Marketplace() {
     setSiteLoading(true);
     setSiteResult(null);
     try {
+      // Build a readable, structured answer set for the AI advisor.
+      const answers: Record<string, string> = {};
+      for (const sec of SITE_SECTIONS) {
+        for (const q of sec.questions) {
+          const v = site[q.key];
+          if (!v) continue;
+          if (q.type === 'select') answers[q.label] = q.options?.find((o) => o.value === v)?.label || v;
+          else answers[q.label] = v === 'yes' ? 'Yes' : v === 'no' ? 'No' : v;
+        }
+      }
       const { data, error } = await supabase.functions.invoke('site-advisor', {
         body: {
           tenantType,
           site: {
-            location: site.location, landSize: site.landSize,
-            powerAvailability: site.powerAvailability, fiberConnectivity: site.fiberConnectivity,
-            waterAvailability: site.waterAvailability, floodZone: site.floodZone,
-            seismic: site.seismic, airportProximity: site.airportProximity,
-            nearbyHazards: site.nearbyHazards, notes: site.notes,
+            location: site.location,
+            answers,
+            flaggedHazards,
+            nearbyHazards: flaggedHazards.join('; '),
+            notes: site.notes,
           },
         },
       });
@@ -197,10 +333,9 @@ export default function Marketplace() {
       const siteNotes = [
         tenantType && `Target operator: ${TENANT_TYPES.find((t) => t.value === tenantType)?.label}`,
         siteResult && `Site suitability: ${siteResult.suitabilityScore}/100 (${siteResult.tenantFitVerdict}, ${siteResult.recommendedRating})`,
-        site.landSize && `Land: ${site.landSize}`,
-        site.powerAvailability && `Power: ${site.powerAvailability}`,
-        site.fiberConnectivity && `Fibre: ${site.fiberConnectivity}`,
-        site.waterAvailability && `Water: ${site.waterAvailability}`,
+        site.landSize && `Land: ${SITE_SECTIONS[0].questions.find((q) => q.key === 'landSize')?.options?.find((o) => o.value === site.landSize)?.label}`,
+        site.powerCapacity && `Power: ${site.powerCapacity} MW`,
+        flaggedHazards.length > 0 && `Flagged: ${flaggedHazards.join('; ')}`,
         site.notes && `Notes: ${site.notes}`,
       ].filter(Boolean).join(' | ');
 
@@ -335,25 +470,67 @@ export default function Marketplace() {
                     </Select>
                   </div>
 
-                  <div className="grid md:grid-cols-2 gap-3">
-                    <SiteField label="Organisation name" value={site.orgName} onChange={(v) => setSiteField('orgName', v)} placeholder="e.g. Acme Cloud Ltd" />
-                    <SiteField label="Site location (city / country) *" value={site.location} onChange={(v) => setSiteField('location', v)} placeholder="e.g. Nairobi, Kenya" />
-                    <SiteField label="Land size" value={site.landSize} onChange={(v) => setSiteField('landSize', v)} placeholder="e.g. 5 hectares" />
-                    <SiteField label="Power availability" value={site.powerAvailability} onChange={(v) => setSiteField('powerAvailability', v)} placeholder="e.g. 2× 33kV feeds, 20 MW" />
-                    <SiteField label="Fibre connectivity" value={site.fiberConnectivity} onChange={(v) => setSiteField('fiberConnectivity', v)} placeholder="e.g. 3 carriers, diverse routes" />
-                    <SiteField label="Water availability" value={site.waterAvailability} onChange={(v) => setSiteField('waterAvailability', v)} placeholder="e.g. municipal + borehole" />
-                    <SiteField label="Flood zone status" value={site.floodZone} onChange={(v) => setSiteField('floodZone', v)} placeholder="e.g. outside 100-yr flood plain" />
-                    <SiteField label="Seismic profile" value={site.seismic} onChange={(v) => setSiteField('seismic', v)} placeholder="e.g. low seismic zone" />
-                  </div>
-                  <SiteField label="Distance to nearest airport" value={site.airportProximity} onChange={(v) => setSiteField('airportProximity', v)} placeholder="e.g. 12 km, not in flight path" />
-                  <div className="space-y-2">
-                    <Label className="text-xs font-mono">Nearby hazards / adjacent land use</Label>
-                    <Textarea value={site.nearbyHazards} onChange={(e) => setSiteField('nearbyHazards', e.target.value)} rows={3} placeholder="e.g. fuel station 50m east, residential to the north, highway 200m away" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-xs font-mono">Other site notes</Label>
+                  {SITE_SECTIONS.map((section) => (
+                    <div key={section.title} className="space-y-3 border-t border-border pt-4 first:border-t-0 first:pt-0">
+                      <div>
+                        <p className="text-xs font-mono font-semibold text-foreground">{section.title}</p>
+                        <p className="text-[11px] text-muted-foreground">{section.blurb}</p>
+                      </div>
+                      {section.questions.map((q) => {
+                        if (q.type === 'text') {
+                          return (
+                            <SiteField
+                              key={q.key}
+                              label={q.label}
+                              value={site[q.key] || ''}
+                              onChange={(v) => setSiteField(q.key, v)}
+                              placeholder={q.placeholder}
+                            />
+                          );
+                        }
+                        if (q.type === 'select') {
+                          return (
+                            <div key={q.key} className="space-y-2">
+                              <Label className="text-xs font-mono">{q.label}</Label>
+                              <Select value={site[q.key] || ''} onValueChange={(v) => setSiteField(q.key, v)}>
+                                <SelectTrigger><SelectValue placeholder="Select…" /></SelectTrigger>
+                                <SelectContent>
+                                  {q.options!.map((o) => (
+                                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          );
+                        }
+                        // yes/no
+                        const flagged = q.riskAnswer && site[q.key] === q.riskAnswer;
+                        return (
+                          <YesNoField
+                            key={q.key}
+                            label={q.label}
+                            value={site[q.key] || ''}
+                            flagged={!!flagged}
+                            onChange={(v) => setSiteField(q.key, v)}
+                          />
+                        );
+                      })}
+                    </div>
+                  ))}
+
+                  {flaggedHazards.length > 0 && (
+                    <div className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2">
+                      <p className="text-[11px] font-mono text-destructive flex items-center gap-1.5">
+                        <AlertTriangle className="w-3.5 h-3.5" /> {flaggedHazards.length} potential red flag{flaggedHazards.length > 1 ? 's' : ''} selected — the report will assess them.
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="space-y-2 border-t border-border pt-4">
+                    <Label className="text-xs font-mono">Anything else? (optional)</Label>
                     <Textarea value={site.notes} onChange={(e) => setSiteField('notes', e.target.value)} rows={2} placeholder="Grid timelines, planning status, anything else relevant" />
                   </div>
+
 
                   <Button onClick={evaluateSite} disabled={siteLoading} className="w-full gap-2 font-mono">
                     {siteLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
@@ -474,7 +651,7 @@ export default function Marketplace() {
                       <span className="font-mono text-primary">Site referenced:</span>{' '}
                       {site.orgName && <strong className="text-foreground">{site.orgName}</strong>}
                       {site.location && ` · ${site.location}`}
-                      {site.powerAvailability && ` · ${site.powerAvailability}`}
+                      {site.powerCapacity && ` · ${site.powerCapacity} MW`}
                       {siteResult && (
                         <span className="block mt-1 text-primary">
                           Suitability {siteResult.suitabilityScore}/100 · {siteResult.tenantFitVerdict} · {siteResult.recommendedRating}
@@ -939,4 +1116,40 @@ function SiteField({ label, value, onChange, placeholder }: { label: string; val
     </div>
   );
 }
+
+function YesNoField({ label, value, flagged, onChange }: { label: string; value: string; flagged: boolean; onChange: (v: string) => void }) {
+  const opts = [
+    { v: 'yes', l: 'Yes' },
+    { v: 'no', l: 'No' },
+    { v: 'unsure', l: 'Unsure' },
+  ];
+  return (
+    <div className="flex items-start justify-between gap-3 py-1">
+      <Label className={`text-xs leading-snug pt-1 ${flagged ? 'text-destructive' : 'text-foreground'}`}>{label}</Label>
+      <div className="flex shrink-0 rounded-md border border-border overflow-hidden">
+        {opts.map((o) => {
+          const active = value === o.v;
+          const danger = active && flagged;
+          return (
+            <button
+              key={o.v}
+              type="button"
+              onClick={() => onChange(o.v)}
+              className={`px-3 py-1.5 text-[11px] font-mono transition-colors ${
+                danger
+                  ? 'bg-destructive text-destructive-foreground'
+                  : active
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-transparent text-muted-foreground hover:bg-muted'
+              }`}
+            >
+              {o.l}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 
