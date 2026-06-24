@@ -58,6 +58,134 @@ const TENANT_TYPES = [
   { value: 'sovereign', label: 'Sovereign / Government', desc: 'Data residency, max security' },
 ];
 
+// Structured site-selection questionnaire. Owners answer guided questions
+// (mostly yes/no) instead of free-typing every hazard. Each question maps to a
+// TIA-942-B Annex E site rule. For yes/no questions, `riskAnswer` marks which
+// answer is the red flag so we can summarise hazards for the AI advisor.
+type SiteQType = 'text' | 'yesno' | 'select';
+interface SiteQuestion {
+  key: string;
+  label: string;
+  type: SiteQType;
+  placeholder?: string;
+  options?: { value: string; label: string }[];
+  riskAnswer?: 'yes' | 'no';
+  required?: boolean;
+}
+interface SiteSectionDef {
+  title: string;
+  blurb: string;
+  questions: SiteQuestion[];
+}
+
+const SITE_SECTIONS: SiteSectionDef[] = [
+  {
+    title: '1 · Organisation & site basics',
+    blurb: 'Who is building, and where.',
+    questions: [
+      { key: 'orgName', label: 'Organisation name', type: 'text', placeholder: 'e.g. Acme Cloud Ltd' },
+      { key: 'location', label: 'Site location (city / country) *', type: 'text', placeholder: 'e.g. Nairobi, Kenya', required: true },
+      {
+        key: 'landSize', label: 'Available land size', type: 'select', options: [
+          { value: 'under-1ha', label: 'Under 1 hectare' },
+          { value: '1-3ha', label: '1 – 3 hectares' },
+          { value: '3-10ha', label: '3 – 10 hectares' },
+          { value: 'over-10ha', label: 'Over 10 hectares' },
+        ],
+      },
+      { key: 'landSecured', label: 'Is the land secured (owned or under option)?', type: 'yesno', riskAnswer: 'no' },
+      { key: 'zoning', label: 'Is the land zoned / permitted for data-centre use?', type: 'yesno', riskAnswer: 'no' },
+      { key: 'environmentalPermit', label: 'Is an environmental / construction permit in place or feasible?', type: 'yesno', riskAnswer: 'no' },
+    ],
+  },
+  {
+    title: '2 · Power, connectivity & utilities',
+    blurb: 'The lifelines of the facility.',
+    questions: [
+      {
+        key: 'powerFeeds', label: 'Utility power feeds available', type: 'select', options: [
+          { value: 'none', label: 'No grid power yet' },
+          { value: 'single', label: 'Single feed' },
+          { value: 'dual-feed', label: 'Dual feed (one substation)' },
+          { value: 'dual-substation', label: 'Dual feed from two substations' },
+        ],
+      },
+      { key: 'powerCapacity', label: 'Power capacity available (MW)', type: 'text', placeholder: 'e.g. 20' },
+      {
+        key: 'gridTimeline', label: 'When can grid power be delivered?', type: 'select', options: [
+          { value: 'now', label: 'Available now' },
+          { value: 'under-12', label: 'Within 12 months' },
+          { value: '12-24', label: '12 – 24 months' },
+          { value: 'over-24', label: 'More than 24 months' },
+          { value: 'unknown', label: 'Unknown' },
+        ],
+      },
+      { key: 'onsiteGeneration', label: 'Is on-site / backup generation feasible (space & fuel access)?', type: 'yesno', riskAnswer: 'no' },
+      {
+        key: 'fiberCarriers', label: 'Fibre carriers reaching the site', type: 'select', options: [
+          { value: '0', label: 'None' },
+          { value: '1', label: '1 carrier' },
+          { value: '2', label: '2 carriers' },
+          { value: '3plus', label: '3 or more carriers' },
+        ],
+      },
+      { key: 'fiberDiverse', label: 'Are physically diverse fibre routes available?', type: 'yesno', riskAnswer: 'no' },
+      {
+        key: 'waterSource', label: 'Water source for cooling', type: 'select', options: [
+          { value: 'none', label: 'No reliable source' },
+          { value: 'municipal', label: 'Municipal supply' },
+          { value: 'borehole', label: 'Borehole / well' },
+          { value: 'both', label: 'Municipal + borehole' },
+        ],
+      },
+      { key: 'roadAccess', label: 'Is there suitable heavy-vehicle road access?', type: 'yesno', riskAnswer: 'no' },
+    ],
+  },
+  {
+    title: '3 · Hazard & proximity screening (TIA-942 Annex E)',
+    blurb: 'A "Yes" here is usually a red flag. Answer honestly — these can disqualify a site.',
+    questions: [
+      { key: 'floodPlain', label: 'Is the site within a 100-year flood plain?', type: 'yesno', riskAnswer: 'yes' },
+      { key: 'earthquakeFault', label: 'Is the site near a known earthquake fault?', type: 'yesno', riskAnswer: 'yes' },
+      { key: 'landslide', label: 'Is it on a hillside with landslide / slide risk?', type: 'yesno', riskAnswer: 'yes' },
+      { key: 'damDownstream', label: 'Is it downstream from a dam or elevated water tower?', type: 'yesno', riskAnswer: 'yes' },
+      { key: 'airportFlightPath', label: 'Is it in the direct flight path of an airport?', type: 'yesno', riskAnswer: 'yes' },
+      { key: 'chemicalPlant', label: 'Chemical plant, landfill, river or coastline within 0.4 km?', type: 'yesno', riskAnswer: 'yes' },
+      { key: 'militaryBase', label: 'Military base within 0.8 km?', type: 'yesno', riskAnswer: 'yes' },
+      { key: 'nuclearPlant', label: 'Nuclear, munitions or defense plant within 1.6 km?', type: 'yesno', riskAnswer: 'yes' },
+      { key: 'embassy', label: 'Adjacent to a foreign embassy?', type: 'yesno', riskAnswer: 'yes' },
+      { key: 'fuelStation', label: 'Fuel station / fuel storage immediately adjacent?', type: 'yesno', riskAnswer: 'yes' },
+      { key: 'parkingGarage', label: 'In close proximity to a parking garage?', type: 'yesno', riskAnswer: 'yes' },
+      { key: 'highwayRail', label: 'Major highway or rail line immediately adjacent (spill / derailment)?', type: 'yesno', riskAnswer: 'yes' },
+    ],
+  },
+  {
+    title: '4 · Environmental & siting',
+    blurb: 'Conditions that affect cooling efficiency and equipment safety.',
+    questions: [
+      {
+        key: 'elevation', label: 'Site elevation', type: 'select', options: [
+          { value: 'below-3050', label: 'Below 3,050 m (good for cooling)' },
+          { value: 'above-3050', label: 'Above 3,050 m (cooling penalty)' },
+        ],
+      },
+      { key: 'basement', label: 'Will any critical equipment sit in a basement level?', type: 'yesno', riskAnswer: 'yes' },
+    ],
+  },
+];
+
+const SITE_INITIAL: Record<string, string> = SITE_SECTIONS
+  .flatMap((s) => s.questions)
+  .reduce((acc, q) => ({ ...acc, [q.key]: '' }), { notes: '' } as Record<string, string>);
+
+const QUESTION_LABELS: Record<string, string> = SITE_SECTIONS
+  .flatMap((s) => s.questions)
+  .reduce((acc, q) => ({ ...acc, [q.key]: q.label }), {} as Record<string, string>);
+
+const RISK_QUESTIONS = SITE_SECTIONS
+  .flatMap((s) => s.questions)
+  .filter((q) => q.type === 'yesno' && q.riskAnswer);
+
 interface SiteResult {
   suitabilityScore: number;
   tenantFitVerdict: string;
