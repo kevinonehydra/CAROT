@@ -118,10 +118,29 @@ export default function Marketplace() {
   // ----- Directory filters -----
   const [filterContinent, setFilterContinent] = useState<string>('all');
   const [filterType, setFilterType] = useState<string>('all');
+  const [filterCategory, setFilterCategory] = useState<string>('all');
 
   const filtered = providers
     .filter((p) => filterContinent === 'all' || p.continent === filterContinent)
-    .filter((p) => filterType === 'all' || p.provider_type === filterType);
+    .filter((p) => filterType === 'all' || p.provider_type === filterType)
+    .filter((p) => filterType !== 'specialist' || filterCategory === 'all' || p.specialist_category === filterCategory);
+
+  // #1 ranked company per continent (for the globe markers).
+  const leaders = providers.reduce((acc, p) => {
+    const c = p.continent as Continent;
+    if (!acc[c] || p.score > acc[c]!.score) {
+      acc[c] = {
+        company_name: p.company_name,
+        provider_type: p.provider_type,
+        country: p.country,
+        address: p.address,
+        phone: p.phone,
+        email: p.email,
+        score: p.score,
+      };
+    }
+    return acc;
+  }, {} as Partial<Record<Continent, ContinentLeader>>);
 
   return (
     <div className="min-h-screen bg-background bg-grid">
