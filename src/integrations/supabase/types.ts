@@ -218,6 +218,7 @@ export type Database = {
       }
       dc_providers: {
         Row: {
+          address: string | null
           capabilities: string[]
           company_name: string
           continent: string
@@ -225,18 +226,24 @@ export type Database = {
           created_at: string
           created_by: string | null
           description: string | null
+          email: string | null
           evidence_links: string[]
           id: string
           is_leader: boolean
+          operational_capacity_mw: number
+          phone: string | null
+          planned_capacity_mw: number
           project_count: number
           provider_type: Database["public"]["Enums"]["dc_provider_type"]
           score: number
+          specialist_category: string | null
           total_project_value: number
           updated_at: string
           website: string | null
           years_experience: number
         }
         Insert: {
+          address?: string | null
           capabilities?: string[]
           company_name: string
           continent: string
@@ -244,18 +251,24 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           description?: string | null
+          email?: string | null
           evidence_links?: string[]
           id?: string
           is_leader?: boolean
+          operational_capacity_mw?: number
+          phone?: string | null
+          planned_capacity_mw?: number
           project_count?: number
           provider_type: Database["public"]["Enums"]["dc_provider_type"]
           score?: number
+          specialist_category?: string | null
           total_project_value?: number
           updated_at?: string
           website?: string | null
           years_experience?: number
         }
         Update: {
+          address?: string | null
           capabilities?: string[]
           company_name?: string
           continent?: string
@@ -263,12 +276,17 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           description?: string | null
+          email?: string | null
           evidence_links?: string[]
           id?: string
           is_leader?: boolean
+          operational_capacity_mw?: number
+          phone?: string | null
+          planned_capacity_mw?: number
           project_count?: number
           provider_type?: Database["public"]["Enums"]["dc_provider_type"]
           score?: number
+          specialist_category?: string | null
           total_project_value?: number
           updated_at?: string
           website?: string | null
@@ -606,7 +624,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "member" | "viewer"
-      dc_provider_type: "turnkey" | "specialist"
+      dc_provider_type: "turnkey" | "specialist" | "operator"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -735,7 +753,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "member", "viewer"],
-      dc_provider_type: ["turnkey", "specialist"],
+      dc_provider_type: ["turnkey", "specialist", "operator"],
     },
   },
 } as const
