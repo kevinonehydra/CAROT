@@ -16,10 +16,10 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
-import { ArrowLeft, Globe2, Calculator, Building2, Trophy, Loader2, Plus, ExternalLink, Sparkles } from 'lucide-react';
+import { ArrowLeft, Globe2, Calculator, Building2, Trophy, Loader2, Plus, ExternalLink, Sparkles, MapPin, Snowflake } from 'lucide-react';
 import {
   COOLING_OPTIONS, BUILD_OPTIONS, READINESS_ITEMS,
-  estimateCost, computeReadiness, formatUsd,
+  estimateCost, computeReadiness, formatUsd, coolingAdvice,
   type CoolingType, type BuildType,
 } from '@/lib/dc-planner';
 import {
@@ -71,12 +71,44 @@ export default function Marketplace() {
   const [kwPerRack, setKwPerRack] = useState('');
   const [rackCount, setRackCount] = useState('');
   const [totalLoad, setTotalLoad] = useState('');
-  const [cooling, setCooling] = useState<CoolingType>('air');
+  const [cooling, setCooling] = useState<CoolingType>('dx');
   const [build, setBuild] = useState<BuildType>('new');
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [estimate, setEstimate] = useState<ReturnType<typeof estimateCost> | null>(null);
   const [readiness, setReadiness] = useState<ReturnType<typeof computeReadiness> | null>(null);
   const [savingLead, setSavingLead] = useState(false);
+
+  // ----- Site selection state (organisation looking to build) -----
+  const [site, setSite] = useState({
+    orgName: '', location: '', landSize: '', powerAvailability: '',
+    fiberConnectivity: '', waterAvailability: '', notes: '',
+  });
+  const setSiteField = (k: keyof typeof site, v: string) => setSite((p) => ({ ...p, [k]: v }));
+  const siteCaptured = !!(site.orgName.trim() || site.location.trim());
+
+  // Auto-link the three IT-load fields so they always agree.
+  // total IT load = kW per rack × number of racks.
+  const round2 = (n: number) => Math.round(n * 100) / 100;
+  const onTotalLoad = (v: string) => {
+    setTotalLoad(v);
+    const t = parseFloat(v), r = parseInt(rackCount);
+    if (t > 0 && r > 0) setKwPerRack(String(round2(t / r)));
+  };
+  const onRackCount = (v: string) => {
+    setRackCount(v);
+    const r = parseInt(v), t = parseFloat(totalLoad), k = parseFloat(kwPerRack);
+    if (r > 0 && t > 0) setKwPerRack(String(round2(t / r)));
+    else if (r > 0 && k > 0) setTotalLoad(String(round2(k * r)));
+  };
+  const onKwPerRack = (v: string) => {
+    setKwPerRack(v);
+    const k = parseFloat(v), r = parseInt(rackCount);
+    if (k > 0 && r > 0) setTotalLoad(String(round2(k * r)));
+  };
+
+  const liveMw = (parseFloat(totalLoad) || (parseFloat(kwPerRack) * parseInt(rackCount)) || 0) / 1000;
+  const advice = coolingAdvice(cooling, liveMw);
+
 
   const runPlanner = async () => {
     const input = {
@@ -97,8 +129,17 @@ export default function Marketplace() {
 
     if (user) {
       setSavingLead(true);
+      const siteNotes = [
+        site.landSize && `Land: ${site.landSize}`,
+        site.powerAvailability && `Power: ${site.powerAvailability}`,
+        site.fiberConnectivity && `Fibre: ${site.fiberConnectivity}`,
+        site.waterAvailability && `Water: ${site.waterAvailability}`,
+        site.notes && `Notes: ${site.notes}`,
+      ].filter(Boolean).join(' | ');
       const { error } = await supabase.from('dc_planner_leads').insert({
         user_id: user.id,
+        project_name: site.orgName.trim() || null,
+        country: site.location.trim() || null,
         kw_per_rack: input.kwPerRack ?? null,
         rack_count: input.rackCount ?? null,
         total_it_load_kw: est.totalItLoadKw,
@@ -108,6 +149,7 @@ export default function Marketplace() {
         est_capex_max: est.capexMax,
         readiness_score: rd.score,
         missing_items: rd.missing,
+        notes: siteNotes || null,
       });
       setSavingLead(false);
       if (error) toast.error('Could not save your plan');
@@ -115,21 +157,26 @@ export default function Marketplace() {
     }
   };
 
+
   // ----- Directory filters -----
   const [filterContinent, setFilterContinent] = useState<string>('all');
   const [filterType, setFilterType] = useState<string>('all');
   const [filterCategory, setFilterCategory] = useState<string>('all');
 
+  // A specialist matches the chosen discipline if it lists that capability.
+  const matchesDiscipline = (p: Provider) =>
+    filterType !== 'specialist' || filterCategory === 'all' || p.capabilities.includes(filterCategory);
+
   const filtered = providers
     .filter((p) => filterContinent === 'all' || p.continent === filterContinent)
     .filter((p) => filterType === 'all' || p.provider_type === filterType)
-    .filter((p) => filterType !== 'specialist' || filterCategory === 'all' || p.specialist_category === filterCategory);
+    .filter(matchesDiscipline);
 
-  // #1 ranked company per continent for the globe — respects the current type/category filter
+  // #1 ranked company per continent for the globe — respects the current type/discipline filter
   // (but not the continent filter, since the globe always shows every continent).
   const leaders = providers
     .filter((p) => filterType === 'all' || p.provider_type === filterType)
-    .filter((p) => filterType !== 'specialist' || filterCategory === 'all' || p.specialist_category === filterCategory)
+    .filter(matchesDiscipline)
     .reduce((acc, p) => {
       const c = p.continent as Continent;
       if (!acc[c] || p.score > acc[c]!.score) {
@@ -140,12 +187,16 @@ export default function Marketplace() {
           address: p.address,
           phone: p.phone,
           email: p.email,
-          specialist_category: p.specialist_category,
+          specialist_category:
+            p.provider_type === 'specialist' && filterCategory !== 'all'
+              ? filterCategory
+              : p.specialist_category,
           score: p.score,
         };
       }
       return acc;
     }, {} as Partial<Record<Continent, ContinentLeader>>);
+
 
   return (
     <div className="min-h-screen bg-background bg-grid">
@@ -177,12 +228,47 @@ export default function Marketplace() {
           </p>
         </motion.div>
 
-        <Tabs defaultValue="plan" className="space-y-6">
-          <TabsList className="font-mono">
+        <Tabs defaultValue="site" className="space-y-6">
+          <TabsList className="font-mono flex-wrap h-auto">
+            <TabsTrigger value="site" className="gap-2"><MapPin className="w-3.5 h-3.5" /> Site Selection</TabsTrigger>
             <TabsTrigger value="plan" className="gap-2"><Calculator className="w-3.5 h-3.5" /> Plan & Cost</TabsTrigger>
             <TabsTrigger value="find" className="gap-2"><Globe2 className="w-3.5 h-3.5" /> Find Partners</TabsTrigger>
             <TabsTrigger value="list" className="gap-2"><Building2 className="w-3.5 h-3.5" /> List Your Company</TabsTrigger>
           </TabsList>
+
+          {/* ---------- SITE SELECTION ---------- */}
+          <TabsContent value="site">
+            <Card className="border-border">
+              <CardHeader>
+                <CardTitle className="text-lg font-mono flex items-center gap-2">
+                  <MapPin className="w-4 h-4 text-primary" /> Your site &amp; organisation
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  This section is for <strong>organisations looking to build a data center</strong>. Capture your
+                  candidate site here — it is carried into <strong>Plan &amp; Cost</strong> and saved with your plan, so
+                  a turnkey builder can reference real site context when responding to your tender / RFP.
+                </p>
+                <div className="grid md:grid-cols-2 gap-3">
+                  <SiteField label="Organisation name" value={site.orgName} onChange={(v) => setSiteField('orgName', v)} placeholder="e.g. Acme Cloud Ltd" />
+                  <SiteField label="Site location (city / country)" value={site.location} onChange={(v) => setSiteField('location', v)} placeholder="e.g. Nairobi, Kenya" />
+                  <SiteField label="Land size" value={site.landSize} onChange={(v) => setSiteField('landSize', v)} placeholder="e.g. 5 hectares" />
+                  <SiteField label="Power availability" value={site.powerAvailability} onChange={(v) => setSiteField('powerAvailability', v)} placeholder="e.g. 2× 33kV feeds, 20 MW" />
+                  <SiteField label="Fibre connectivity" value={site.fiberConnectivity} onChange={(v) => setSiteField('fiberConnectivity', v)} placeholder="e.g. 3 carriers, diverse routes" />
+                  <SiteField label="Water availability" value={site.waterAvailability} onChange={(v) => setSiteField('waterAvailability', v)} placeholder="e.g. municipal + borehole" />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-xs font-mono">Other site notes</Label>
+                  <Textarea value={site.notes} onChange={(e) => setSiteField('notes', e.target.value)} rows={3} placeholder="Adjacent land use, hazards, grid timelines, planning status…" />
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  {siteCaptured ? '✓ Site captured — switch to Plan & Cost to size the build.' : 'Fill in at least your organisation and location.'}
+                </p>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
 
           {/* ---------- PLANNER ---------- */}
           <TabsContent value="plan">
@@ -194,21 +280,32 @@ export default function Marketplace() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
+                  {siteCaptured && (
+                    <div className="rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-[11px] text-muted-foreground">
+                      <span className="font-mono text-primary">Site referenced:</span>{' '}
+                      {site.orgName && <strong className="text-foreground">{site.orgName}</strong>}
+                      {site.location && ` · ${site.location}`}
+                      {site.powerAvailability && ` · ${site.powerAvailability}`}
+                    </div>
+                  )}
                   <div className="space-y-2">
                     <Label className="text-xs font-mono">Total IT load (kW)</Label>
-                    <Input type="number" value={totalLoad} onChange={(e) => setTotalLoad(e.target.value)} placeholder="e.g. 1000 (= 1 MW)" />
-                    <p className="text-[10px] text-muted-foreground">Or specify per-rack below and we'll total it for you.</p>
+                    <Input type="number" value={totalLoad} onChange={(e) => onTotalLoad(e.target.value)} placeholder="e.g. 1000 (= 1 MW)" />
+                    <p className="text-[10px] text-muted-foreground">Total IT load = kW per rack × number of racks. Edit any two and the third updates automatically.</p>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-2">
                       <Label className="text-xs font-mono">kW per rack</Label>
-                      <Input type="number" value={kwPerRack} onChange={(e) => setKwPerRack(e.target.value)} placeholder="e.g. 10" />
+                      <Input type="number" value={kwPerRack} onChange={(e) => onKwPerRack(e.target.value)} placeholder="e.g. 10" />
                     </div>
                     <div className="space-y-2">
                       <Label className="text-xs font-mono">Number of racks</Label>
-                      <Input type="number" value={rackCount} onChange={(e) => setRackCount(e.target.value)} placeholder="e.g. 100" />
+                      <Input type="number" value={rackCount} onChange={(e) => onRackCount(e.target.value)} placeholder="e.g. 100" />
                     </div>
                   </div>
+                  {liveMw > 0 && (
+                    <p className="text-[11px] font-mono text-primary">= {liveMw.toFixed(2)} MW total IT load</p>
+                  )}
                   <div className="space-y-2">
                     <Label className="text-xs font-mono">Cooling type</Label>
                     <Select value={cooling} onValueChange={(v) => setCooling(v as CoolingType)}>
@@ -222,7 +319,17 @@ export default function Marketplace() {
                         ))}
                       </SelectContent>
                     </Select>
+                    <div className={`rounded-md border px-3 py-2 text-[11px] leading-snug ${
+                      advice.tone === 'warn'
+                        ? 'border-amber-500/30 bg-amber-500/10 text-amber-300'
+                        : advice.tone === 'good'
+                        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                        : 'border-primary/30 bg-primary/5 text-muted-foreground'
+                    }`}>
+                      {advice.message}
+                    </div>
                   </div>
+
                   <div className="space-y-2">
                     <Label className="text-xs font-mono">Build type</Label>
                     <Select value={build} onValueChange={(v) => setBuild(v as BuildType)}>
@@ -283,9 +390,10 @@ export default function Marketplace() {
                         </p>
                         <p className="text-[11px] text-muted-foreground mt-3 leading-relaxed border-t border-border pt-3">
                           Benchmark: a new-build 1 MW data center costs <strong>$10M–$15M</strong> from the structure down to the
-                          nuts and bolts (basic spec). Retrofits are cheaper. Cooling choice shifts cost — air is cheapest,
-                          liquid/immersion is the most expensive.
+                          nuts and bolts (basic spec). Retrofits are cheaper. Cooling choice shifts cost — DX is cheapest,
+                          chilled water is CAPEX-heavy but lowers PUE/OPEX above 1 MW, and liquid/immersion is the most expensive.
                         </p>
+
                       </CardContent>
                     </Card>
                     {readiness && (
@@ -312,9 +420,36 @@ export default function Marketplace() {
                     )}
                   </>
                 )}
+
+                <Card className="border-border">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-mono flex items-center gap-2">
+                      <Snowflake className="w-4 h-4 text-primary" /> Cooling — understand the trade-off
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <p className="text-[11px] text-muted-foreground leading-relaxed">
+                      Before you brief a turnkey builder, understand how cooling drives both CAPEX and the long-term PUE/OPEX.
+                      Below ~1 MW of IT, DX usually wins; above ~1 MW, chilled water's lower PUE starts to pay back its higher CAPEX.
+                    </p>
+                    {COOLING_OPTIONS.map((c) => (
+                      <div key={c.value} className={`rounded-md border px-3 py-2 ${cooling === c.value ? 'border-primary/50 bg-primary/5' : 'border-border'}`}>
+                        <p className="text-xs font-mono font-semibold text-foreground">{c.label}</p>
+                        <p className="text-[10px] text-muted-foreground mt-0.5">{c.desc}</p>
+                        <div className="flex flex-wrap gap-x-4 gap-y-0.5 mt-1 text-[10px] font-mono">
+                          <span className="text-primary">PUE {c.pue}</span>
+                          <span className="text-muted-foreground">CAPEX: {c.capex}</span>
+                          <span className="text-muted-foreground">OPEX: {c.opex}</span>
+                        </div>
+                        <p className="text-[10px] text-muted-foreground mt-0.5">Best for: {c.bestFor}</p>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
               </div>
             </div>
           </TabsContent>
+
 
           {/* ---------- FIND PARTNERS ---------- */}
           <TabsContent value="find" className="space-y-6">
@@ -341,9 +476,9 @@ export default function Marketplace() {
               </Select>
               {filterType === 'specialist' && (
                 <Select value={filterCategory} onValueChange={setFilterCategory}>
-                  <SelectTrigger className="w-[240px] font-mono text-xs"><SelectValue placeholder="Specialist category" /></SelectTrigger>
+                  <SelectTrigger className="w-[260px] font-mono text-xs"><SelectValue placeholder="Specialist discipline" /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All specialist categories</SelectItem>
+                    <SelectItem value="all">All specialist disciplines</SelectItem>
                     {SPECIALIST_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                   </SelectContent>
                 </Select>
@@ -447,7 +582,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
   const submit = async () => {
     if (!userId) { toast.error('Please sign in first'); return; }
     if (!form.company_name.trim() || !form.continent) { toast.error('Company name and continent are required'); return; }
-    if (type === 'specialist' && !form.specialist_category) { toast.error('Please choose a specialist category'); return; }
+    if (type === 'specialist' && caps.length === 0) { toast.error('Pick at least one specialist discipline'); return; }
     setSaving(true);
     const { error } = await supabase.from('dc_providers').insert({
       created_by: userId,
@@ -460,7 +595,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
       total_project_value: parseFloat(form.total_project_value) || 0,
       operational_capacity_mw: parseFloat(form.operational_capacity_mw) || 0,
       planned_capacity_mw: parseFloat(form.planned_capacity_mw) || 0,
-      specialist_category: type === 'specialist' ? form.specialist_category : null,
+      specialist_category: type === 'specialist' ? (caps[0] ?? null) : null,
       capabilities: caps,
       description: form.description.trim() || null,
       website: form.website.trim() || null,
