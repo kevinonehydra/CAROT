@@ -22,13 +22,16 @@ import {
   estimateCost, computeReadiness, formatUsd,
   type CoolingType, type BuildType,
 } from '@/lib/dc-planner';
-import { CONTINENTS, SPECIALIST_CAPABILITIES, TURNKEY_CAPABILITIES } from '@/lib/dc-marketplace';
-import DataCenterGlobe from '@/components/DataCenterGlobe';
+import {
+  CONTINENTS, SPECIALIST_CAPABILITIES, TURNKEY_CAPABILITIES, OPERATOR_CAPABILITIES,
+  PROVIDER_TYPES, SPECIALIST_CATEGORIES, type Continent, type ProviderType,
+} from '@/lib/dc-marketplace';
+import DataCenterGlobe, { type ContinentLeader } from '@/components/DataCenterGlobe';
 
 interface Provider {
   id: string;
   company_name: string;
-  provider_type: 'turnkey' | 'specialist';
+  provider_type: ProviderType;
   continent: string;
   country: string | null;
   years_experience: number;
@@ -37,6 +40,12 @@ interface Provider {
   capabilities: string[];
   description: string | null;
   website: string | null;
+  address: string | null;
+  phone: string | null;
+  email: string | null;
+  specialist_category: string | null;
+  operational_capacity_mw: number;
+  planned_capacity_mw: number;
   score: number;
   is_leader: boolean;
 }
