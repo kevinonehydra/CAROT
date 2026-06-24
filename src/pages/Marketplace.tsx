@@ -240,13 +240,11 @@ export default function Marketplace() {
 
   // ----- Site selection state (organisation looking to build) -----
   const [tenantType, setTenantType] = useState('');
-  const [site, setSite] = useState({
-    orgName: '', location: '', landSize: '', powerAvailability: '',
-    fiberConnectivity: '', waterAvailability: '', floodZone: '', seismic: '',
-    airportProximity: '', nearbyHazards: '', notes: '',
-  });
-  const setSiteField = (k: keyof typeof site, v: string) => setSite((p) => ({ ...p, [k]: v }));
-  const siteCaptured = !!(site.orgName.trim() || site.location.trim());
+  const [site, setSite] = useState<Record<string, string>>(SITE_INITIAL);
+  const setSiteField = (k: string, v: string) => setSite((p) => ({ ...p, [k]: v }));
+  const siteCaptured = !!(site.orgName?.trim() || site.location?.trim());
+  // Hazards flagged by the questionnaire (risk answers chosen).
+  const flaggedHazards = RISK_QUESTIONS.filter((q) => site[q.key] === q.riskAnswer).map((q) => q.label);
   const [siteLoading, setSiteLoading] = useState(false);
   const [siteResult, setSiteResult] = useState<SiteResult | null>(null);
 
