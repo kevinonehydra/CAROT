@@ -156,6 +156,60 @@ export type Database = {
         }
         Relationships: []
       }
+      dc_expansion_specs: {
+        Row: {
+          budget_usd: number | null
+          contact_email: string | null
+          contact_phone: string | null
+          continent: string | null
+          country: string | null
+          created_at: string
+          created_by: string
+          description: string | null
+          id: string
+          is_full_mep: boolean
+          operator_company: string
+          scope_items: string[]
+          timeline: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          budget_usd?: number | null
+          contact_email?: string | null
+          contact_phone?: string | null
+          continent?: string | null
+          country?: string | null
+          created_at?: string
+          created_by: string
+          description?: string | null
+          id?: string
+          is_full_mep?: boolean
+          operator_company: string
+          scope_items?: string[]
+          timeline?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          budget_usd?: number | null
+          contact_email?: string | null
+          contact_phone?: string | null
+          continent?: string | null
+          country?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          is_full_mep?: boolean
+          operator_company?: string
+          scope_items?: string[]
+          timeline?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       dc_planner_leads: {
         Row: {
           build_type: string | null
@@ -586,6 +640,10 @@ export type Database = {
     Functions: {
       can_assign_profile_org: {
         Args: { _new_org: string; _user_id: string }
+        Returns: boolean
+      }
+      can_view_expansion_spec: {
+        Args: { _spec_id: string; _user_id: string }
         Returns: boolean
       }
       delete_email: {
