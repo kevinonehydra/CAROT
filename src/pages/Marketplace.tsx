@@ -480,9 +480,9 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm text-muted-foreground leading-relaxed">
-          Register as a <strong>turnkey data center builder</strong> or a <strong>specialist</strong> (fire, DCIM/BMS, power,
-          civil, cooling, UPS, switchgear and more). Your ranking is calculated automatically from the depth of experience you
-          provide — more verifiable detail on experience, projects and value ranks you higher.
+          Register as a <strong>turnkey data center builder</strong>, a <strong>specialist</strong> (fire, cooling, power,
+          DCIM, civil, UPS, switchgear and more), or a <strong>data center operator</strong> (showing your operational and
+          planned capacity). Your ranking is calculated automatically from the depth of detail you provide.
         </p>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
@@ -493,14 +493,22 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label className="text-xs font-mono">Provider type</Label>
-                <Select value={type} onValueChange={(v) => { setType(v as 'turnkey' | 'specialist'); setCaps([]); }}>
+                <Select value={type} onValueChange={(v) => { setType(v as ProviderType); setCaps([]); }}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="turnkey">Turnkey data center builder</SelectItem>
-                    <SelectItem value="specialist">Specialist provider</SelectItem>
+                    {PROVIDER_TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
+              {type === 'specialist' && (
+                <div className="space-y-2">
+                  <Label className="text-xs font-mono">Specialist category *</Label>
+                  <Select value={form.specialist_category} onValueChange={(v) => set('specialist_category', v)}>
+                    <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
+                    <SelectContent>{SPECIALIST_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+              )}
               <div className="space-y-2">
                 <Label className="text-xs font-mono">Company name *</Label>
                 <Input value={form.company_name} onChange={(e) => set('company_name', e.target.value)} />
