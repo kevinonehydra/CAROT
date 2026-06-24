@@ -22,23 +22,96 @@ export const CONTINENT_COORDS: Record<Continent, { lat: number; lng: number }> =
 };
 
 // Specialist disciplines — atomic, NOT grouped. A provider can register under
-// one or more. Keeping them separate lets single-product specialists appear
-// (e.g. a company that only does batteries, or only ventilation).
+// one or more. Every component needed to build and fit out a data center is
+// listed individually (from heavy infrastructure down to finishes like tiles
+// and windows) so even a single-trade business can register exactly what it does.
 export const SPECIALIST_CAPABILITIES = [
-  'Fire protection systems',
-  'Cooling systems',
-  'Ventilation systems',
+  // Civil, structural & building shell
+  'Site clearing & earthworks',
+  'Foundations & piling',
+  'Concrete works',
+  'Structural steel',
+  'Bricklaying & blockwork',
+  'Roofing & waterproofing',
+  'Facade & cladding',
+  'Windows & glazing',
+  'Doors & door hardware',
+  'Steel security doors',
+  'Internal partitions & drywall',
+  'Suspended ceilings',
+  'Raised access flooring',
+  'Floor tiling',
+  'Wall tiling',
+  'Screeding & flooring finishes',
+  'Epoxy & resin floor coating',
+  'Painting & decorating',
+  'Plastering',
+  'Joinery & carpentry',
+  'Insulation works',
+  'Scaffolding & access',
+  'Demolition',
+  'Landscaping & external works',
+  'Fencing & perimeter walls',
+  'Paving & road works',
+  // Power
+  'Medium voltage switchgear',
+  'Low voltage switchgear',
+  'Transformers',
+  'Generator systems',
+  'Fuel storage & management',
   'UPS systems',
   'Battery systems',
   'Power distribution & busbar',
-  'Medium voltage switchgear',
-  'Generator systems',
-  'DCIM / BMS systems',
+  'Power distribution units (PDU)',
+  'Automatic transfer switches (ATS)',
+  'Cable management & containment',
   'Cabling & fibre',
-  'Civil engineering & construction',
   'Earthing & lightning protection',
+  'Surge protection',
+  'Solar & renewable power',
+  // Cooling & mechanical
+  'Cooling systems',
+  'Chillers',
+  'CRAC / CRAH units',
+  'Cooling towers',
+  'Ventilation systems',
+  'Air handling units (AHU)',
+  'Ductwork',
+  'Containment (hot/cold aisle)',
+  'Piping & pumps',
+  'Humidity control',
+  'Leak detection systems',
+  // Fire & safety
+  'Fire detection systems',
+  'Fire suppression (gas)',
+  'Sprinkler systems',
+  'Fire stopping & sealing',
+  'Smoke management',
+  'Emergency & exit lighting',
+  // Security & monitoring
+  'CCTV & surveillance',
+  'Access control systems',
+  'Intruder detection',
+  'DCIM / BMS systems',
+  'Environmental monitoring',
+  // IT space & fit-out
+  'IT racks & enclosures',
+  'Rack PDU',
+  'Structured cabling',
+  'Network infrastructure',
+  'Containment & cable trays',
+  'Signage & wayfinding',
+  'Furniture & NOC fit-out',
+  // Lighting & electrical finishes
   'Internal & external lighting',
-  'IT racks & rack PDU',
+  'Lighting control systems',
+  'Small power & sockets',
+  // Plumbing & water
+  'Plumbing & drainage',
+  'Water treatment',
+  // Commissioning & specialist services
+  'Testing & commissioning',
+  'Cleaning & decontamination',
 ] as const;
 
 export type SpecialistCapability = (typeof SPECIALIST_CAPABILITIES)[number];
