@@ -651,7 +651,7 @@ export default function Marketplace() {
                       <span className="font-mono text-primary">Site referenced:</span>{' '}
                       {site.orgName && <strong className="text-foreground">{site.orgName}</strong>}
                       {site.location && ` · ${site.location}`}
-                      {site.powerAvailability && ` · ${site.powerAvailability}`}
+                      {site.powerCapacity && ` · ${site.powerCapacity} MW`}
                       {siteResult && (
                         <span className="block mt-1 text-primary">
                           Suitability {siteResult.suitabilityScore}/100 · {siteResult.tenantFitVerdict} · {siteResult.recommendedRating}
