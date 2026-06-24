@@ -426,20 +426,23 @@ export default function Marketplace() {
 function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId?: string }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [type, setType] = useState<'turnkey' | 'specialist'>('turnkey');
+  const [type, setType] = useState<ProviderType>('turnkey');
   const [form, setForm] = useState({
     company_name: '', continent: '', country: '', years_experience: '', project_count: '',
     total_project_value: '', description: '', website: '',
+    address: '', phone: '', email: '', specialist_category: '',
+    operational_capacity_mw: '', planned_capacity_mw: '',
   });
   const [caps, setCaps] = useState<string[]>([]);
 
-  const capOptions = type === 'turnkey' ? TURNKEY_CAPABILITIES : SPECIALIST_CAPABILITIES;
+  const capOptions = type === 'turnkey' ? TURNKEY_CAPABILITIES : type === 'operator' ? OPERATOR_CAPABILITIES : SPECIALIST_CAPABILITIES;
   const set = (k: string, v: string) => setForm((p) => ({ ...p, [k]: v }));
   const toggleCap = (c: string) => setCaps((prev) => prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]);
 
   const submit = async () => {
     if (!userId) { toast.error('Please sign in first'); return; }
     if (!form.company_name.trim() || !form.continent) { toast.error('Company name and continent are required'); return; }
+    if (type === 'specialist' && !form.specialist_category) { toast.error('Please choose a specialist category'); return; }
     setSaving(true);
     const { error } = await supabase.from('dc_providers').insert({
       created_by: userId,
@@ -450,18 +453,25 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
       years_experience: parseInt(form.years_experience) || 0,
       project_count: parseInt(form.project_count) || 0,
       total_project_value: parseFloat(form.total_project_value) || 0,
+      operational_capacity_mw: parseFloat(form.operational_capacity_mw) || 0,
+      planned_capacity_mw: parseFloat(form.planned_capacity_mw) || 0,
+      specialist_category: type === 'specialist' ? form.specialist_category : null,
       capabilities: caps,
       description: form.description.trim() || null,
       website: form.website.trim() || null,
+      address: form.address.trim() || null,
+      phone: form.phone.trim() || null,
+      email: form.email.trim() || null,
     });
     setSaving(false);
     if (error) { toast.error('Could not save listing'); return; }
     toast.success('Your company is now listed and ranked');
     setOpen(false);
-    setForm({ company_name: '', continent: '', country: '', years_experience: '', project_count: '', total_project_value: '', description: '', website: '' });
+    setForm({ company_name: '', continent: '', country: '', years_experience: '', project_count: '', total_project_value: '', description: '', website: '', address: '', phone: '', email: '', specialist_category: '', operational_capacity_mw: '', planned_capacity_mw: '' });
     setCaps([]);
     onCreated();
   };
+
 
   return (
     <Card className="border-border">
