@@ -156,6 +156,126 @@ export type Database = {
         }
         Relationships: []
       }
+      dc_planner_leads: {
+        Row: {
+          build_type: string | null
+          continent: string | null
+          cooling_type: string | null
+          country: string | null
+          created_at: string
+          est_capex_max: number | null
+          est_capex_min: number | null
+          id: string
+          kw_per_rack: number | null
+          missing_items: string[]
+          notes: string | null
+          project_name: string | null
+          rack_count: number | null
+          readiness_score: number | null
+          total_it_load_kw: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          build_type?: string | null
+          continent?: string | null
+          cooling_type?: string | null
+          country?: string | null
+          created_at?: string
+          est_capex_max?: number | null
+          est_capex_min?: number | null
+          id?: string
+          kw_per_rack?: number | null
+          missing_items?: string[]
+          notes?: string | null
+          project_name?: string | null
+          rack_count?: number | null
+          readiness_score?: number | null
+          total_it_load_kw?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          build_type?: string | null
+          continent?: string | null
+          cooling_type?: string | null
+          country?: string | null
+          created_at?: string
+          est_capex_max?: number | null
+          est_capex_min?: number | null
+          id?: string
+          kw_per_rack?: number | null
+          missing_items?: string[]
+          notes?: string | null
+          project_name?: string | null
+          rack_count?: number | null
+          readiness_score?: number | null
+          total_it_load_kw?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      dc_providers: {
+        Row: {
+          capabilities: string[]
+          company_name: string
+          continent: string
+          country: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          evidence_links: string[]
+          id: string
+          is_leader: boolean
+          project_count: number
+          provider_type: Database["public"]["Enums"]["dc_provider_type"]
+          score: number
+          total_project_value: number
+          updated_at: string
+          website: string | null
+          years_experience: number
+        }
+        Insert: {
+          capabilities?: string[]
+          company_name: string
+          continent: string
+          country?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          evidence_links?: string[]
+          id?: string
+          is_leader?: boolean
+          project_count?: number
+          provider_type: Database["public"]["Enums"]["dc_provider_type"]
+          score?: number
+          total_project_value?: number
+          updated_at?: string
+          website?: string | null
+          years_experience?: number
+        }
+        Update: {
+          capabilities?: string[]
+          company_name?: string
+          continent?: string
+          country?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          evidence_links?: string[]
+          id?: string
+          is_leader?: boolean
+          project_count?: number
+          provider_type?: Database["public"]["Enums"]["dc_provider_type"]
+          score?: number
+          total_project_value?: number
+          updated_at?: string
+          website?: string | null
+          years_experience?: number
+        }
+        Relationships: []
+      }
       email_send_log: {
         Row: {
           created_at: string
@@ -486,6 +606,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "member" | "viewer"
+      dc_provider_type: "turnkey" | "specialist"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -614,6 +735,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "member", "viewer"],
+      dc_provider_type: ["turnkey", "specialist"],
     },
   },
 } as const

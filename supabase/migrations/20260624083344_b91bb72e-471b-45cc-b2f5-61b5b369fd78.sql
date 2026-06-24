@@ -1,0 +1,1 @@
+ALTER TABLE public.dc_providers ALTER COLUMN created_by DROP NOT NULL;

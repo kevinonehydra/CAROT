@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { Shield, Building2, LogOut } from 'lucide-react';
+import { Shield, Building2, LogOut, Globe2 } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 
 const PortalSelect = () => {
@@ -23,7 +23,7 @@ const PortalSelect = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Auditor Portal */}
           <motion.button
             whileHover={{ scale: 1.02 }}
@@ -63,6 +63,27 @@ const PortalSelect = () => {
             </p>
             <span className="inline-block mt-4 text-[10px] font-mono text-accent/60 uppercase tracking-wider">
               Enter Portal →
+            </span>
+          </motion.button>
+
+          {/* Marketplace Portal (IDCMP) */}
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => navigate('/marketplace')}
+            className="bg-card border border-border rounded-lg p-8 text-left hover:border-primary/40 transition-all group"
+          >
+            <div className="w-12 h-12 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center mb-4">
+              <Globe2 className="w-6 h-6 text-primary" />
+            </div>
+            <h2 className="font-mono text-lg font-semibold text-foreground group-hover:text-primary transition-colors">
+              Marketplace
+            </h2>
+            <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
+              Plan your data center build, estimate cost &amp; readiness, and connect with ranked builders and specialists worldwide.
+            </p>
+            <span className="inline-block mt-4 text-[10px] font-mono text-primary/60 uppercase tracking-wider">
+              Enter IDCMP →
             </span>
           </motion.button>
         </div>

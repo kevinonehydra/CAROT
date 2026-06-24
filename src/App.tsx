@@ -22,6 +22,7 @@ import AuditorGate from "./pages/AuditorGate";
 import AuditeeDashboard from "./pages/AuditeeDashboard";
 import NotFound from "./pages/NotFound";
 import About from "./pages/About";
+import Marketplace from "./pages/Marketplace";
 
 const queryClient = new QueryClient();
 
@@ -48,6 +49,7 @@ const App = () => (
             <Route path="/audit/:id/remediation" element={<ProtectedRoute><AuditorRoute><Remediation /></AuditorRoute></ProtectedRoute>} />
             <Route path="/settings" element={<ProtectedRoute><AuditorRoute><Settings /></AuditorRoute></ProtectedRoute>} />
             <Route path="/auditee" element={<ProtectedRoute><AuditeeDashboard /></ProtectedRoute>} />
+            <Route path="/marketplace" element={<ProtectedRoute><Marketplace /></ProtectedRoute>} />
             <Route path="/" element={<ProtectedRoute><PortalSelect /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
