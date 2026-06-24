@@ -16,7 +16,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
-import { ArrowLeft, Globe2, Calculator, Building2, Trophy, Loader2, Plus, ExternalLink, Sparkles, MapPin, Snowflake, AlertTriangle, CheckCircle2, Layers, Lock, Trash2 } from 'lucide-react';
+import { ArrowLeft, Globe2, Calculator, Building2, Trophy, Loader2, Plus, ExternalLink, Sparkles, MapPin, Snowflake, AlertTriangle, CheckCircle2, Layers, Lock, Trash2, Upload, Download, FileText, Eye } from 'lucide-react';
 import {
   COOLING_OPTIONS, BUILD_OPTIONS, READINESS_ITEMS,
   estimateCost, computeReadiness, formatUsd, coolingAdvice,
@@ -1172,6 +1172,8 @@ interface ExpansionSpec {
   timeline: string | null;
   contact_email: string | null;
   contact_phone: string | null;
+  document_path: string | null;
+  document_name: string | null;
   created_at: string;
 }
 
@@ -1181,6 +1183,20 @@ function ExpansionSpecs({ userId }: { userId?: string }) {
   const [saving, setSaving] = useState(false);
   const [scopeSearch, setScopeSearch] = useState('');
   const [scope, setScope] = useState<string[]>([]);
+  const [docFile, setDocFile] = useState<File | null>(null);
+
+  const { data: subscribed = false } = useQuery({
+    queryKey: ['my_subscription', userId],
+    enabled: !!userId,
+    queryFn: async () => {
+      const { data } = await (supabase as any)
+        .from('profiles')
+        .select('subscription_active')
+        .eq('user_id', userId)
+        .maybeSingle();
+      return !!data?.subscription_active;
+    },
+  });
   const [form, setForm] = useState({
     operator_company: '', continent: '', country: '', title: '', description: '',
     budget_usd: '', timeline: '', contact_email: '', contact_phone: '',
@@ -1212,6 +1228,18 @@ function ExpansionSpecs({ userId }: { userId?: string }) {
     if (!form.operator_company.trim() || !form.title.trim()) { toast.error('Company name and a spec title are required'); return; }
     if (scope.length === 0) { toast.error('Pick at least one component to upgrade'); return; }
     setSaving(true);
+
+    let documentPath: string | null = null;
+    let documentName: string | null = null;
+    if (docFile) {
+      const ext = docFile.name.split('.').pop() || 'bin';
+      const path = `${userId}/${crypto.randomUUID()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from('spec-documents').upload(path, docFile);
+      if (upErr) { setSaving(false); toast.error('Could not upload document'); return; }
+      documentPath = path;
+      documentName = docFile.name;
+    }
+
     const { error } = await (supabase as any).from('dc_expansion_specs').insert({
       created_by: userId,
       operator_company: form.operator_company.trim(),
@@ -1225,6 +1253,8 @@ function ExpansionSpecs({ userId }: { userId?: string }) {
       timeline: form.timeline.trim() || null,
       contact_email: form.contact_email.trim() || null,
       contact_phone: form.contact_phone.trim() || null,
+      document_path: documentPath,
+      document_name: documentName,
     });
     setSaving(false);
     if (error) { toast.error('Could not publish spec'); return; }
@@ -1233,6 +1263,7 @@ function ExpansionSpecs({ userId }: { userId?: string }) {
     setForm({ operator_company: '', continent: '', country: '', title: '', description: '', budget_usd: '', timeline: '', contact_email: '', contact_phone: '' });
     setScope([]);
     setScopeSearch('');
+    setDocFile(null);
     queryClient.invalidateQueries({ queryKey: ['dc_expansion_specs'] });
   };
 
@@ -1349,6 +1380,26 @@ function ExpansionSpecs({ userId }: { userId?: string }) {
                     <Input value={form.contact_phone} onChange={(e) => set('contact_phone', e.target.value)} placeholder="+27 11 000 0000" />
                   </div>
                 </div>
+
+                <div className="space-y-2">
+                  <Label className="text-xs font-mono">Specification document</Label>
+                  <p className="text-[11px] text-muted-foreground">
+                    Attach the full specification (PDF or image). It will be previewed faintly to providers — only subscribers can download the usable file.
+                  </p>
+                  <label className="flex items-center gap-2 rounded-md border border-dashed border-border px-3 py-3 text-xs font-mono cursor-pointer hover:border-primary/40 transition-colors">
+                    <Upload className="w-4 h-4 text-primary" />
+                    <span className="truncate">{docFile ? docFile.name : 'Choose a PDF or image…'}</span>
+                    <input
+                      type="file"
+                      accept="application/pdf,image/*"
+                      className="hidden"
+                      onChange={(e) => setDocFile(e.target.files?.[0] ?? null)}
+                    />
+                  </label>
+                  {docFile && (
+                    <button type="button" className="text-[10px] font-mono text-destructive" onClick={() => setDocFile(null)}>Remove file</button>
+                  )}
+                </div>
               </div>
               <DialogFooter>
                 <Button onClick={submit} disabled={saving} className="gap-2 font-mono">
@@ -1397,6 +1448,13 @@ function ExpansionSpecs({ userId }: { userId?: string }) {
                       {s.contact_email && <a href={`mailto:${s.contact_email}`} className="text-primary">✉ {s.contact_email}</a>}
                       {s.contact_phone && <span>☎ {s.contact_phone}</span>}
                     </div>
+                    {s.document_path && (
+                      <SpecDocument
+                        path={s.document_path}
+                        name={s.document_name}
+                        canDownload={subscribed || s.created_by === userId}
+                      />
+                    )}
                   </div>
                   {s.created_by === userId && (
                     <Button variant="ghost" size="sm" className="gap-1 text-destructive shrink-0" onClick={() => remove(s.id)}>
@@ -1417,6 +1475,82 @@ function ExpansionSpecs({ userId }: { userId?: string }) {
     </div>
   );
 }
+
+function SpecDocument({ path, name, canDownload }: { path: string; name: string | null; canDownload: boolean }) {
+  const isPdf = (name || path).toLowerCase().endsWith('.pdf');
+
+  const { data: url } = useQuery({
+    queryKey: ['spec_doc_url', path],
+    queryFn: async () => {
+      const { data } = await supabase.storage.from('spec-documents').createSignedUrl(path, 600);
+      return data?.signedUrl ?? null;
+    },
+  });
+
+  const download = async () => {
+    if (!canDownload) { toast.error('Downloading specs requires an active subscription'); return; }
+    const { data, error } = await supabase.storage.from('spec-documents').download(path);
+    if (error || !data) { toast.error('Could not download document'); return; }
+    const objectUrl = URL.createObjectURL(data);
+    const a = document.createElement('a');
+    a.href = objectUrl;
+    a.download = name || 'specification';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(objectUrl);
+  };
+
+  return (
+    <div className="mt-3 border-t border-border pt-3 space-y-2">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <span className="flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground">
+          <FileText className="w-3.5 h-3.5 text-primary" /> {name || 'Specification document'}
+        </span>
+        <Button
+          size="sm"
+          variant={canDownload ? 'default' : 'outline'}
+          className="gap-1.5 font-mono text-[10px] h-7"
+          onClick={download}
+          disabled={!canDownload}
+        >
+          {canDownload ? <Download className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+          {canDownload ? 'Download' : 'Subscribe to download'}
+        </Button>
+      </div>
+
+      {/* Faint preview — readable but watermarked, full download is gated */}
+      <div className="relative rounded-md border border-border overflow-hidden bg-muted/30" style={{ height: 320 }}>
+        {url ? (
+          isPdf ? (
+            <iframe
+              src={`${url}#toolbar=0&navpanes=0`}
+              title="Specification preview"
+              className="w-full h-full opacity-40 pointer-events-none select-none"
+            />
+          ) : (
+            <img
+              src={url}
+              alt="Specification preview"
+              className="w-full h-full object-contain opacity-40 pointer-events-none select-none"
+            />
+          )
+        ) : (
+          <div className="flex items-center justify-center h-full text-muted-foreground">
+            <Loader2 className="w-5 h-5 animate-spin" />
+          </div>
+        )}
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <span className="text-base font-mono uppercase tracking-[0.3em] text-foreground/20 -rotate-12 flex items-center gap-2">
+            <Eye className="w-4 h-4" /> Preview only
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
 
 
 

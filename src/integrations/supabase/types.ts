@@ -166,6 +166,8 @@ export type Database = {
           created_at: string
           created_by: string
           description: string | null
+          document_name: string | null
+          document_path: string | null
           id: string
           is_full_mep: boolean
           operator_company: string
@@ -183,6 +185,8 @@ export type Database = {
           created_at?: string
           created_by: string
           description?: string | null
+          document_name?: string | null
+          document_path?: string | null
           id?: string
           is_full_mep?: boolean
           operator_company: string
@@ -200,6 +204,8 @@ export type Database = {
           created_at?: string
           created_by?: string
           description?: string | null
+          document_name?: string | null
+          document_path?: string | null
           id?: string
           is_full_mep?: boolean
           operator_company?: string
@@ -558,6 +564,7 @@ export type Database = {
           full_name: string | null
           id: string
           organization_id: string | null
+          subscription_active: boolean
           updated_at: string
           user_id: string
         }
@@ -568,6 +575,7 @@ export type Database = {
           full_name?: string | null
           id?: string
           organization_id?: string | null
+          subscription_active?: boolean
           updated_at?: string
           user_id: string
         }
@@ -578,6 +586,7 @@ export type Database = {
           full_name?: string | null
           id?: string
           organization_id?: string | null
+          subscription_active?: boolean
           updated_at?: string
           user_id?: string
         }
@@ -655,6 +664,7 @@ export type Database = {
         Returns: number
       }
       get_user_org_id: { Args: { _user_id: string }; Returns: string }
+      has_active_subscription: { Args: { _user_id: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
