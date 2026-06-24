@@ -475,8 +475,14 @@ export default function Marketplace() {
                       {site.orgName && <strong className="text-foreground">{site.orgName}</strong>}
                       {site.location && ` · ${site.location}`}
                       {site.powerAvailability && ` · ${site.powerAvailability}`}
+                      {siteResult && (
+                        <span className="block mt-1 text-primary">
+                          Suitability {siteResult.suitabilityScore}/100 · {siteResult.tenantFitVerdict} · {siteResult.recommendedRating}
+                        </span>
+                      )}
                     </div>
                   )}
+
                   <div className="space-y-2">
                     <Label className="text-xs font-mono">Total IT load (kW)</Label>
                     <Input type="number" value={totalLoad} onChange={(e) => onTotalLoad(e.target.value)} placeholder="e.g. 1000 (= 1 MW)" />
