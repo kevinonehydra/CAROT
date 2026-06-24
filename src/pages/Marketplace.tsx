@@ -50,6 +50,38 @@ interface Provider {
   is_leader: boolean;
 }
 
+const TENANT_TYPES = [
+  { value: 'hyperscaler', label: 'Hyperscaler', desc: 'Cloud-scale, 100+ MW, large land bank' },
+  { value: 'enterprise', label: 'Enterprise', desc: 'Single-company private facility' },
+  { value: 'colocation', label: 'Colocation', desc: 'Carrier-neutral, multi-tenant' },
+  { value: 'edge', label: 'Edge', desc: 'Small, low-latency, near users' },
+  { value: 'sovereign', label: 'Sovereign / Government', desc: 'Data residency, max security' },
+];
+
+interface SiteResult {
+  suitabilityScore: number;
+  tenantFitVerdict: string;
+  verdictSummary: string;
+  recommendedRating: string;
+  disqualifiers: { issue: string; standard?: string; impact: string }[];
+  strengths: string[];
+  recommendations: { action: string; priority: string }[];
+}
+
+const verdictColor = (v: string) => {
+  if (v.includes('Excellent') || v.includes('Good')) return 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10';
+  if (v.includes('Conditional')) return 'text-amber-400 border-amber-500/30 bg-amber-500/10';
+  return 'text-destructive border-destructive/30 bg-destructive/10';
+};
+
+const priorityColor = (p: string) => {
+  if (p === 'Critical') return 'bg-destructive/15 text-destructive border-destructive/30';
+  if (p === 'High') return 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+  if (p === 'Medium') return 'bg-primary/15 text-primary border-primary/30';
+  return 'bg-muted text-muted-foreground border-border';
+};
+
+
 export default function Marketplace() {
   const navigate = useNavigate();
   const { user } = useAuth();
