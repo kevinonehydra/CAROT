@@ -983,6 +983,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
     setOpen(false);
     setForm({ company_name: '', continent: '', country: '', years_experience: '', project_count: '', total_project_value: '', description: '', website: '', address: '', phone: '', email: '', specialist_category: '', operational_capacity_mw: '', planned_capacity_mw: '' });
     setCaps([]);
+    setCapSearch('');
     onCreated();
   };
 
