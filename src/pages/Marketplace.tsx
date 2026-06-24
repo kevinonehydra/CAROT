@@ -1228,6 +1228,18 @@ function ExpansionSpecs({ userId }: { userId?: string }) {
     if (!form.operator_company.trim() || !form.title.trim()) { toast.error('Company name and a spec title are required'); return; }
     if (scope.length === 0) { toast.error('Pick at least one component to upgrade'); return; }
     setSaving(true);
+
+    let documentPath: string | null = null;
+    let documentName: string | null = null;
+    if (docFile) {
+      const ext = docFile.name.split('.').pop() || 'bin';
+      const path = `${userId}/${crypto.randomUUID()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from('spec-documents').upload(path, docFile);
+      if (upErr) { setSaving(false); toast.error('Could not upload document'); return; }
+      documentPath = path;
+      documentName = docFile.name;
+    }
+
     const { error } = await (supabase as any).from('dc_expansion_specs').insert({
       created_by: userId,
       operator_company: form.operator_company.trim(),
@@ -1241,6 +1253,8 @@ function ExpansionSpecs({ userId }: { userId?: string }) {
       timeline: form.timeline.trim() || null,
       contact_email: form.contact_email.trim() || null,
       contact_phone: form.contact_phone.trim() || null,
+      document_path: documentPath,
+      document_name: documentName,
     });
     setSaving(false);
     if (error) { toast.error('Could not publish spec'); return; }
@@ -1249,6 +1263,7 @@ function ExpansionSpecs({ userId }: { userId?: string }) {
     setForm({ operator_company: '', continent: '', country: '', title: '', description: '', budget_usd: '', timeline: '', contact_email: '', contact_phone: '' });
     setScope([]);
     setScopeSearch('');
+    setDocFile(null);
     queryClient.invalidateQueries({ queryKey: ['dc_expansion_specs'] });
   };
 
