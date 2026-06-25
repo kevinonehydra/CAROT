@@ -279,76 +279,130 @@ export type Database = {
       dc_providers: {
         Row: {
           address: string | null
+          availability: string | null
           capabilities: string[]
+          capability_tags: string[]
+          capacity_bands: string[]
           company_name: string
+          company_size: string | null
+          contact_person: string | null
           continent: string
           country: string | null
           created_at: string
           created_by: string | null
+          dc_experience: string[]
+          delivery_modes: string[]
           description: string | null
           email: string | null
+          established_year: number | null
           evidence_links: string[]
+          evidence_types: string[]
           id: string
           is_leader: boolean
+          maturity_level: string | null
           operational_capacity_mw: number
+          ownership_attributes: string[]
+          ownership_type: string | null
           phone: string | null
           planned_capacity_mw: number
           project_count: number
           provider_type: Database["public"]["Enums"]["dc_provider_type"]
+          reach: string | null
+          regions_served: string[]
           score: number
+          sectors_served: string[]
           specialist_category: string | null
+          standards_familiarity: string[]
           total_project_value: number
           updated_at: string
+          verification_badges: string[]
+          verified: boolean
           website: string | null
           years_experience: number
         }
         Insert: {
           address?: string | null
+          availability?: string | null
           capabilities?: string[]
+          capability_tags?: string[]
+          capacity_bands?: string[]
           company_name: string
+          company_size?: string | null
+          contact_person?: string | null
           continent: string
           country?: string | null
           created_at?: string
           created_by?: string | null
+          dc_experience?: string[]
+          delivery_modes?: string[]
           description?: string | null
           email?: string | null
+          established_year?: number | null
           evidence_links?: string[]
+          evidence_types?: string[]
           id?: string
           is_leader?: boolean
+          maturity_level?: string | null
           operational_capacity_mw?: number
+          ownership_attributes?: string[]
+          ownership_type?: string | null
           phone?: string | null
           planned_capacity_mw?: number
           project_count?: number
           provider_type: Database["public"]["Enums"]["dc_provider_type"]
+          reach?: string | null
+          regions_served?: string[]
           score?: number
+          sectors_served?: string[]
           specialist_category?: string | null
+          standards_familiarity?: string[]
           total_project_value?: number
           updated_at?: string
+          verification_badges?: string[]
+          verified?: boolean
           website?: string | null
           years_experience?: number
         }
         Update: {
           address?: string | null
+          availability?: string | null
           capabilities?: string[]
+          capability_tags?: string[]
+          capacity_bands?: string[]
           company_name?: string
+          company_size?: string | null
+          contact_person?: string | null
           continent?: string
           country?: string | null
           created_at?: string
           created_by?: string | null
+          dc_experience?: string[]
+          delivery_modes?: string[]
           description?: string | null
           email?: string | null
+          established_year?: number | null
           evidence_links?: string[]
+          evidence_types?: string[]
           id?: string
           is_leader?: boolean
+          maturity_level?: string | null
           operational_capacity_mw?: number
+          ownership_attributes?: string[]
+          ownership_type?: string | null
           phone?: string | null
           planned_capacity_mw?: number
           project_count?: number
           provider_type?: Database["public"]["Enums"]["dc_provider_type"]
+          reach?: string | null
+          regions_served?: string[]
           score?: number
+          sectors_served?: string[]
           specialist_category?: string | null
+          standards_familiarity?: string[]
           total_project_value?: number
           updated_at?: string
+          verification_badges?: string[]
+          verified?: boolean
           website?: string | null
           years_experience?: number
         }
