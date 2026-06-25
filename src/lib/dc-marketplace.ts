@@ -203,3 +203,210 @@ export function isFullMepScope(scopeItems: string[]): boolean {
   });
 }
 
+// ---------------------------------------------------------------------------
+// PART 1 — CAPABILITY PASSPORT TAXONOMY
+// ---------------------------------------------------------------------------
+export const CAPABILITY_TAGS = [
+  'Turnkey builder',
+  'Electrical contractor',
+  'MV/LV specialist',
+  'UPS specialist',
+  'Generator specialist',
+  'Cooling specialist',
+  'Fire suppression',
+  'Fire detection',
+  'BMS / DCIM',
+  'Security & access control',
+  'Civil works',
+  'White space fit-out',
+  'Structured cabling',
+  'Containment',
+  'Design consultant',
+  'Commissioning agent',
+  'Certification consultant',
+  'Operations specialist',
+  'Maintenance provider',
+] as const;
+
+export const DC_EXPERIENCE = [
+  'Edge',
+  'Enterprise',
+  'Hyperscale',
+  'Colocation',
+  'Modular',
+  'Containerized',
+  'AI / HPC-ready',
+  'Telecom',
+  'Banking',
+  'Government',
+  'Healthcare',
+  'Industrial',
+] as const;
+
+export const SECTORS_SERVED = [
+  'Cloud & hyperscale',
+  'Telecommunications',
+  'Banking & finance',
+  'Government & sovereign',
+  'Healthcare',
+  'Education & research',
+  'Manufacturing & industrial',
+  'Retail & e-commerce',
+  'Energy & utilities',
+] as const;
+
+export const STANDARDS_FAMILIARITY = [
+  'TIA-942',
+  'Uptime Tier',
+  'ISO 27001',
+  'ISO 22301',
+  'ISO 50001',
+  'ASHRAE TC 9.9',
+  'EN / IEC electrical standards',
+  'Local authority compliance',
+] as const;
+
+export const CAPACITY_BANDS = [
+  'Below 100 kW',
+  '100 kW – 1 MW',
+  '1 MW – 5 MW',
+  '5 MW – 20 MW',
+  '20 MW+',
+] as const;
+
+export const DELIVERY_MODES = [
+  'Design only',
+  'Install only',
+  'Design & build',
+  'Operations & maintenance',
+] as const;
+
+export const EVIDENCE_TYPES = [
+  'Project photos',
+  'Completion letters',
+  'References',
+  'Safety records',
+  'Commissioning records',
+  'OEM letters',
+  'Certifications',
+  'Case studies',
+] as const;
+
+// Part 5 — Inclusive economy: provider maturity levels.
+export const MATURITY_LEVELS = [
+  'Emerging Specialist',
+  'Verified Local Contractor',
+  'Regional Specialist',
+  'Enterprise Provider',
+  'Turnkey Delivery Partner',
+  'Global Strategic Partner',
+] as const;
+
+export const REACH_LEVELS = [
+  { value: 'local', label: 'Local' },
+  { value: 'regional', label: 'Regional' },
+  { value: 'global', label: 'Global' },
+  { value: 'emerging', label: 'Emerging' },
+] as const;
+
+export const AVAILABILITY_OPTIONS = [
+  'Available now',
+  'Available within 1 month',
+  'Available within 3 months',
+  'Fully booked',
+  'By enquiry',
+] as const;
+
+export const COMPANY_SIZES = ['1–10', '11–50', '51–200', '201–1000', '1000+'] as const;
+
+export const OWNERSHIP_TYPES = [
+  'Private',
+  'Public / listed',
+  'State-owned',
+  'Joint venture',
+  'Family-owned',
+  'Cooperative',
+] as const;
+
+// Inclusive ownership / participation attributes (Part 5).
+export const OWNERSHIP_ATTRIBUTES = [
+  'SME supplier',
+  'Local supplier',
+  'Emerging company',
+  'Women-owned',
+  'Youth-owned',
+  'Black-owned',
+  'Joint-venture ready',
+  'Subcontractor ready',
+  'Mentorship ready',
+] as const;
+
+// Part 6 — Evidence-based verification badges.
+export const VERIFICATION_BADGES = [
+  'Identity Verified',
+  'Business Registration Verified',
+  'Project Evidence Verified',
+  'Reference Checked',
+  'OEM Partner Verified',
+  'Insurance Verified',
+  'Safety File Verified',
+  'Data Center Experience Verified',
+  'TIA-942 Familiarity Verified',
+  'Uptime Project Experience Verified',
+  'Commissioning Evidence Verified',
+] as const;
+
+export type CapabilityTag = (typeof CAPABILITY_TAGS)[number];
+export type MaturityLevel = (typeof MATURITY_LEVELS)[number];
+export type VerificationBadge = (typeof VERIFICATION_BADGES)[number];
+
+// ---------------------------------------------------------------------------
+// PART 17 — PROVIDER CAPABILITY SCORE (evidence-based, not star ratings)
+// ---------------------------------------------------------------------------
+export interface ProviderScoreInput {
+  years_experience?: number;
+  project_count?: number;
+  dc_experience?: string[];
+  standards_familiarity?: string[];
+  regions_served?: string[];
+  capacity_bands?: string[];
+  evidence_types?: string[];
+  verification_badges?: string[];
+  description?: string | null;
+}
+
+export interface ProviderScoreBreakdown {
+  verifiedExperience: number;
+  standards: number;
+  regional: number;
+  documentation: number;
+  safetyCompliance: number;
+  responseQuality: number;
+  total: number;
+}
+
+export function computeProviderScore(p: ProviderScoreInput): ProviderScoreBreakdown {
+  const verifiedExperience = Math.min(
+    Math.round((p.years_experience ?? 0) * 0.7) +
+      Math.min(p.project_count ?? 0, 10) +
+      ((p.verification_badges ?? []).includes('Data Center Experience Verified') ? 8 : 0),
+    30,
+  );
+  const standards = Math.min((p.standards_familiarity ?? []).length * 3, 20);
+  const regional = Math.min((p.regions_served ?? []).length * 4, 15);
+  const documentation = Math.min(
+    (p.evidence_types ?? []).length * 2 + ((p.description ?? '').length > 120 ? 3 : 0),
+    15,
+  );
+  const safetyCompliance = Math.min(
+    ((p.verification_badges ?? []).includes('Safety File Verified') ? 6 : 0) +
+      ((p.verification_badges ?? []).includes('Insurance Verified') ? 4 : 0),
+    10,
+  );
+  const responseQuality = Math.min((p.verification_badges ?? []).length, 10);
+  const total =
+    verifiedExperience + standards + regional + documentation + safetyCompliance + responseQuality;
+  return { verifiedExperience, standards, regional, documentation, safetyCompliance, responseQuality, total };
+}
+
+
