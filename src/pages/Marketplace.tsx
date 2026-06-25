@@ -967,6 +967,36 @@ export default function Marketplace() {
   );
 }
 
+// Reusable chip multi-select used across the capability passport.
+function ChipMulti({ label, options, selected, onToggle, hint }: {
+  label: string; options: readonly string[]; selected: string[];
+  onToggle: (v: string) => void; hint?: string;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <Label className="text-xs font-mono">{label}</Label>
+      {hint && <p className="text-[10px] text-muted-foreground">{hint}</p>}
+      <div className="flex flex-wrap gap-1.5">
+        {options.map((o) => {
+          const on = selected.includes(o);
+          return (
+            <button
+              key={o}
+              type="button"
+              onClick={() => onToggle(o)}
+              className={`text-[10px] rounded-full border px-2.5 py-1 transition-colors ${
+                on ? 'bg-primary text-primary-foreground border-transparent' : 'border-border text-muted-foreground hover:border-primary/50'
+              }`}
+            >
+              {o}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId?: string }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
