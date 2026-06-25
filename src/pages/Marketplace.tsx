@@ -1026,16 +1026,36 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
       address: form.address.trim() || null,
       phone: form.phone.trim() || null,
       email: form.email.trim() || null,
+      // Part 1 — capability passport
+      established_year: parseInt(form.established_year) || null,
+      company_size: form.company_size || null,
+      ownership_type: form.ownership_type || null,
+      contact_person: form.contact_person.trim() || null,
+      maturity_level: form.maturity_level || null,
+      reach: form.reach || null,
+      availability: form.availability || null,
+      capability_tags: capabilityTags,
+      regions_served: regionsServed,
+      dc_experience: dcExperience,
+      sectors_served: sectorsServed,
+      standards_familiarity: standards,
+      capacity_bands: capacityBands,
+      delivery_modes: deliveryModes,
+      evidence_types: evidenceTypes,
+      ownership_attributes: ownershipAttrs,
     });
     setSaving(false);
     if (error) { toast.error('Could not save listing'); return; }
     toast.success('Your company is now listed and ranked');
     setOpen(false);
-    setForm({ company_name: '', continent: '', country: '', years_experience: '', project_count: '', total_project_value: '', description: '', website: '', address: '', phone: '', email: '', specialist_category: '', operational_capacity_mw: '', planned_capacity_mw: '' });
+    setForm({ company_name: '', continent: '', country: '', years_experience: '', project_count: '', total_project_value: '', description: '', website: '', address: '', phone: '', email: '', specialist_category: '', operational_capacity_mw: '', planned_capacity_mw: '', established_year: '', company_size: '', ownership_type: '', contact_person: '', maturity_level: '', reach: '', availability: '' });
     setCaps([]);
     setCapSearch('');
+    setCapabilityTags([]); setRegionsServed([]); setDcExperience([]); setSectorsServed([]);
+    setStandards([]); setCapacityBands([]); setDeliveryModes([]); setEvidenceTypes([]); setOwnershipAttrs([]);
     onCreated();
   };
+
 
 
   return (
