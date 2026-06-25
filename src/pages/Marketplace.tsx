@@ -53,7 +53,27 @@ interface Provider {
   planned_capacity_mw: number;
   score: number;
   is_leader: boolean;
+  // Part 1 — capability passport
+  regions_served?: string[] | null;
+  established_year?: number | null;
+  company_size?: string | null;
+  ownership_type?: string | null;
+  contact_person?: string | null;
+  verified?: boolean | null;
+  capability_tags?: string[] | null;
+  dc_experience?: string[] | null;
+  standards_familiarity?: string[] | null;
+  capacity_bands?: string[] | null;
+  delivery_modes?: string[] | null;
+  evidence_types?: string[] | null;
+  sectors_served?: string[] | null;
+  maturity_level?: string | null;
+  reach?: string | null;
+  availability?: string | null;
+  verification_badges?: string[] | null;
+  ownership_attributes?: string[] | null;
 }
+
 
 const TENANT_TYPES = [
   { value: 'hyperscaler', label: 'Hyperscaler', desc: 'Cloud-scale, 100+ MW, large land bank' },
