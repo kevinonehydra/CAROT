@@ -39,6 +39,7 @@ const App = () => (
           <Routes>
             <Route path="/about" element={<About />} />
             {QA_PREVIEW_ENABLED && <Route path="/qa-preview" element={<QAPreview />} />}
+            {QA_PREVIEW_ENABLED && <Route path="/qa-preview/app-map" element={<QAAppMap />} />}
             <Route path="/auth" element={<Auth />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/site-advisor" element={<SiteAdvisor />} />
