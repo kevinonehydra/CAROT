@@ -23,6 +23,8 @@ import AuditeeDashboard from "./pages/AuditeeDashboard";
 import NotFound from "./pages/NotFound";
 import About from "./pages/About";
 import Marketplace from "./pages/Marketplace";
+import QAPreview from "./pages/QAPreview";
+import { QA_PREVIEW_ENABLED } from "@/lib/qa-mode";
 
 const queryClient = new QueryClient();
 
