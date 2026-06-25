@@ -1233,6 +1233,102 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                 <Label className="text-xs font-mono">Website</Label>
                 <Input value={form.website} onChange={(e) => set('website', e.target.value)} placeholder="https://" />
               </div>
+
+              {/* Part 1 — Capability Passport */}
+              <div className="pt-2 border-t border-border space-y-4">
+                <p className="text-xs font-mono uppercase tracking-wider text-primary">Capability passport</p>
+                <p className="text-[10px] text-muted-foreground -mt-2">
+                  The more of your professional data-center passport you complete, the higher your capability score and
+                  the more matches you receive.
+                </p>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Established year</Label>
+                    <Input type="number" value={form.established_year} onChange={(e) => set('established_year', e.target.value)} placeholder="e.g. 2014" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Contact person</Label>
+                    <Input value={form.contact_person} onChange={(e) => set('contact_person', e.target.value)} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Company size</Label>
+                    <Select value={form.company_size} onValueChange={(v) => set('company_size', v)}>
+                      <SelectTrigger><SelectValue placeholder="Employees" /></SelectTrigger>
+                      <SelectContent>{COMPANY_SIZES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Ownership type</Label>
+                    <Select value={form.ownership_type} onValueChange={(v) => set('ownership_type', v)}>
+                      <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                      <SelectContent>{OWNERSHIP_TYPES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Maturity level</Label>
+                    <Select value={form.maturity_level} onValueChange={(v) => set('maturity_level', v)}>
+                      <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                      <SelectContent>{MATURITY_LEVELS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Reach</Label>
+                    <Select value={form.reach} onValueChange={(v) => set('reach', v)}>
+                      <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                      <SelectContent>{REACH_LEVELS.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}</SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2 col-span-2">
+                    <Label className="text-xs font-mono">Availability</Label>
+                    <Select value={form.availability} onValueChange={(v) => set('availability', v)}>
+                      <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                      <SelectContent>{AVAILABILITY_OPTIONS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <ChipMulti label="Capability tags — what you can do" options={CAPABILITY_TAGS}
+                  selected={capabilityTags} onToggle={(v) => toggleIn(setCapabilityTags, v)} />
+                <ChipMulti label="Data-center experience" options={DC_EXPERIENCE}
+                  selected={dcExperience} onToggle={(v) => toggleIn(setDcExperience, v)} />
+                <ChipMulti label="Sectors served" options={SECTORS_SERVED}
+                  selected={sectorsServed} onToggle={(v) => toggleIn(setSectorsServed, v)} />
+                <ChipMulti label="Standards familiarity" options={STANDARDS_FAMILIARITY}
+                  selected={standards} onToggle={(v) => toggleIn(setStandards, v)} />
+                <ChipMulti label="Project capacity you can handle" options={CAPACITY_BANDS}
+                  selected={capacityBands} onToggle={(v) => toggleIn(setCapacityBands, v)} />
+                <ChipMulti label="Delivery modes" options={DELIVERY_MODES}
+                  selected={deliveryModes} onToggle={(v) => toggleIn(setDeliveryModes, v)} />
+                <ChipMulti label="Regions you can work in" options={CONTINENTS}
+                  selected={regionsServed} onToggle={(v) => toggleIn(setRegionsServed, v)} />
+                <ChipMulti label="Evidence you can provide" options={EVIDENCE_TYPES}
+                  selected={evidenceTypes} onToggle={(v) => toggleIn(setEvidenceTypes, v)} />
+                <ChipMulti label="Inclusive economy attributes" options={OWNERSHIP_ATTRIBUTES}
+                  hint="Helps buyers discover capable local, SME and emerging specialists. Optional — declare only what applies."
+                  selected={ownershipAttrs} onToggle={(v) => toggleIn(setOwnershipAttrs, v)} />
+
+                <div className="rounded-md border border-border bg-muted/30 p-3">
+                  <p className="text-[11px] font-mono text-muted-foreground">
+                    Live capability score preview:{' '}
+                    <span className="text-primary font-semibold">
+                      {computeProviderScore({
+                        years_experience: parseInt(form.years_experience) || 0,
+                        project_count: parseInt(form.project_count) || 0,
+                        dc_experience: dcExperience,
+                        standards_familiarity: standards,
+                        regions_served: regionsServed,
+                        capacity_bands: capacityBands,
+                        evidence_types: evidenceTypes,
+                        verification_badges: [],
+                        description: form.description,
+                      }).total}/100
+                    </span>{' '}
+                    — verification badges are awarded after evidence review and add further points.
+                  </p>
+                </div>
+              </div>
+
             </div>
             <DialogFooter>
               <Button onClick={submit} disabled={saving} className="gap-2 font-mono">
