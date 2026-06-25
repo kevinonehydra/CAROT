@@ -914,13 +914,47 @@ export default function Marketplace() {
                             <Badge variant="outline" className="text-[9px] font-mono text-primary border-primary/40">{p.specialist_category}</Badge>
                           )}
                           <Badge variant="outline" className="text-[9px] font-mono text-muted-foreground">{p.continent}{p.country ? ` · ${p.country}` : ''}</Badge>
+                          {p.maturity_level && (
+                            <Badge variant="outline" className="text-[9px] font-mono border-sky-500/40 text-sky-400">{p.maturity_level}</Badge>
+                          )}
+                          {p.availability && (
+                            <Badge variant="outline" className="text-[9px] font-mono border-emerald-500/30 text-emerald-400">{p.availability}</Badge>
+                          )}
                         </div>
+                        {/* Part 6 — verification badges (proof, not stars) */}
+                        {(p.verified || (p.verification_badges && p.verification_badges.length > 0)) && (
+                          <div className="flex flex-wrap gap-1 mt-2">
+                            {p.verified && (
+                              <Badge className="text-[9px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"><ShieldCheck className="w-2.5 h-2.5 mr-1" />Verified</Badge>
+                            )}
+                            {(p.verification_badges ?? []).map((b) => (
+                              <Badge key={b} variant="outline" className="text-[9px] font-mono border-emerald-500/30 text-emerald-400">{b}</Badge>
+                            ))}
+                          </div>
+                        )}
                         {p.description && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{p.description}</p>}
                         <div className="flex flex-wrap gap-1 mt-2">
-                          {p.capabilities.slice(0, 5).map((c) => (
+                          {(p.capability_tags && p.capability_tags.length > 0 ? p.capability_tags : p.capabilities).slice(0, 6).map((c) => (
                             <span key={c} className="text-[9px] font-mono bg-muted px-1.5 py-0.5 rounded text-muted-foreground">{c}</span>
                           ))}
                         </div>
+                        {/* Passport quick facts */}
+                        {((p.capacity_bands?.length ?? 0) > 0 || (p.standards_familiarity?.length ?? 0) > 0 || (p.dc_experience?.length ?? 0) > 0) && (
+                          <div className="flex flex-wrap gap-x-4 gap-y-0.5 mt-2 text-[10px] font-mono text-muted-foreground">
+                            {(p.capacity_bands?.length ?? 0) > 0 && <span>⚡ {p.capacity_bands!.join(', ')}</span>}
+                            {(p.standards_familiarity?.length ?? 0) > 0 && <span>📐 {p.standards_familiarity!.slice(0, 3).join(', ')}</span>}
+                            {(p.dc_experience?.length ?? 0) > 0 && <span>🏢 {p.dc_experience!.slice(0, 3).join(', ')}</span>}
+                          </div>
+                        )}
+                        {/* Part 5 — inclusive economy attributes */}
+                        {(p.ownership_attributes?.length ?? 0) > 0 && (
+                          <div className="flex flex-wrap gap-1 mt-2">
+                            {p.ownership_attributes!.map((a) => (
+                              <Badge key={a} variant="outline" className="text-[9px] font-mono border-violet-500/30 text-violet-400">{a}</Badge>
+                            ))}
+                          </div>
+                        )}
+
                         {p.provider_type === 'operator' ? (
                           <div className="flex gap-4 mt-2 text-[10px] font-mono text-muted-foreground">
                             <span className="text-emerald-400">{p.operational_capacity_mw} MW operational</span>
