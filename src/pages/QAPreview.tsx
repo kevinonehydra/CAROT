@@ -1,4 +1,12 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import { toPng } from 'html-to-image';
+import JSZip from 'jszip';
+import { Download, Map as MapIcon, Loader2 } from 'lucide-react';
+import {
+  screenInventoryMd, workflowMapMd, componentInventoryMd,
+  knownLimitationsMd, mockDataJson,
+} from '@/lib/qa-export';
 import { Navigate } from 'react-router-dom';
 import {
   LayoutDashboard, ClipboardList, FilePlus2, FileSearch, AlertTriangle,
