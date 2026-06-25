@@ -1,4 +1,12 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import { toPng } from 'html-to-image';
+import JSZip from 'jszip';
+import { Download, Map as MapIcon, Loader2 } from 'lucide-react';
+import {
+  screenInventoryMd, workflowMapMd, componentInventoryMd,
+  knownLimitationsMd, mockDataJson,
+} from '@/lib/qa-export';
 import { Navigate } from 'react-router-dom';
 import {
   LayoutDashboard, ClipboardList, FilePlus2, FileSearch, AlertTriangle,
@@ -457,6 +465,9 @@ const SCREENS: Record<ScreenId, () => JSX.Element> = {
 
 export default function QAPreview() {
   const [screen, setScreen] = useState<ScreenId>('dashboard');
+  const [exporting, setExporting] = useState(false);
+  const [captureWidth, setCaptureWidth] = useState<number | null>(null);
+  const captureRef = useRef<HTMLDivElement>(null);
 
   // Flag gate: when disabled, behave as if the route does not exist.
   if (!QA_PREVIEW_ENABLED) {
@@ -464,6 +475,68 @@ export default function QAPreview() {
   }
 
   const Screen = SCREENS[screen];
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  async function snap(folder: JSZip | null, prefix: string, width: number | null) {
+    setCaptureWidth(width);
+    for (const n of NAV) {
+      setScreen(n.id);
+      await wait(380);
+      if (!captureRef.current) continue;
+      try {
+        const dataUrl = await toPng(captureRef.current, {
+          backgroundColor: '#0f1419',
+          pixelRatio: width ? 1.5 : 1,
+          skipFonts: true,
+          cacheBust: false,
+        });
+        folder?.file(`${prefix}_${n.id}.png`, dataUrl.split(',')[1], { base64: true });
+      } catch {
+        /* skip a screen that fails to render */
+      }
+    }
+  }
+
+  async function handleExport() {
+    setExporting(true);
+    try {
+      const zip = new JSZip();
+      zip.file('qa_screen_inventory.md', screenInventoryMd());
+      zip.file('qa_workflow_map.md', workflowMapMd());
+      zip.file('qa_component_inventory.md', componentInventoryMd());
+      zip.file('qa_known_limitations.md', knownLimitationsMd());
+      zip.file('qa_mock_data.json', mockDataJson());
+      zip.file(
+        'README.md',
+        '# TIVA QA Review Package\n\nGenerated from /qa-preview (read-only, mock data).\n' +
+          'Contains NO secrets, keys, tokens, or real customer data.\n\n' +
+          '- qa_screen_inventory.md — every screen, route, action, form, role, status\n' +
+          '- qa_workflow_map.md — key end-to-end workflows\n' +
+          '- qa_component_inventory.md — reusable components and data sources\n' +
+          '- qa_mock_data.json — all synthetic demo data\n' +
+          '- qa_known_limitations.md — unfinished/placeholder/disabled areas\n' +
+          '- screenshots/ — desktop + mobile captures of each QA screen\n',
+      );
+
+      const shots = zip.folder('screenshots');
+      await snap(shots, 'desktop', null);
+      await snap(shots, 'mobile', 390);
+
+      // restore view
+      setCaptureWidth(null);
+      setScreen('dashboard');
+
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'tiva_qa_review_package.zip';
+      a.click();
+      URL.revokeObjectURL(url);
+    } finally {
+      setExporting(false);
+    }
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -480,6 +553,17 @@ export default function QAPreview() {
             <p className="text-sm font-bold">TIVA · QA Preview</p>
             <p className="text-xs text-muted-foreground">{mock.qaUser.full_name}</p>
           </div>
+
+          <div className="space-y-2 mb-3 px-1">
+            <Button size="sm" className="w-full gap-1.5" onClick={handleExport} disabled={exporting}>
+              {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+              {exporting ? 'Building…' : 'Export QA Review Package'}
+            </Button>
+            <Button size="sm" variant="outline" className="w-full gap-1.5" asChild>
+              <Link to="/qa-preview/app-map"><MapIcon className="w-4 h-4" /> App Map (text)</Link>
+            </Button>
+          </div>
+
           <nav className="space-y-0.5">
             {NAV.map((n) => {
               const Icon = n.icon;
@@ -502,10 +586,17 @@ export default function QAPreview() {
         </aside>
 
         {/* Screen */}
-        <main className="flex-1 p-6 max-w-6xl">
-          <Screen />
+        <main className="flex-1 p-6 overflow-x-auto">
+          <div
+            ref={captureRef}
+            className="bg-background"
+            style={captureWidth ? { width: captureWidth, maxWidth: '100%' } : { maxWidth: '72rem' }}
+          >
+            <Screen />
+          </div>
         </main>
       </div>
     </div>
   );
 }
+
