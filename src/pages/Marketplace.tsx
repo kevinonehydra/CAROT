@@ -976,9 +976,22 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
     total_project_value: '', description: '', website: '',
     address: '', phone: '', email: '', specialist_category: '',
     operational_capacity_mw: '', planned_capacity_mw: '',
+    established_year: '', company_size: '', ownership_type: '', contact_person: '',
+    maturity_level: '', reach: '', availability: '',
   });
   const [caps, setCaps] = useState<string[]>([]);
   const [capSearch, setCapSearch] = useState('');
+  // Part 1 — capability passport multi-selects
+  const [capabilityTags, setCapabilityTags] = useState<string[]>([]);
+  const [regionsServed, setRegionsServed] = useState<string[]>([]);
+  const [dcExperience, setDcExperience] = useState<string[]>([]);
+  const [sectorsServed, setSectorsServed] = useState<string[]>([]);
+  const [standards, setStandards] = useState<string[]>([]);
+  const [capacityBands, setCapacityBands] = useState<string[]>([]);
+  const [deliveryModes, setDeliveryModes] = useState<string[]>([]);
+  const [evidenceTypes, setEvidenceTypes] = useState<string[]>([]);
+  const [ownershipAttrs, setOwnershipAttrs] = useState<string[]>([]);
+
 
   const capOptions = type === 'turnkey' ? TURNKEY_CAPABILITIES : type === 'operator' ? OPERATOR_CAPABILITIES : SPECIALIST_CAPABILITIES;
   const q = capSearch.trim().toLowerCase();
