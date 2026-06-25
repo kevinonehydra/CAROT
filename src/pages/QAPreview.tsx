@@ -487,6 +487,8 @@ export default function QAPreview() {
         const dataUrl = await toPng(captureRef.current, {
           backgroundColor: '#0f1419',
           pixelRatio: width ? 1.5 : 1,
+          skipFonts: true,
+          cacheBust: false,
         });
         folder?.file(`${prefix}_${n.id}.png`, dataUrl.split(',')[1], { base64: true });
       } catch {
