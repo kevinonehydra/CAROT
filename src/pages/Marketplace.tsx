@@ -1032,7 +1032,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
     : [{ family: '', items: filteredCapOptions }];
   const set = (k: string, v: string) => setForm((p) => ({ ...p, [k]: v }));
   const toggleCap = (c: string) => setCaps((prev) => prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]);
-  const toggleIn = (setter: React.Dispatch<React.SetStateAction<string[]>>, v: string) =>
+  const toggleIn = (setter: Dispatch<SetStateAction<string[]>>, v: string) =>
     setter((prev) => prev.includes(v) ? prev.filter((x) => x !== v) : [...prev, v]);
 
   const submit = async () => {
