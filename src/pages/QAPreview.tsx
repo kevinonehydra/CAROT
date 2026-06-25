@@ -477,7 +477,7 @@ export default function QAPreview() {
   const Screen = SCREENS[screen];
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-  async function snap(folder: ReturnType<JSZip['folder']>, prefix: string, width: number | null) {
+  async function snap(folder: JSZip | null, prefix: string, width: number | null) {
     setCaptureWidth(width);
     for (const n of NAV) {
       setScreen(n.id);
