@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type Dispatch, type SetStateAction } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
@@ -16,7 +16,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
-import { ArrowLeft, Globe2, Calculator, Building2, Trophy, Loader2, Plus, ExternalLink, Sparkles, MapPin, Snowflake, AlertTriangle, CheckCircle2, Layers, Lock, Trash2, Upload, Download, FileText, Eye } from 'lucide-react';
+import { ArrowLeft, Globe2, Calculator, Building2, Trophy, Loader2, Plus, ExternalLink, Sparkles, MapPin, Snowflake, AlertTriangle, CheckCircle2, Layers, Lock, Trash2, Upload, Download, FileText, Eye, ShieldCheck } from 'lucide-react';
 import {
   COOLING_OPTIONS, BUILD_OPTIONS, READINESS_ITEMS,
   estimateCost, computeReadiness, formatUsd, coolingAdvice,
@@ -25,7 +25,12 @@ import {
 import {
   CONTINENTS, SPECIALIST_CAPABILITIES, SPECIALIST_GROUPS, TURNKEY_CAPABILITIES, OPERATOR_CAPABILITIES,
   PROVIDER_TYPES, SPECIALIST_CATEGORIES, isFullMepScope, type Continent, type ProviderType,
+  CAPABILITY_TAGS, DC_EXPERIENCE, SECTORS_SERVED, STANDARDS_FAMILIARITY, CAPACITY_BANDS,
+  DELIVERY_MODES, EVIDENCE_TYPES, MATURITY_LEVELS, REACH_LEVELS, AVAILABILITY_OPTIONS,
+  COMPANY_SIZES, OWNERSHIP_TYPES, OWNERSHIP_ATTRIBUTES, VERIFICATION_BADGES,
+  computeProviderScore,
 } from '@/lib/dc-marketplace';
+
 import DataCenterGlobe, { type ContinentLeader } from '@/components/DataCenterGlobe';
 
 interface Provider {
@@ -48,7 +53,27 @@ interface Provider {
   planned_capacity_mw: number;
   score: number;
   is_leader: boolean;
+  // Part 1 — capability passport
+  regions_served?: string[] | null;
+  established_year?: number | null;
+  company_size?: string | null;
+  ownership_type?: string | null;
+  contact_person?: string | null;
+  verified?: boolean | null;
+  capability_tags?: string[] | null;
+  dc_experience?: string[] | null;
+  standards_familiarity?: string[] | null;
+  capacity_bands?: string[] | null;
+  delivery_modes?: string[] | null;
+  evidence_types?: string[] | null;
+  sectors_served?: string[] | null;
+  maturity_level?: string | null;
+  reach?: string | null;
+  availability?: string | null;
+  verification_badges?: string[] | null;
+  ownership_attributes?: string[] | null;
 }
+
 
 const TENANT_TYPES = [
   { value: 'hyperscaler', label: 'Hyperscaler', desc: 'Cloud-scale, 100+ MW, large land bank' },
@@ -889,13 +914,47 @@ export default function Marketplace() {
                             <Badge variant="outline" className="text-[9px] font-mono text-primary border-primary/40">{p.specialist_category}</Badge>
                           )}
                           <Badge variant="outline" className="text-[9px] font-mono text-muted-foreground">{p.continent}{p.country ? ` · ${p.country}` : ''}</Badge>
+                          {p.maturity_level && (
+                            <Badge variant="outline" className="text-[9px] font-mono border-sky-500/40 text-sky-400">{p.maturity_level}</Badge>
+                          )}
+                          {p.availability && (
+                            <Badge variant="outline" className="text-[9px] font-mono border-emerald-500/30 text-emerald-400">{p.availability}</Badge>
+                          )}
                         </div>
+                        {/* Part 6 — verification badges (proof, not stars) */}
+                        {(p.verified || (p.verification_badges && p.verification_badges.length > 0)) && (
+                          <div className="flex flex-wrap gap-1 mt-2">
+                            {p.verified && (
+                              <Badge className="text-[9px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"><ShieldCheck className="w-2.5 h-2.5 mr-1" />Verified</Badge>
+                            )}
+                            {(p.verification_badges ?? []).map((b) => (
+                              <Badge key={b} variant="outline" className="text-[9px] font-mono border-emerald-500/30 text-emerald-400">{b}</Badge>
+                            ))}
+                          </div>
+                        )}
                         {p.description && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{p.description}</p>}
                         <div className="flex flex-wrap gap-1 mt-2">
-                          {p.capabilities.slice(0, 5).map((c) => (
+                          {(p.capability_tags && p.capability_tags.length > 0 ? p.capability_tags : p.capabilities).slice(0, 6).map((c) => (
                             <span key={c} className="text-[9px] font-mono bg-muted px-1.5 py-0.5 rounded text-muted-foreground">{c}</span>
                           ))}
                         </div>
+                        {/* Passport quick facts */}
+                        {((p.capacity_bands?.length ?? 0) > 0 || (p.standards_familiarity?.length ?? 0) > 0 || (p.dc_experience?.length ?? 0) > 0) && (
+                          <div className="flex flex-wrap gap-x-4 gap-y-0.5 mt-2 text-[10px] font-mono text-muted-foreground">
+                            {(p.capacity_bands?.length ?? 0) > 0 && <span>⚡ {p.capacity_bands!.join(', ')}</span>}
+                            {(p.standards_familiarity?.length ?? 0) > 0 && <span>📐 {p.standards_familiarity!.slice(0, 3).join(', ')}</span>}
+                            {(p.dc_experience?.length ?? 0) > 0 && <span>🏢 {p.dc_experience!.slice(0, 3).join(', ')}</span>}
+                          </div>
+                        )}
+                        {/* Part 5 — inclusive economy attributes */}
+                        {(p.ownership_attributes?.length ?? 0) > 0 && (
+                          <div className="flex flex-wrap gap-1 mt-2">
+                            {p.ownership_attributes!.map((a) => (
+                              <Badge key={a} variant="outline" className="text-[9px] font-mono border-violet-500/30 text-violet-400">{a}</Badge>
+                            ))}
+                          </div>
+                        )}
+
                         {p.provider_type === 'operator' ? (
                           <div className="flex gap-4 mt-2 text-[10px] font-mono text-muted-foreground">
                             <span className="text-emerald-400">{p.operational_capacity_mw} MW operational</span>
@@ -942,6 +1001,36 @@ export default function Marketplace() {
   );
 }
 
+// Reusable chip multi-select used across the capability passport.
+function ChipMulti({ label, options, selected, onToggle, hint }: {
+  label: string; options: readonly string[]; selected: string[];
+  onToggle: (v: string) => void; hint?: string;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <Label className="text-xs font-mono">{label}</Label>
+      {hint && <p className="text-[10px] text-muted-foreground">{hint}</p>}
+      <div className="flex flex-wrap gap-1.5">
+        {options.map((o) => {
+          const on = selected.includes(o);
+          return (
+            <button
+              key={o}
+              type="button"
+              onClick={() => onToggle(o)}
+              className={`text-[10px] rounded-full border px-2.5 py-1 transition-colors ${
+                on ? 'bg-primary text-primary-foreground border-transparent' : 'border-border text-muted-foreground hover:border-primary/50'
+              }`}
+            >
+              {o}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId?: string }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -951,9 +1040,22 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
     total_project_value: '', description: '', website: '',
     address: '', phone: '', email: '', specialist_category: '',
     operational_capacity_mw: '', planned_capacity_mw: '',
+    established_year: '', company_size: '', ownership_type: '', contact_person: '',
+    maturity_level: '', reach: '', availability: '',
   });
   const [caps, setCaps] = useState<string[]>([]);
   const [capSearch, setCapSearch] = useState('');
+  // Part 1 — capability passport multi-selects
+  const [capabilityTags, setCapabilityTags] = useState<string[]>([]);
+  const [regionsServed, setRegionsServed] = useState<string[]>([]);
+  const [dcExperience, setDcExperience] = useState<string[]>([]);
+  const [sectorsServed, setSectorsServed] = useState<string[]>([]);
+  const [standards, setStandards] = useState<string[]>([]);
+  const [capacityBands, setCapacityBands] = useState<string[]>([]);
+  const [deliveryModes, setDeliveryModes] = useState<string[]>([]);
+  const [evidenceTypes, setEvidenceTypes] = useState<string[]>([]);
+  const [ownershipAttrs, setOwnershipAttrs] = useState<string[]>([]);
+
 
   const capOptions = type === 'turnkey' ? TURNKEY_CAPABILITIES : type === 'operator' ? OPERATOR_CAPABILITIES : SPECIALIST_CAPABILITIES;
   const q = capSearch.trim().toLowerCase();
@@ -964,6 +1066,8 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
     : [{ family: '', items: filteredCapOptions }];
   const set = (k: string, v: string) => setForm((p) => ({ ...p, [k]: v }));
   const toggleCap = (c: string) => setCaps((prev) => prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]);
+  const toggleIn = (setter: Dispatch<SetStateAction<string[]>>, v: string) =>
+    setter((prev) => prev.includes(v) ? prev.filter((x) => x !== v) : [...prev, v]);
 
   const submit = async () => {
     if (!userId) { toast.error('Please sign in first'); return; }
@@ -988,16 +1092,36 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
       address: form.address.trim() || null,
       phone: form.phone.trim() || null,
       email: form.email.trim() || null,
+      // Part 1 — capability passport
+      established_year: parseInt(form.established_year) || null,
+      company_size: form.company_size || null,
+      ownership_type: form.ownership_type || null,
+      contact_person: form.contact_person.trim() || null,
+      maturity_level: form.maturity_level || null,
+      reach: form.reach || null,
+      availability: form.availability || null,
+      capability_tags: capabilityTags,
+      regions_served: regionsServed,
+      dc_experience: dcExperience,
+      sectors_served: sectorsServed,
+      standards_familiarity: standards,
+      capacity_bands: capacityBands,
+      delivery_modes: deliveryModes,
+      evidence_types: evidenceTypes,
+      ownership_attributes: ownershipAttrs,
     });
     setSaving(false);
     if (error) { toast.error('Could not save listing'); return; }
     toast.success('Your company is now listed and ranked');
     setOpen(false);
-    setForm({ company_name: '', continent: '', country: '', years_experience: '', project_count: '', total_project_value: '', description: '', website: '', address: '', phone: '', email: '', specialist_category: '', operational_capacity_mw: '', planned_capacity_mw: '' });
+    setForm({ company_name: '', continent: '', country: '', years_experience: '', project_count: '', total_project_value: '', description: '', website: '', address: '', phone: '', email: '', specialist_category: '', operational_capacity_mw: '', planned_capacity_mw: '', established_year: '', company_size: '', ownership_type: '', contact_person: '', maturity_level: '', reach: '', availability: '' });
     setCaps([]);
     setCapSearch('');
+    setCapabilityTags([]); setRegionsServed([]); setDcExperience([]); setSectorsServed([]);
+    setStandards([]); setCapacityBands([]); setDeliveryModes([]); setEvidenceTypes([]); setOwnershipAttrs([]);
     onCreated();
   };
+
 
 
   return (
@@ -1145,6 +1269,102 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                 <Label className="text-xs font-mono">Website</Label>
                 <Input value={form.website} onChange={(e) => set('website', e.target.value)} placeholder="https://" />
               </div>
+
+              {/* Part 1 — Capability Passport */}
+              <div className="pt-2 border-t border-border space-y-4">
+                <p className="text-xs font-mono uppercase tracking-wider text-primary">Capability passport</p>
+                <p className="text-[10px] text-muted-foreground -mt-2">
+                  The more of your professional data-center passport you complete, the higher your capability score and
+                  the more matches you receive.
+                </p>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Established year</Label>
+                    <Input type="number" value={form.established_year} onChange={(e) => set('established_year', e.target.value)} placeholder="e.g. 2014" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Contact person</Label>
+                    <Input value={form.contact_person} onChange={(e) => set('contact_person', e.target.value)} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Company size</Label>
+                    <Select value={form.company_size} onValueChange={(v) => set('company_size', v)}>
+                      <SelectTrigger><SelectValue placeholder="Employees" /></SelectTrigger>
+                      <SelectContent>{COMPANY_SIZES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Ownership type</Label>
+                    <Select value={form.ownership_type} onValueChange={(v) => set('ownership_type', v)}>
+                      <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                      <SelectContent>{OWNERSHIP_TYPES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Maturity level</Label>
+                    <Select value={form.maturity_level} onValueChange={(v) => set('maturity_level', v)}>
+                      <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                      <SelectContent>{MATURITY_LEVELS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Reach</Label>
+                    <Select value={form.reach} onValueChange={(v) => set('reach', v)}>
+                      <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                      <SelectContent>{REACH_LEVELS.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}</SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2 col-span-2">
+                    <Label className="text-xs font-mono">Availability</Label>
+                    <Select value={form.availability} onValueChange={(v) => set('availability', v)}>
+                      <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                      <SelectContent>{AVAILABILITY_OPTIONS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <ChipMulti label="Capability tags — what you can do" options={CAPABILITY_TAGS}
+                  selected={capabilityTags} onToggle={(v) => toggleIn(setCapabilityTags, v)} />
+                <ChipMulti label="Data-center experience" options={DC_EXPERIENCE}
+                  selected={dcExperience} onToggle={(v) => toggleIn(setDcExperience, v)} />
+                <ChipMulti label="Sectors served" options={SECTORS_SERVED}
+                  selected={sectorsServed} onToggle={(v) => toggleIn(setSectorsServed, v)} />
+                <ChipMulti label="Standards familiarity" options={STANDARDS_FAMILIARITY}
+                  selected={standards} onToggle={(v) => toggleIn(setStandards, v)} />
+                <ChipMulti label="Project capacity you can handle" options={CAPACITY_BANDS}
+                  selected={capacityBands} onToggle={(v) => toggleIn(setCapacityBands, v)} />
+                <ChipMulti label="Delivery modes" options={DELIVERY_MODES}
+                  selected={deliveryModes} onToggle={(v) => toggleIn(setDeliveryModes, v)} />
+                <ChipMulti label="Regions you can work in" options={CONTINENTS}
+                  selected={regionsServed} onToggle={(v) => toggleIn(setRegionsServed, v)} />
+                <ChipMulti label="Evidence you can provide" options={EVIDENCE_TYPES}
+                  selected={evidenceTypes} onToggle={(v) => toggleIn(setEvidenceTypes, v)} />
+                <ChipMulti label="Inclusive economy attributes" options={OWNERSHIP_ATTRIBUTES}
+                  hint="Helps buyers discover capable local, SME and emerging specialists. Optional — declare only what applies."
+                  selected={ownershipAttrs} onToggle={(v) => toggleIn(setOwnershipAttrs, v)} />
+
+                <div className="rounded-md border border-border bg-muted/30 p-3">
+                  <p className="text-[11px] font-mono text-muted-foreground">
+                    Live capability score preview:{' '}
+                    <span className="text-primary font-semibold">
+                      {computeProviderScore({
+                        years_experience: parseInt(form.years_experience) || 0,
+                        project_count: parseInt(form.project_count) || 0,
+                        dc_experience: dcExperience,
+                        standards_familiarity: standards,
+                        regions_served: regionsServed,
+                        capacity_bands: capacityBands,
+                        evidence_types: evidenceTypes,
+                        verification_badges: [],
+                        description: form.description,
+                      }).total}/100
+                    </span>{' '}
+                    — verification badges are awarded after evidence review and add further points.
+                  </p>
+                </div>
+              </div>
+
             </div>
             <DialogFooter>
               <Button onClick={submit} disabled={saving} className="gap-2 font-mono">
