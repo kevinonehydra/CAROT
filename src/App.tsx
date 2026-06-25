@@ -23,6 +23,8 @@ import AuditeeDashboard from "./pages/AuditeeDashboard";
 import NotFound from "./pages/NotFound";
 import About from "./pages/About";
 import Marketplace from "./pages/Marketplace";
+import QAPreview from "./pages/QAPreview";
+import { QA_PREVIEW_ENABLED } from "@/lib/qa-mode";
 
 const queryClient = new QueryClient();
 
@@ -35,6 +37,7 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             <Route path="/about" element={<About />} />
+            {QA_PREVIEW_ENABLED && <Route path="/qa-preview" element={<QAPreview />} />}
             <Route path="/auth" element={<Auth />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/site-advisor" element={<SiteAdvisor />} />
