@@ -28,7 +28,7 @@ import {
   CAPABILITY_TAGS, DC_EXPERIENCE, SECTORS_SERVED, STANDARDS_FAMILIARITY, CAPACITY_BANDS,
   DELIVERY_MODES, EVIDENCE_TYPES, MATURITY_LEVELS, REACH_LEVELS, AVAILABILITY_OPTIONS,
   COMPANY_SIZES, OWNERSHIP_TYPES, OWNERSHIP_ATTRIBUTES, VERIFICATION_BADGES,
-  computeProviderScore,
+  computeProviderScore, computeMatch, loadToCapacityBand, type MatchContext,
 } from '@/lib/dc-marketplace';
 
 import DataCenterGlobe, { type ContinentLeader } from '@/components/DataCenterGlobe';
