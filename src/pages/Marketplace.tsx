@@ -516,8 +516,10 @@ export default function Marketplace() {
             <TabsTrigger value="site" className="gap-2"><MapPin className="w-3.5 h-3.5" /> Site Selection</TabsTrigger>
             <TabsTrigger value="plan" className="gap-2"><Calculator className="w-3.5 h-3.5" /> Plan & Cost</TabsTrigger>
             <TabsTrigger value="expand" className="gap-2"><Layers className="w-3.5 h-3.5" /> Expansion Specs</TabsTrigger>
+            <TabsTrigger value="match" className="gap-2"><Sparkles className="w-3.5 h-3.5" /> TIVA Match</TabsTrigger>
             <TabsTrigger value="find" className="gap-2"><Globe2 className="w-3.5 h-3.5" /> Find Partners</TabsTrigger>
             <TabsTrigger value="list" className="gap-2"><Building2 className="w-3.5 h-3.5" /> List Your Company</TabsTrigger>
+
           </TabsList>
 
           {/* ---------- SITE SELECTION ---------- */}
