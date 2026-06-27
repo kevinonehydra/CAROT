@@ -922,6 +922,60 @@ export default function Marketplace() {
               <span className="text-xs text-muted-foreground font-mono ml-auto">{filtered.length} ranked providers</span>
             </div>
 
+            {/* Part 2 — capability search & passport filters */}
+            <div className="space-y-3">
+              <Input
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+                placeholder="Search by capability, standard, region, sector, company…"
+                className="font-mono text-xs"
+              />
+              <div className="flex flex-wrap items-center gap-3">
+                <Select value={filterCapacity} onValueChange={setFilterCapacity}>
+                  <SelectTrigger className="w-[180px] font-mono text-xs"><SelectValue placeholder="Capacity" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Any capacity</SelectItem>
+                    {CAPACITY_BANDS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                <Select value={filterStandard} onValueChange={setFilterStandard}>
+                  <SelectTrigger className="w-[180px] font-mono text-xs"><SelectValue placeholder="Standard" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Any standard</SelectItem>
+                    {STANDARDS_FAMILIARITY.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                <Select value={filterMaturity} onValueChange={setFilterMaturity}>
+                  <SelectTrigger className="w-[200px] font-mono text-xs"><SelectValue placeholder="Maturity" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Any maturity</SelectItem>
+                    {MATURITY_LEVELS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                <Select value={filterAvailability} onValueChange={setFilterAvailability}>
+                  <SelectTrigger className="w-[200px] font-mono text-xs"><SelectValue placeholder="Availability" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Any availability</SelectItem>
+                    {AVAILABILITY_OPTIONS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                <label className="flex items-center gap-2 text-xs font-mono text-muted-foreground cursor-pointer">
+                  <Checkbox checked={onlyVerified} onCheckedChange={(v) => setOnlyVerified(!!v)} />
+                  Verified only
+                </label>
+                <label className="flex items-center gap-2 text-xs font-mono text-muted-foreground cursor-pointer">
+                  <Checkbox checked={onlyInclusive} onCheckedChange={(v) => setOnlyInclusive(!!v)} />
+                  Inclusive economy
+                </label>
+                {(searchText || filterCapacity !== 'all' || filterStandard !== 'all' || filterMaturity !== 'all' || filterAvailability !== 'all' || onlyInclusive || onlyVerified) && (
+                  <Button variant="ghost" size="sm" className="text-xs font-mono h-7" onClick={() => { setSearchText(''); setFilterCapacity('all'); setFilterStandard('all'); setFilterMaturity('all'); setFilterAvailability('all'); setOnlyInclusive(false); setOnlyVerified(false); }}>
+                    Clear filters
+                  </Button>
+                )}
+              </div>
+            </div>
+
+
 
             {isLoading ? (
               <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
