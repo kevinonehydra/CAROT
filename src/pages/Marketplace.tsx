@@ -390,15 +390,46 @@ export default function Marketplace() {
   const [filterContinent, setFilterContinent] = useState<string>('all');
   const [filterType, setFilterType] = useState<string>('all');
   const [filterCategory, setFilterCategory] = useState<string>('all');
+  // Part 2 — capability search & passport filters
+  const [searchText, setSearchText] = useState('');
+  const [filterCapacity, setFilterCapacity] = useState<string>('all');
+  const [filterStandard, setFilterStandard] = useState<string>('all');
+  const [filterMaturity, setFilterMaturity] = useState<string>('all');
+  const [filterAvailability, setFilterAvailability] = useState<string>('all');
+  const [onlyInclusive, setOnlyInclusive] = useState(false);
+  const [onlyVerified, setOnlyVerified] = useState(false);
 
   // A specialist matches the chosen discipline if it lists that capability.
   const matchesDiscipline = (p: Provider) =>
     filterType !== 'specialist' || filterCategory === 'all' || p.capabilities.includes(filterCategory);
 
+  // Part 2 — free-text search across every passport field.
+  const matchesSearch = (p: Provider) => {
+    const q = searchText.trim().toLowerCase();
+    if (!q) return true;
+    const haystack = [
+      p.company_name, p.description, p.country, p.continent, p.specialist_category,
+      ...(p.capabilities ?? []), ...(p.capability_tags ?? []), ...(p.standards_familiarity ?? []),
+      ...(p.regions_served ?? []), ...(p.dc_experience ?? []), ...(p.sectors_served ?? []),
+      ...(p.capacity_bands ?? []), ...(p.ownership_attributes ?? []), ...(p.verification_badges ?? []),
+      p.maturity_level, p.availability,
+    ].filter(Boolean).join(' ').toLowerCase();
+    return haystack.includes(q);
+  };
+
   const filtered = providers
     .filter((p) => filterContinent === 'all' || p.continent === filterContinent)
     .filter((p) => filterType === 'all' || p.provider_type === filterType)
-    .filter(matchesDiscipline);
+    .filter(matchesDiscipline)
+    .filter(matchesSearch)
+    .filter((p) => filterCapacity === 'all' || (p.capacity_bands ?? []).includes(filterCapacity))
+    .filter((p) => filterStandard === 'all' || (p.standards_familiarity ?? []).includes(filterStandard))
+    .filter((p) => filterMaturity === 'all' || p.maturity_level === filterMaturity)
+    .filter((p) => filterAvailability === 'all' || p.availability === filterAvailability)
+    .filter((p) => !onlyInclusive || (p.ownership_attributes ?? []).length > 0)
+    .filter((p) => !onlyVerified || p.verified || (p.verification_badges ?? []).length > 0)
+    .slice()
+    .sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
 
   // #1 ranked company per continent for the globe — respects the current type/discipline filter
   // (but not the continent filter, since the globe always shows every continent).
@@ -890,6 +921,60 @@ export default function Marketplace() {
               )}
               <span className="text-xs text-muted-foreground font-mono ml-auto">{filtered.length} ranked providers</span>
             </div>
+
+            {/* Part 2 — capability search & passport filters */}
+            <div className="space-y-3">
+              <Input
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+                placeholder="Search by capability, standard, region, sector, company…"
+                className="font-mono text-xs"
+              />
+              <div className="flex flex-wrap items-center gap-3">
+                <Select value={filterCapacity} onValueChange={setFilterCapacity}>
+                  <SelectTrigger className="w-[180px] font-mono text-xs"><SelectValue placeholder="Capacity" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Any capacity</SelectItem>
+                    {CAPACITY_BANDS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                <Select value={filterStandard} onValueChange={setFilterStandard}>
+                  <SelectTrigger className="w-[180px] font-mono text-xs"><SelectValue placeholder="Standard" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Any standard</SelectItem>
+                    {STANDARDS_FAMILIARITY.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                <Select value={filterMaturity} onValueChange={setFilterMaturity}>
+                  <SelectTrigger className="w-[200px] font-mono text-xs"><SelectValue placeholder="Maturity" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Any maturity</SelectItem>
+                    {MATURITY_LEVELS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                <Select value={filterAvailability} onValueChange={setFilterAvailability}>
+                  <SelectTrigger className="w-[200px] font-mono text-xs"><SelectValue placeholder="Availability" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Any availability</SelectItem>
+                    {AVAILABILITY_OPTIONS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                <label className="flex items-center gap-2 text-xs font-mono text-muted-foreground cursor-pointer">
+                  <Checkbox checked={onlyVerified} onCheckedChange={(v) => setOnlyVerified(!!v)} />
+                  Verified only
+                </label>
+                <label className="flex items-center gap-2 text-xs font-mono text-muted-foreground cursor-pointer">
+                  <Checkbox checked={onlyInclusive} onCheckedChange={(v) => setOnlyInclusive(!!v)} />
+                  Inclusive economy
+                </label>
+                {(searchText || filterCapacity !== 'all' || filterStandard !== 'all' || filterMaturity !== 'all' || filterAvailability !== 'all' || onlyInclusive || onlyVerified) && (
+                  <Button variant="ghost" size="sm" className="text-xs font-mono h-7" onClick={() => { setSearchText(''); setFilterCapacity('all'); setFilterStandard('all'); setFilterMaturity('all'); setFilterAvailability('all'); setOnlyInclusive(false); setOnlyVerified(false); }}>
+                    Clear filters
+                  </Button>
+                )}
+              </div>
+            </div>
+
 
 
             {isLoading ? (
