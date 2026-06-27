@@ -462,6 +462,24 @@ export default function Marketplace() {
       return acc;
     }, {} as Partial<Record<Continent, ContinentLeader>>);
 
+  // ----- Part 3: TIVA Match — rank providers against the current project context -----
+  const matchContext: MatchContext = {
+    continent: matchContinent !== 'all' ? matchContinent : null,
+    totalKw: totalLoad ? Number(totalLoad) : null,
+    needsLiquidCooling: cooling === 'liquid' || cooling === 'onchip',
+    buildType: build,
+    tenantType: tenantType || null,
+    preferInclusive: matchInclusive,
+  };
+  const matchBand = loadToCapacityBand(Number(totalLoad) || 0);
+  const matches = providers
+    .filter((p) => matchType === 'all' || p.provider_type === matchType)
+    .map((p) => ({ provider: p, match: computeMatch(matchContext, p) }))
+    .sort((a, b) => b.match.score - a.match.score)
+    .slice(0, 12);
+
+
+
 
   return (
     <div className="min-h-screen bg-background bg-grid">
