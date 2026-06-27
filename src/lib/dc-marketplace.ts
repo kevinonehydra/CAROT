@@ -410,3 +410,102 @@ export function computeProviderScore(p: ProviderScoreInput): ProviderScoreBreakd
 }
 
 
+
+// ---------------------------------------------------------------------------
+// PART 3 — TIVA MATCH (matchmaking engine)
+// ---------------------------------------------------------------------------
+// Maps a kW IT load to the capacity band a provider must be able to handle.
+export function loadToCapacityBand(totalKw: number): string | null {
+  if (!totalKw || totalKw <= 0) return null;
+  if (totalKw < 100) return 'Below 100 kW';
+  if (totalKw < 1000) return '100 kW – 1 MW';
+  if (totalKw < 5000) return '1 MW – 5 MW';
+  if (totalKw < 20000) return '5 MW – 20 MW';
+  return '20 MW+';
+}
+
+export interface MatchContext {
+  continent?: string | null;
+  totalKw?: number | null;
+  needsLiquidCooling?: boolean;
+  buildType?: 'new' | 'retrofit' | null;
+  tenantType?: string | null; // hyperscaler | enterprise | colocation | edge | sovereign
+  preferInclusive?: boolean;
+}
+
+export interface MatchProviderInput extends ProviderScoreInput {
+  provider_type?: string;
+  continent?: string | null;
+  capability_tags?: string[] | null;
+  capacity_bands?: string[] | null;
+  ownership_attributes?: string[] | null;
+  availability?: string | null;
+}
+
+export interface MatchResult {
+  score: number; // 0–100 fit
+  reasons: string[];
+  gaps: string[];
+}
+
+// Maps tenant types to the DC experience we'd hope a partner has.
+const TENANT_EXPERIENCE: Record<string, string[]> = {
+  hyperscaler: ['Hyperscale', 'AI / HPC-ready'],
+  enterprise: ['Enterprise'],
+  colocation: ['Colocation'],
+  edge: ['Edge', 'Modular', 'Containerized'],
+  sovereign: ['Government'],
+};
+
+export function computeMatch(ctx: MatchContext, p: MatchProviderInput): MatchResult {
+  const reasons: string[] = [];
+  const gaps: string[] = [];
+  let score = 0;
+
+  // Region fit (20)
+  if (ctx.continent) {
+    const inRegion = p.continent === ctx.continent ||
+      (p.regions_served ?? []).some((r) => r.toLowerCase().includes((ctx.continent ?? '').toLowerCase()));
+    if (inRegion) { score += 20; reasons.push(`Operates in ${ctx.continent}`); }
+    else gaps.push(`No stated presence in ${ctx.continent}`);
+  } else { score += 10; }
+
+  // Capacity fit (25)
+  const band = loadToCapacityBand(ctx.totalKw ?? 0);
+  if (band) {
+    if ((p.capacity_bands ?? []).includes(band)) { score += 25; reasons.push(`Handles ${band} projects`); }
+    else gaps.push(`Hasn't confirmed ${band} capacity`);
+  } else { score += 12; }
+
+  // Tenant / DC experience fit (20)
+  const wanted = ctx.tenantType ? TENANT_EXPERIENCE[ctx.tenantType] ?? [] : [];
+  if (wanted.length) {
+    const hit = wanted.filter((w) => (p.dc_experience ?? []).includes(w));
+    if (hit.length) { score += 20; reasons.push(`Experience with ${hit.join(', ')}`); }
+    else gaps.push(`No ${wanted.join('/')} experience listed`);
+  } else { score += 10; }
+
+  // Cooling / liquid-readiness (10)
+  if (ctx.needsLiquidCooling) {
+    const liquidReady = (p.capability_tags ?? []).some((t) => /cool/i.test(t)) ||
+      (p.dc_experience ?? []).includes('AI / HPC-ready');
+    if (liquidReady) { score += 10; reasons.push('Liquid / high-density cooling capable'); }
+    else gaps.push('Liquid-cooling capability not shown');
+  } else { score += 5; }
+
+  // Evidence / capability score (15)
+  const cap = computeProviderScore(p).total;
+  score += Math.round((cap / 100) * 15);
+  if (cap >= 60) reasons.push('Strong evidence-backed capability profile');
+
+  // Inclusive economy preference (10)
+  if (ctx.preferInclusive) {
+    if ((p.ownership_attributes ?? []).length) { score += 10; reasons.push('Inclusive-economy supplier'); }
+    else gaps.push('Not flagged as inclusive-economy supplier');
+  } else { score += 5; }
+
+  // Availability nudge
+  if (p.availability && /available/i.test(p.availability)) reasons.push(p.availability);
+
+  return { score: Math.min(Math.round(score), 100), reasons, gaps };
+}

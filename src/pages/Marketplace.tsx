@@ -28,7 +28,7 @@ import {
   CAPABILITY_TAGS, DC_EXPERIENCE, SECTORS_SERVED, STANDARDS_FAMILIARITY, CAPACITY_BANDS,
   DELIVERY_MODES, EVIDENCE_TYPES, MATURITY_LEVELS, REACH_LEVELS, AVAILABILITY_OPTIONS,
   COMPANY_SIZES, OWNERSHIP_TYPES, OWNERSHIP_ATTRIBUTES, VERIFICATION_BADGES,
-  computeProviderScore,
+  computeProviderScore, computeMatch, loadToCapacityBand, type MatchContext,
 } from '@/lib/dc-marketplace';
 
 import DataCenterGlobe, { type ContinentLeader } from '@/components/DataCenterGlobe';
@@ -273,6 +273,12 @@ export default function Marketplace() {
   const [siteLoading, setSiteLoading] = useState(false);
   const [siteResult, setSiteResult] = useState<SiteResult | null>(null);
 
+  // ----- Part 3: TIVA Match state -----
+  const [matchContinent, setMatchContinent] = useState<string>('all');
+  const [matchType, setMatchType] = useState<string>('all');
+  const [matchInclusive, setMatchInclusive] = useState(false);
+
+
   const evaluateSite = async () => {
     if (!tenantType) { toast.error('Select the operator / customer you want to attract'); return; }
     if (!site.location.trim()) { toast.error('Enter the site location'); return; }
@@ -456,6 +462,24 @@ export default function Marketplace() {
       return acc;
     }, {} as Partial<Record<Continent, ContinentLeader>>);
 
+  // ----- Part 3: TIVA Match — rank providers against the current project context -----
+  const matchContext: MatchContext = {
+    continent: matchContinent !== 'all' ? matchContinent : null,
+    totalKw: totalLoad ? Number(totalLoad) : null,
+    needsLiquidCooling: cooling === 'liquid' || cooling === 'onchip',
+    buildType: build,
+    tenantType: tenantType || null,
+    preferInclusive: matchInclusive,
+  };
+  const matchBand = loadToCapacityBand(Number(totalLoad) || 0);
+  const matches = providers
+    .filter((p) => matchType === 'all' || p.provider_type === matchType)
+    .map((p) => ({ provider: p, match: computeMatch(matchContext, p) }))
+    .sort((a, b) => b.match.score - a.match.score)
+    .slice(0, 12);
+
+
+
 
   return (
     <div className="min-h-screen bg-background bg-grid">
@@ -492,8 +516,10 @@ export default function Marketplace() {
             <TabsTrigger value="site" className="gap-2"><MapPin className="w-3.5 h-3.5" /> Site Selection</TabsTrigger>
             <TabsTrigger value="plan" className="gap-2"><Calculator className="w-3.5 h-3.5" /> Plan & Cost</TabsTrigger>
             <TabsTrigger value="expand" className="gap-2"><Layers className="w-3.5 h-3.5" /> Expansion Specs</TabsTrigger>
+            <TabsTrigger value="match" className="gap-2"><Sparkles className="w-3.5 h-3.5" /> TIVA Match</TabsTrigger>
             <TabsTrigger value="find" className="gap-2"><Globe2 className="w-3.5 h-3.5" /> Find Partners</TabsTrigger>
             <TabsTrigger value="list" className="gap-2"><Building2 className="w-3.5 h-3.5" /> List Your Company</TabsTrigger>
+
           </TabsList>
 
           {/* ---------- SITE SELECTION ---------- */}
@@ -882,6 +908,109 @@ export default function Marketplace() {
           <TabsContent value="expand">
             <ExpansionSpecs userId={user?.id} />
           </TabsContent>
+
+          {/* ---------- TIVA MATCH ---------- */}
+          <TabsContent value="match" className="space-y-6">
+            <Card className="border-border">
+              <CardHeader>
+                <CardTitle className="font-mono text-base flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-primary" /> TIVA Match
+                </CardTitle>
+                <p className="text-xs text-muted-foreground font-mono">
+                  Ranks providers against your project. Match improves as you fill in Site Selection &amp; Plan &amp; Cost.
+                </p>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {/* Project context summary */}
+                <div className="flex flex-wrap gap-2 text-[10px] font-mono">
+                  <Badge variant="outline" className="border-primary/40 text-primary">
+                    {tenantType ? tenantType : 'Tenant type: not set'}
+                  </Badge>
+                  <Badge variant="outline">
+                    {matchBand ? `Capacity: ${matchBand}` : 'IT load: not set'}
+                  </Badge>
+                  <Badge variant="outline">
+                    {cooling === 'liquid' || cooling === 'onchip' ? 'Liquid cooling' : 'Air cooling'}
+                  </Badge>
+                  <Badge variant="outline">{build === 'retrofit' ? 'Retrofit' : 'New build'}</Badge>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <Select value={matchContinent} onValueChange={setMatchContinent}>
+                    <SelectTrigger className="w-[180px] font-mono text-xs"><SelectValue placeholder="Target region" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Any region</SelectItem>
+                      {CONTINENTS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                  <Select value={matchType} onValueChange={setMatchType}>
+                    <SelectTrigger className="w-[220px] font-mono text-xs"><SelectValue placeholder="Partner type" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All partner types</SelectItem>
+                      <SelectItem value="turnkey">Turnkey builders</SelectItem>
+                      <SelectItem value="specialist">Specialists</SelectItem>
+                      <SelectItem value="operator">Operators</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <label className="flex items-center gap-2 text-xs font-mono text-muted-foreground cursor-pointer">
+                    <Checkbox checked={matchInclusive} onCheckedChange={(v) => setMatchInclusive(!!v)} />
+                    Prefer inclusive-economy suppliers
+                  </label>
+                </div>
+              </CardContent>
+            </Card>
+
+            <div className="grid gap-3">
+              {matches.map(({ provider: p, match }) => (
+                <Card key={p.id} className="border-border">
+                  <CardContent className="py-4 flex items-start gap-4">
+                    <div className="flex flex-col items-center justify-center w-14 shrink-0">
+                      <span className="text-[9px] font-mono text-muted-foreground uppercase">Match</span>
+                      <span className={`text-2xl font-mono font-bold ${match.score >= 70 ? 'text-emerald-400' : match.score >= 45 ? 'text-amber-400' : 'text-muted-foreground'}`}>{match.score}</span>
+                      <span className="text-[8px] font-mono text-muted-foreground">/ 100</span>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="font-mono font-semibold text-foreground">{p.company_name}</h3>
+                        <Badge variant="outline" className="text-[9px] font-mono">
+                          {p.provider_type === 'turnkey' ? 'Turnkey builder' : p.provider_type === 'operator' ? 'Operator' : 'Specialist'}
+                        </Badge>
+                        <Badge variant="outline" className="text-[9px] font-mono text-muted-foreground">{p.continent}{p.country ? ` · ${p.country}` : ''}</Badge>
+                      </div>
+                      {match.reasons.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-2">
+                          {match.reasons.map((r) => (
+                            <Badge key={r} variant="outline" className="text-[9px] font-mono border-emerald-500/30 text-emerald-400"><CheckCircle2 className="w-2.5 h-2.5 mr-1" />{r}</Badge>
+                          ))}
+                        </div>
+                      )}
+                      {match.gaps.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-1">
+                          {match.gaps.map((g) => (
+                            <Badge key={g} variant="outline" className="text-[9px] font-mono border-amber-500/30 text-amber-400"><AlertTriangle className="w-2.5 h-2.5 mr-1" />{g}</Badge>
+                          ))}
+                        </div>
+                      )}
+                      {(p.email || p.website) && (
+                        <div className="flex flex-wrap gap-x-4 mt-2 text-[10px] font-mono border-t border-border pt-2">
+                          {p.email && <a href={`mailto:${p.email}`} className="text-primary">✉ {p.email}</a>}
+                          {p.website && <a href={p.website} target="_blank" rel="noopener noreferrer" className="text-primary inline-flex items-center gap-1">Website <ExternalLink className="w-2.5 h-2.5" /></a>}
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+              {matches.length === 0 && (
+                <p className="text-center text-sm text-muted-foreground py-10 font-mono">No providers registered yet to match against.</p>
+              )}
+            </div>
+          </TabsContent>
+
+
+
+
+
 
 
 
