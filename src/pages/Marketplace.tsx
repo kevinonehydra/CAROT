@@ -273,6 +273,12 @@ export default function Marketplace() {
   const [siteLoading, setSiteLoading] = useState(false);
   const [siteResult, setSiteResult] = useState<SiteResult | null>(null);
 
+  // ----- Part 3: TIVA Match state -----
+  const [matchContinent, setMatchContinent] = useState<string>('all');
+  const [matchType, setMatchType] = useState<string>('all');
+  const [matchInclusive, setMatchInclusive] = useState(false);
+
+
   const evaluateSite = async () => {
     if (!tenantType) { toast.error('Select the operator / customer you want to attract'); return; }
     if (!site.location.trim()) { toast.error('Enter the site location'); return; }
