@@ -481,6 +481,20 @@ export default function Marketplace() {
     .sort((a, b) => b.match.score - a.match.score)
     .slice(0, 12);
 
+  // ----- Part 4: Build Team Assembly — recommend a full delivery team -----
+  const teamContext: MatchContext = {
+    ...matchContext,
+    continent: teamContinent !== 'all' ? teamContinent : matchContext.continent,
+  };
+  const buildTeam = assembleBuildTeam(
+    teamContext,
+    providers
+      .filter((p) => teamContinent === 'all' || p.continent === teamContinent)
+      .map((p) => p as unknown as TeamProviderInput),
+  );
+
+
+
 
 
 
