@@ -16,7 +16,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
-import { ArrowLeft, Globe2, Calculator, Building2, Trophy, Loader2, Plus, ExternalLink, Sparkles, MapPin, Snowflake, AlertTriangle, CheckCircle2, Layers, Lock, Trash2, Upload, Download, FileText, Eye, ShieldCheck, Users } from 'lucide-react';
+import { ArrowLeft, Globe2, Calculator, Building2, Trophy, Loader2, Plus, ExternalLink, Sparkles, MapPin, Snowflake, AlertTriangle, CheckCircle2, Layers, Lock, Trash2, Upload, Download, FileText, Eye, ShieldCheck, Users, Sprout, HeartHandshake } from 'lucide-react';
 import {
   COOLING_OPTIONS, BUILD_OPTIONS, READINESS_ITEMS,
   estimateCost, computeReadiness, formatUsd, coolingAdvice,
@@ -30,6 +30,7 @@ import {
   COMPANY_SIZES, OWNERSHIP_TYPES, OWNERSHIP_ATTRIBUTES, VERIFICATION_BADGES,
   computeProviderScore, computeMatch, loadToCapacityBand, type MatchContext,
   assembleBuildTeam, type TeamProviderInput,
+  buildInclusiveEconomy, type InclusiveProviderInput,
 } from '@/lib/dc-marketplace';
 
 import DataCenterGlobe, { type ContinentLeader } from '@/components/DataCenterGlobe';
@@ -493,6 +494,11 @@ export default function Marketplace() {
       .map((p) => p as unknown as TeamProviderInput),
   );
 
+  // ----- Part 5: Inclusive Economy — surface emerging suppliers & JV pairings -----
+  const inclusiveEconomy = buildInclusiveEconomy(
+    providers.map((p) => p as unknown as InclusiveProviderInput),
+  );
+
 
 
 
@@ -535,6 +541,7 @@ export default function Marketplace() {
             <TabsTrigger value="expand" className="gap-2"><Layers className="w-3.5 h-3.5" /> Expansion Specs</TabsTrigger>
             <TabsTrigger value="match" className="gap-2"><Sparkles className="w-3.5 h-3.5" /> TIVA Match</TabsTrigger>
             <TabsTrigger value="team" className="gap-2"><Users className="w-3.5 h-3.5" /> Build Team</TabsTrigger>
+            <TabsTrigger value="inclusive" className="gap-2"><Sprout className="w-3.5 h-3.5" /> Inclusive Economy</TabsTrigger>
             <TabsTrigger value="find" className="gap-2"><Globe2 className="w-3.5 h-3.5" /> Find Partners</TabsTrigger>
             <TabsTrigger value="list" className="gap-2"><Building2 className="w-3.5 h-3.5" /> List Your Company</TabsTrigger>
 
@@ -1095,6 +1102,77 @@ export default function Marketplace() {
               ))}
             </div>
           </TabsContent>
+
+          {/* ---------- INCLUSIVE ECONOMY ---------- */}
+          <TabsContent value="inclusive" className="space-y-6">
+            <Card className="border-border">
+              <CardHeader>
+                <CardTitle className="font-mono text-base flex items-center gap-2">
+                  <Sprout className="w-4 h-4 text-emerald-400" /> Inclusive Economy
+                </CardTitle>
+                <p className="text-xs text-muted-foreground font-mono">
+                  Opening data center supply chains to emerging, SME and locally-owned suppliers — and pairing them with established partners for joint ventures and mentorship.
+                </p>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-3 gap-4">
+                  <div>
+                    <span className="text-[9px] font-mono text-muted-foreground uppercase">Inclusive suppliers</span>
+                    <p className="text-2xl font-mono font-bold text-emerald-400">{inclusiveEconomy.inclusive.length}</p>
+                  </div>
+                  <div>
+                    <span className="text-[9px] font-mono text-muted-foreground uppercase">Emerging</span>
+                    <p className="text-2xl font-mono font-bold text-sky-400">{inclusiveEconomy.emergingCount}</p>
+                  </div>
+                  <div>
+                    <span className="text-[9px] font-mono text-muted-foreground uppercase">Inclusive share</span>
+                    <p className="text-2xl font-mono font-bold text-foreground">{inclusiveEconomy.inclusiveShare}%</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Suggested joint-venture / mentorship pairings */}
+            <div>
+              <h3 className="font-mono text-sm font-semibold mb-3 flex items-center gap-2">
+                <HeartHandshake className="w-4 h-4 text-primary" /> Suggested JV & mentorship pairings
+              </h3>
+              {inclusiveEconomy.pairings.length === 0 ? (
+                <p className="text-xs font-mono text-muted-foreground">No emerging suppliers registered yet — encourage local SMEs to list their company.</p>
+              ) : (
+                <div className="grid gap-3">
+                  {inclusiveEconomy.pairings.map((pair) => (
+                    <Card key={pair.emerging.id} className="border-border">
+                      <CardContent className="py-4 space-y-2">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <Badge variant="outline" className="text-[9px] font-mono border-sky-500/40 text-sky-400">Emerging</Badge>
+                          <h4 className="font-mono font-semibold text-foreground">{pair.emerging.company_name}</h4>
+                          <Badge variant="outline" className="text-[9px] font-mono text-muted-foreground">{pair.region}</Badge>
+                        </div>
+                        {(pair.emerging.ownership_attributes?.length ?? 0) > 0 && (
+                          <div className="flex flex-wrap gap-1">
+                            {pair.emerging.ownership_attributes!.map((a) => (
+                              <Badge key={a} variant="secondary" className="text-[9px] font-mono">{a}</Badge>
+                            ))}
+                          </div>
+                        )}
+                        <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
+                          <HeartHandshake className="w-3.5 h-3.5 text-primary shrink-0" />
+                          {pair.mentor ? (
+                            <span>Pair with <span className="text-foreground font-semibold">{pair.mentor.company_name}</span> — {pair.rationale}</span>
+                          ) : (
+                            <span className="text-amber-400">{pair.rationale}</span>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </div>
+          </TabsContent>
+
+
 
 
 

@@ -589,3 +589,93 @@ export function assembleBuildTeam(ctx: MatchContext, providers: TeamProviderInpu
   const total = assignments.length;
   return { assignments, coverage: Math.round((filled / total) * 100), filled, total };
 }
+
+// ---------------------------------------------------------------------------
+// PART 5 — INCLUSIVE ECONOMY
+// ---------------------------------------------------------------------------
+// Surfaces emerging / SME / locally-owned suppliers and pairs them with
+// established partners so opportunity reaches beyond the incumbents.
+export interface InclusiveProviderInput extends TeamProviderInput {
+  maturity_level?: string | null;
+  reach?: string | null;
+}
+
+// Maturity levels considered "emerging" (eligible for mentorship / JV uplift).
+const EMERGING_MATURITY = new Set<string>([
+  'Emerging Specialist',
+  'Verified Local Contractor',
+  'Regional Specialist',
+]);
+
+const ESTABLISHED_MATURITY = new Set<string>([
+  'Enterprise Provider',
+  'Turnkey Delivery Partner',
+  'Global Strategic Partner',
+]);
+
+export function isInclusiveProvider(p: InclusiveProviderInput): boolean {
+  return (p.ownership_attributes ?? []).length > 0 ||
+    EMERGING_MATURITY.has(p.maturity_level ?? '') ||
+    (p.reach ?? '') === 'emerging' || (p.reach ?? '') === 'local';
+}
+
+export function isEmergingProvider(p: InclusiveProviderInput): boolean {
+  return EMERGING_MATURITY.has(p.maturity_level ?? '') ||
+    (p.ownership_attributes ?? []).some((a) => /emerging|sme|youth|women|black/i.test(a)) ||
+    (p.reach ?? '') === 'emerging';
+}
+
+export function isEstablishedProvider(p: InclusiveProviderInput): boolean {
+  return ESTABLISHED_MATURITY.has(p.maturity_level ?? '') ||
+    (p.reach ?? '') === 'global' || p.provider_type === 'turnkey';
+}
+
+export interface JvPairing {
+  emerging: InclusiveProviderInput;
+  mentor: InclusiveProviderInput | null;
+  region: string;
+  rationale: string;
+}
+
+export interface InclusiveEconomy {
+  inclusive: InclusiveProviderInput[];
+  emergingCount: number;
+  inclusiveShare: number; // % of all providers flagged inclusive
+  pairings: JvPairing[];
+}
+
+// Builds a snapshot of inclusive suppliers + suggested JV / mentorship pairings:
+// each emerging supplier is matched to an established, JV-ready partner in the
+// same region (or any JV-ready partner if none locally).
+export function buildInclusiveEconomy(providers: InclusiveProviderInput[]): InclusiveEconomy {
+  const inclusive = providers.filter(isInclusiveProvider);
+  const emerging = providers.filter(isEmergingProvider);
+  const established = providers.filter(isEstablishedProvider);
+  const jvReady = established.filter((p) =>
+    (p.ownership_attributes ?? []).some((a) => /joint-venture|mentorship/i.test(a)) ||
+    isEstablishedProvider(p),
+  );
+
+  const pairings: JvPairing[] = emerging.map((e) => {
+    const local = jvReady.filter((m) => m.id !== e.id && m.continent === e.continent);
+    const pool = (local.length ? local : jvReady.filter((m) => m.id !== e.id));
+    const mentor = pool
+      .slice()
+      .sort((a, b) => computeProviderScore(b).total - computeProviderScore(a).total)[0] ?? null;
+    return {
+      emerging: e,
+      mentor,
+      region: e.continent ?? 'Global',
+      rationale: mentor
+        ? `Pair with ${mentor.company_name} for ${e.continent ?? 'regional'} delivery capacity & mentorship`
+        : 'No established JV partner available in this region yet',
+    };
+  });
+
+  return {
+    inclusive,
+    emergingCount: emerging.length,
+    inclusiveShare: providers.length ? Math.round((inclusive.length / providers.length) * 100) : 0,
+    pairings,
+  };
+}
