@@ -494,6 +494,11 @@ export default function Marketplace() {
       .map((p) => p as unknown as TeamProviderInput),
   );
 
+  // ----- Part 5: Inclusive Economy — surface emerging suppliers & JV pairings -----
+  const inclusiveEconomy = buildInclusiveEconomy(
+    providers.map((p) => p as unknown as InclusiveProviderInput),
+  );
+
 
 
 
