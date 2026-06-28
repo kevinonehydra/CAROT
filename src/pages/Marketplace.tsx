@@ -30,6 +30,7 @@ import {
   COMPANY_SIZES, OWNERSHIP_TYPES, OWNERSHIP_ATTRIBUTES, VERIFICATION_BADGES,
   computeProviderScore, computeMatch, loadToCapacityBand, type MatchContext,
   assembleBuildTeam, type TeamProviderInput,
+  buildInclusiveEconomy, type InclusiveProviderInput,
 } from '@/lib/dc-marketplace';
 
 import DataCenterGlobe, { type ContinentLeader } from '@/components/DataCenterGlobe';
