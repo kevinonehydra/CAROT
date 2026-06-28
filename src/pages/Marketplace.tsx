@@ -1025,6 +1025,78 @@ export default function Marketplace() {
             </div>
           </TabsContent>
 
+          {/* ---------- BUILD TEAM ASSEMBLY ---------- */}
+          <TabsContent value="team" className="space-y-6">
+            <Card className="border-border">
+              <CardHeader>
+                <CardTitle className="font-mono text-base flex items-center gap-2">
+                  <Users className="w-4 h-4 text-primary" /> Build Team Assembly
+                </CardTitle>
+                <p className="text-xs text-muted-foreground font-mono">
+                  Auto-assembles a complete delivery team — a lead partner plus the core trades your build needs — ranked against your project context.
+                </p>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex flex-wrap items-center gap-3">
+                  <Select value={teamContinent} onValueChange={setTeamContinent}>
+                    <SelectTrigger className="w-[180px] font-mono text-xs"><SelectValue placeholder="Region" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Any region</SelectItem>
+                      {CONTINENTS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[9px] font-mono text-muted-foreground uppercase">Coverage</span>
+                    <span className={`text-2xl font-mono font-bold ${buildTeam.coverage >= 75 ? 'text-emerald-400' : buildTeam.coverage >= 40 ? 'text-amber-400' : 'text-muted-foreground'}`}>{buildTeam.coverage}%</span>
+                    <span className="text-[10px] font-mono text-muted-foreground">{buildTeam.filled}/{buildTeam.total} roles filled</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <div className="grid gap-3">
+              {buildTeam.assignments.map(({ role, provider: p, matchScore }) => (
+                <Card key={role.key} className="border-border">
+                  <CardContent className="py-4 flex items-start gap-4">
+                    <div className="flex flex-col items-center justify-center w-14 shrink-0">
+                      {p ? (
+                        <>
+                          <span className="text-[9px] font-mono text-muted-foreground uppercase">Fit</span>
+                          <span className={`text-2xl font-mono font-bold ${matchScore >= 70 ? 'text-emerald-400' : matchScore >= 45 ? 'text-amber-400' : 'text-muted-foreground'}`}>{matchScore}</span>
+                        </>
+                      ) : (
+                        <AlertTriangle className="w-5 h-5 text-amber-400" />
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <span className="text-[10px] font-mono uppercase tracking-wide text-primary">{role.label}</span>
+                      {p ? (
+                        <>
+                          <div className="flex items-center gap-2 flex-wrap mt-1">
+                            <h3 className="font-mono font-semibold text-foreground">{p.company_name}</h3>
+                            <Badge variant="outline" className="text-[9px] font-mono">
+                              {p.provider_type === 'turnkey' ? 'Turnkey builder' : p.provider_type === 'operator' ? 'Operator' : 'Specialist'}
+                            </Badge>
+                            <Badge variant="outline" className="text-[9px] font-mono text-muted-foreground">{p.continent}{p.country ? ` · ${p.country}` : ''}</Badge>
+                          </div>
+                          {(p.email || p.website) && (
+                            <div className="flex flex-wrap gap-x-4 mt-2 text-[10px] font-mono">
+                              {p.email && <a href={`mailto:${p.email}`} className="text-primary">✉ {p.email}</a>}
+                              {p.website && <a href={p.website} target="_blank" rel="noopener noreferrer" className="text-primary inline-flex items-center gap-1">Website <ExternalLink className="w-2.5 h-2.5" /></a>}
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <p className="text-xs font-mono text-amber-400 mt-1">No provider registered for this role — a gap in your build team.</p>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+
+
 
 
 
