@@ -29,6 +29,7 @@ import {
   DELIVERY_MODES, EVIDENCE_TYPES, MATURITY_LEVELS, REACH_LEVELS, AVAILABILITY_OPTIONS,
   COMPANY_SIZES, OWNERSHIP_TYPES, OWNERSHIP_ATTRIBUTES, VERIFICATION_BADGES,
   computeProviderScore, computeMatch, loadToCapacityBand, type MatchContext,
+  assembleBuildTeam, type TeamProviderInput,
 } from '@/lib/dc-marketplace';
 
 import DataCenterGlobe, { type ContinentLeader } from '@/components/DataCenterGlobe';
