@@ -278,6 +278,8 @@ export default function Marketplace() {
   const [matchContinent, setMatchContinent] = useState<string>('all');
   const [matchType, setMatchType] = useState<string>('all');
   const [matchInclusive, setMatchInclusive] = useState(false);
+  // Part 4 — Build Team Assembly
+  const [teamContinent, setTeamContinent] = useState<string>('all');
 
 
   const evaluateSite = async () => {
