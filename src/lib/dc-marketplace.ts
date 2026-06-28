@@ -509,3 +509,80 @@ export function computeMatch(ctx: MatchContext, p: MatchProviderInput): MatchRes
 
   return { score: Math.min(Math.round(score), 100), reasons, gaps };
 }
+
+// ---------------------------------------------------------------------------
+// PART 4 — BUILD TEAM ASSEMBLY
+// ---------------------------------------------------------------------------
+// A complete data center needs a lead delivery partner plus a set of core
+// trade roles covered. We define those roles by the capability keywords that
+// satisfy them, then pick the best-matched provider for each.
+export interface BuildRole {
+  key: string;
+  label: string;
+  // Lower-cased keywords; a provider fills the role if any of its capabilities
+  // (or capability tags) contains one of these.
+  keywords: string[];
+}
+
+export const BUILD_ROLES: BuildRole[] = [
+  { key: 'lead', label: 'Lead delivery / turnkey partner', keywords: ['turnkey', 'design & build', 'project management', 'commissioning & handover'] },
+  { key: 'civil', label: 'Civil & structural', keywords: ['earthwork', 'foundation', 'concrete', 'structural steel', 'civil'] },
+  { key: 'cooling', label: 'Mechanical — cooling & HVAC', keywords: ['cool', 'chiller', 'crac', 'crah', 'ventilation', 'ahu', 'hvac'] },
+  { key: 'power', label: 'Electrical — power & distribution', keywords: ['switchgear', 'transformer', 'power distribution', 'busbar', 'pdu', 'ats', 'electrical'] },
+  { key: 'backup', label: 'UPS, battery & generator', keywords: ['ups', 'battery', 'generator', 'fuel'] },
+  { key: 'fire', label: 'Fire detection & suppression', keywords: ['fire', 'suppression', 'sprinkler', 'smoke'] },
+  { key: 'security', label: 'Security & monitoring', keywords: ['cctv', 'access control', 'intruder', 'dcim', 'bms', 'monitoring', 'security'] },
+  { key: 'cabling', label: 'Cabling, fibre & IT space', keywords: ['cabling', 'fibre', 'structured cabling', 'network', 'rack', 'containment'] },
+  { key: 'commissioning', label: 'Testing & commissioning', keywords: ['testing', 'commissioning'] },
+];
+
+export interface TeamProviderInput extends MatchProviderInput {
+  id: string;
+  company_name: string;
+  capabilities?: string[] | null;
+}
+
+export interface RoleAssignment {
+  role: BuildRole;
+  provider: TeamProviderInput | null;
+  matchScore: number;
+}
+
+export interface BuildTeam {
+  assignments: RoleAssignment[];
+  coverage: number; // % of roles filled
+  filled: number;
+  total: number;
+}
+
+function providerFillsRole(p: TeamProviderInput, role: BuildRole): boolean {
+  const hay = [
+    ...(p.capabilities ?? []),
+    ...(p.capability_tags ?? []),
+  ].join(' ').toLowerCase();
+  // Lead role is satisfied by turnkey builders.
+  if (role.key === 'lead' && p.provider_type === 'turnkey') return true;
+  return role.keywords.some((k) => hay.includes(k));
+}
+
+export function assembleBuildTeam(ctx: MatchContext, providers: TeamProviderInput[]): BuildTeam {
+  const used = new Set<string>();
+  const assignments: RoleAssignment[] = BUILD_ROLES.map((role) => {
+    const candidates = providers
+      .filter((p) => providerFillsRole(p, role))
+      .map((p) => ({ p, score: computeMatch(ctx, p).score }))
+      // Prefer not reusing the same company across multiple roles where possible.
+      .sort((a, b) => {
+        const aUsed = used.has(a.p.id) ? 1 : 0;
+        const bUsed = used.has(b.p.id) ? 1 : 0;
+        if (aUsed !== bUsed) return aUsed - bUsed;
+        return b.score - a.score;
+      });
+    const pick = candidates[0];
+    if (pick) used.add(pick.p.id);
+    return { role, provider: pick ? pick.p : null, matchScore: pick ? pick.score : 0 };
+  });
+  const filled = assignments.filter((a) => a.provider).length;
+  const total = assignments.length;
+  return { assignments, coverage: Math.round((filled / total) * 100), filled, total };
+}
