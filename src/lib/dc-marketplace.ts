@@ -540,6 +540,9 @@ export interface TeamProviderInput extends MatchProviderInput {
   id: string;
   company_name: string;
   capabilities?: string[] | null;
+  country?: string | null;
+  email?: string | null;
+  website?: string | null;
 }
 
 export interface RoleAssignment {
