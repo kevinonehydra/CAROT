@@ -16,7 +16,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
-import { ArrowLeft, Globe2, Calculator, Building2, Trophy, Loader2, Plus, ExternalLink, Sparkles, MapPin, Snowflake, AlertTriangle, CheckCircle2, Layers, Lock, Trash2, Upload, Download, FileText, Eye, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Globe2, Calculator, Building2, Trophy, Loader2, Plus, ExternalLink, Sparkles, MapPin, Snowflake, AlertTriangle, CheckCircle2, Layers, Lock, Trash2, Upload, Download, FileText, Eye, ShieldCheck, Users } from 'lucide-react';
 import {
   COOLING_OPTIONS, BUILD_OPTIONS, READINESS_ITEMS,
   estimateCost, computeReadiness, formatUsd, coolingAdvice,
@@ -29,6 +29,7 @@ import {
   DELIVERY_MODES, EVIDENCE_TYPES, MATURITY_LEVELS, REACH_LEVELS, AVAILABILITY_OPTIONS,
   COMPANY_SIZES, OWNERSHIP_TYPES, OWNERSHIP_ATTRIBUTES, VERIFICATION_BADGES,
   computeProviderScore, computeMatch, loadToCapacityBand, type MatchContext,
+  assembleBuildTeam, type TeamProviderInput,
 } from '@/lib/dc-marketplace';
 
 import DataCenterGlobe, { type ContinentLeader } from '@/components/DataCenterGlobe';
@@ -277,6 +278,8 @@ export default function Marketplace() {
   const [matchContinent, setMatchContinent] = useState<string>('all');
   const [matchType, setMatchType] = useState<string>('all');
   const [matchInclusive, setMatchInclusive] = useState(false);
+  // Part 4 — Build Team Assembly
+  const [teamContinent, setTeamContinent] = useState<string>('all');
 
 
   const evaluateSite = async () => {
@@ -478,6 +481,20 @@ export default function Marketplace() {
     .sort((a, b) => b.match.score - a.match.score)
     .slice(0, 12);
 
+  // ----- Part 4: Build Team Assembly — recommend a full delivery team -----
+  const teamContext: MatchContext = {
+    ...matchContext,
+    continent: teamContinent !== 'all' ? teamContinent : matchContext.continent,
+  };
+  const buildTeam = assembleBuildTeam(
+    teamContext,
+    providers
+      .filter((p) => teamContinent === 'all' || p.continent === teamContinent)
+      .map((p) => p as unknown as TeamProviderInput),
+  );
+
+
+
 
 
 
@@ -517,6 +534,7 @@ export default function Marketplace() {
             <TabsTrigger value="plan" className="gap-2"><Calculator className="w-3.5 h-3.5" /> Plan & Cost</TabsTrigger>
             <TabsTrigger value="expand" className="gap-2"><Layers className="w-3.5 h-3.5" /> Expansion Specs</TabsTrigger>
             <TabsTrigger value="match" className="gap-2"><Sparkles className="w-3.5 h-3.5" /> TIVA Match</TabsTrigger>
+            <TabsTrigger value="team" className="gap-2"><Users className="w-3.5 h-3.5" /> Build Team</TabsTrigger>
             <TabsTrigger value="find" className="gap-2"><Globe2 className="w-3.5 h-3.5" /> Find Partners</TabsTrigger>
             <TabsTrigger value="list" className="gap-2"><Building2 className="w-3.5 h-3.5" /> List Your Company</TabsTrigger>
 
@@ -1006,6 +1024,78 @@ export default function Marketplace() {
               )}
             </div>
           </TabsContent>
+
+          {/* ---------- BUILD TEAM ASSEMBLY ---------- */}
+          <TabsContent value="team" className="space-y-6">
+            <Card className="border-border">
+              <CardHeader>
+                <CardTitle className="font-mono text-base flex items-center gap-2">
+                  <Users className="w-4 h-4 text-primary" /> Build Team Assembly
+                </CardTitle>
+                <p className="text-xs text-muted-foreground font-mono">
+                  Auto-assembles a complete delivery team — a lead partner plus the core trades your build needs — ranked against your project context.
+                </p>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex flex-wrap items-center gap-3">
+                  <Select value={teamContinent} onValueChange={setTeamContinent}>
+                    <SelectTrigger className="w-[180px] font-mono text-xs"><SelectValue placeholder="Region" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Any region</SelectItem>
+                      {CONTINENTS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[9px] font-mono text-muted-foreground uppercase">Coverage</span>
+                    <span className={`text-2xl font-mono font-bold ${buildTeam.coverage >= 75 ? 'text-emerald-400' : buildTeam.coverage >= 40 ? 'text-amber-400' : 'text-muted-foreground'}`}>{buildTeam.coverage}%</span>
+                    <span className="text-[10px] font-mono text-muted-foreground">{buildTeam.filled}/{buildTeam.total} roles filled</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <div className="grid gap-3">
+              {buildTeam.assignments.map(({ role, provider: p, matchScore }) => (
+                <Card key={role.key} className="border-border">
+                  <CardContent className="py-4 flex items-start gap-4">
+                    <div className="flex flex-col items-center justify-center w-14 shrink-0">
+                      {p ? (
+                        <>
+                          <span className="text-[9px] font-mono text-muted-foreground uppercase">Fit</span>
+                          <span className={`text-2xl font-mono font-bold ${matchScore >= 70 ? 'text-emerald-400' : matchScore >= 45 ? 'text-amber-400' : 'text-muted-foreground'}`}>{matchScore}</span>
+                        </>
+                      ) : (
+                        <AlertTriangle className="w-5 h-5 text-amber-400" />
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <span className="text-[10px] font-mono uppercase tracking-wide text-primary">{role.label}</span>
+                      {p ? (
+                        <>
+                          <div className="flex items-center gap-2 flex-wrap mt-1">
+                            <h3 className="font-mono font-semibold text-foreground">{p.company_name}</h3>
+                            <Badge variant="outline" className="text-[9px] font-mono">
+                              {p.provider_type === 'turnkey' ? 'Turnkey builder' : p.provider_type === 'operator' ? 'Operator' : 'Specialist'}
+                            </Badge>
+                            <Badge variant="outline" className="text-[9px] font-mono text-muted-foreground">{p.continent}{p.country ? ` · ${p.country}` : ''}</Badge>
+                          </div>
+                          {(p.email || p.website) && (
+                            <div className="flex flex-wrap gap-x-4 mt-2 text-[10px] font-mono">
+                              {p.email && <a href={`mailto:${p.email}`} className="text-primary">✉ {p.email}</a>}
+                              {p.website && <a href={p.website} target="_blank" rel="noopener noreferrer" className="text-primary inline-flex items-center gap-1">Website <ExternalLink className="w-2.5 h-2.5" /></a>}
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <p className="text-xs font-mono text-amber-400 mt-1">No provider registered for this role — a gap in your build team.</p>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+
 
 
 
