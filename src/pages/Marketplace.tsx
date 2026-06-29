@@ -1761,6 +1761,27 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                     — verification badges are awarded after evidence review and add further points.
                   </p>
                 </div>
+
+                {/* Part 6 — verification readiness preview */}
+                {(() => {
+                  const v = computeVerification({ verified: false, evidence_types: evidenceTypes, verification_badges: [] });
+                  return (
+                    <div className="rounded-md border border-emerald-500/20 bg-emerald-500/5 p-3 space-y-1.5">
+                      <p className="text-[11px] font-mono text-emerald-400 flex items-center gap-1">
+                        <ShieldCheck className="w-3.5 h-3.5" /> Verification readiness: {v.readiness}% · {v.tier}
+                      </p>
+                      {v.eligibleBadges.length > 0 ? (
+                        <p className="text-[10px] font-mono text-muted-foreground">
+                          Your evidence qualifies you for: {v.eligibleBadges.join(', ')} — awarded after our team reviews your proof.
+                        </p>
+                      ) : (
+                        <p className="text-[10px] font-mono text-muted-foreground">
+                          Add evidence above (project photos, references, certifications…) to unlock verification badges and build buyer trust.
+                        </p>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
 
             </div>
