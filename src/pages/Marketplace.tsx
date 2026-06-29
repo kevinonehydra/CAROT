@@ -1304,17 +1304,32 @@ export default function Marketplace() {
                             <Badge variant="outline" className="text-[9px] font-mono border-emerald-500/30 text-emerald-400">{p.availability}</Badge>
                           )}
                         </div>
-                        {/* Part 6 — verification badges (proof, not stars) */}
-                        {(p.verified || (p.verification_badges && p.verification_badges.length > 0)) && (
-                          <div className="flex flex-wrap gap-1 mt-2">
-                            {p.verified && (
-                              <Badge className="text-[9px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"><ShieldCheck className="w-2.5 h-2.5 mr-1" />Verified</Badge>
-                            )}
-                            {(p.verification_badges ?? []).map((b) => (
-                              <Badge key={b} variant="outline" className="text-[9px] font-mono border-emerald-500/30 text-emerald-400">{b}</Badge>
-                            ))}
-                          </div>
-                        )}
+                        {/* Part 6 — evidence-based verification status */}
+                        {(() => {
+                          const v = computeVerification({
+                            verified: p.verified,
+                            evidence_types: p.evidence_types,
+                            verification_badges: p.verification_badges,
+                          });
+                          if (v.tier === 'Unverified' && v.awardedBadges.length === 0 && v.eligibleBadges.length === 0) return null;
+                          return (
+                            <div className="mt-2 space-y-1.5">
+                              <div className="flex flex-wrap items-center gap-1">
+                                <Badge className="text-[9px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                                  <ShieldCheck className="w-2.5 h-2.5 mr-1" />{v.tier}
+                                </Badge>
+                                <span className="text-[9px] font-mono text-muted-foreground">Trust {v.trustScore} · Evidence {v.readiness}%</span>
+                                {v.awardedBadges.map((b) => (
+                                  <Badge key={b} variant="outline" className="text-[9px] font-mono border-emerald-500/30 text-emerald-400">{b}</Badge>
+                                ))}
+                                {v.eligibleBadges.map((b) => (
+                                  <Badge key={b} variant="outline" className="text-[9px] font-mono border-amber-500/30 text-amber-400/80" title="Evidence supplied — awaiting review">{b} (pending)</Badge>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })()}
+
                         {p.description && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{p.description}</p>}
                         <div className="flex flex-wrap gap-1 mt-2">
                           {(p.capability_tags && p.capability_tags.length > 0 ? p.capability_tags : p.capabilities).slice(0, 6).map((c) => (
