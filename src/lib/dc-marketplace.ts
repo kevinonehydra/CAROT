@@ -679,3 +679,96 @@ export function buildInclusiveEconomy(providers: InclusiveProviderInput[]): Incl
     pairings,
   };
 }
+
+// ---------------------------------------------------------------------------
+// PART 6 — EVIDENCE-BASED VERIFICATION
+// ---------------------------------------------------------------------------
+// Trust on TIVA is earned through proof, not stars. Each verification badge is
+// tied to a concrete piece of evidence a provider can supply. This module maps
+// the evidence a provider declares to the badges they are eligible for, then
+// computes a verification tier + readiness so buyers see exactly how a
+// provider's claims are backed.
+
+// Which evidence unlocks which badge (evidence keyword -> badge).
+export const EVIDENCE_TO_BADGE: { evidence: string; badge: string }[] = [
+  { evidence: 'Certifications', badge: 'Business Registration Verified' },
+  { evidence: 'References', badge: 'Reference Checked' },
+  { evidence: 'Project photos', badge: 'Project Evidence Verified' },
+  { evidence: 'Completion letters', badge: 'Project Evidence Verified' },
+  { evidence: 'Case studies', badge: 'Data Center Experience Verified' },
+  { evidence: 'Commissioning records', badge: 'Commissioning Evidence Verified' },
+  { evidence: 'OEM letters', badge: 'OEM Partner Verified' },
+  { evidence: 'Safety records', badge: 'Safety File Verified' },
+];
+
+export const VERIFICATION_TIERS = [
+  'Unverified',
+  'Self-declared',
+  'Evidence Submitted',
+  'Independently Verified',
+  'Fully Verified',
+] as const;
+
+export type VerificationTier = (typeof VERIFICATION_TIERS)[number];
+
+export interface VerificationInput {
+  verified?: boolean | null;
+  evidence_types?: string[] | null;
+  verification_badges?: string[] | null;
+}
+
+export interface VerificationStatus {
+  tier: VerificationTier;
+  readiness: number; // 0–100 — how complete the evidence trail is
+  awardedBadges: string[];
+  eligibleBadges: string[]; // evidence supplied but badge not yet awarded
+  missingEvidence: string[]; // evidence not yet supplied
+  trustScore: number; // 0–100 weighted trust signal
+}
+
+// Derives a provider's verification status from declared evidence + awarded
+// badges. Eligible badges are those backed by evidence but awaiting review;
+// awarded badges are confirmed proofs.
+export function computeVerification(p: VerificationInput): VerificationStatus {
+  const evidence = new Set(p.evidence_types ?? []);
+  const awarded = new Set(p.verification_badges ?? []);
+
+  // Badges the declared evidence makes the provider eligible for.
+  const eligibleSet = new Set<string>();
+  for (const { evidence: ev, badge } of EVIDENCE_TO_BADGE) {
+    if (evidence.has(ev)) eligibleSet.add(badge);
+  }
+  const eligibleBadges = [...eligibleSet].filter((b) => !awarded.has(b));
+
+  const missingEvidence = EVIDENCE_TYPES.filter((e) => !evidence.has(e));
+
+  // Readiness blends how much evidence is supplied with how much is verified.
+  const evidenceShare = EVIDENCE_TYPES.length
+    ? (evidence.size / EVIDENCE_TYPES.length) * 50
+    : 0;
+  const badgeShare = VERIFICATION_BADGES.length
+    ? (awarded.size / VERIFICATION_BADGES.length) * 50
+    : 0;
+  const readiness = Math.round(Math.min(evidenceShare + badgeShare, 100));
+
+  // Trust score weights confirmed proofs more heavily than self-declarations.
+  const trustScore = Math.round(
+    Math.min(awarded.size * 9 + evidence.size * 3 + (p.verified ? 12 : 0), 100),
+  );
+
+  // Tier ladder.
+  let tier: VerificationTier = 'Unverified';
+  if (evidence.size > 0 || (p.verified ?? false)) tier = 'Self-declared';
+  if (evidence.size >= 3) tier = 'Evidence Submitted';
+  if (awarded.size >= 1) tier = 'Independently Verified';
+  if (awarded.size >= 4 && (p.verified ?? false)) tier = 'Fully Verified';
+
+  return {
+    tier,
+    readiness,
+    awardedBadges: [...awarded],
+    eligibleBadges,
+    missingEvidence,
+    trustScore,
+  };
+}
