@@ -32,6 +32,8 @@ import {
   assembleBuildTeam, type TeamProviderInput,
   buildInclusiveEconomy, type InclusiveProviderInput,
   computeVerification, type GapProviderInput, type IntelProviderInput,
+  computeTier, TIER_META,
+
 } from '@/lib/dc-marketplace';
 
 import DataCenterGlobe, { type ContinentLeader } from '@/components/DataCenterGlobe';
