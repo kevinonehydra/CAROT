@@ -1,13 +1,17 @@
-import { useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
+import { notify } from '@/components/NotificationBell';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 import {
   Loader2, Sparkles, Megaphone, Trophy, ShieldCheck, BarChart3, Layers,
-  AlertTriangle, ArrowRight,
+  AlertTriangle, ArrowRight, BellRing,
 } from 'lucide-react';
 import {
   computeInsightDigest,
@@ -15,6 +19,7 @@ import {
   type DigestOpportunity,
   type Insight,
   type InsightSeverity,
+  type InsightCategory,
 } from '@/lib/dc-marketplace';
 
 interface Props {
@@ -38,7 +43,18 @@ const CATEGORY_ICON = {
   supply: Layers,
 } as const;
 
+const ALERT_CATEGORIES: { key: InsightCategory; label: string; hint: string }[] = [
+  { key: 'opportunity', label: 'Opportunity matches', hint: 'New open opportunities that fit you' },
+  { key: 'reputation', label: 'Ranking & reviews', hint: 'Position changes and review prompts' },
+  { key: 'verification', label: 'Verification', hint: 'Badge and verification reminders' },
+  { key: 'supply', label: 'Supply signals', hint: 'Scarce skills and unsupplied roles' },
+  { key: 'market', label: 'Market snapshots', hint: 'Weekly state-of-the-market roll-ups' },
+];
+
 export default function InsightsDigest({ providers, userId, onNavigate }: Props) {
+  const queryClient = useQueryClient();
+  const dispatchedRef = useRef(false);
+
   const { data: opportunities = [], isLoading } = useQuery({
     queryKey: ['dc_opportunities_digest'],
     queryFn: async () => {
@@ -57,10 +73,71 @@ export default function InsightsDigest({ providers, userId, onNavigate }: Props)
     },
   });
 
+  const { data: muted = [] } = useQuery({
+    queryKey: ['dc_alert_preferences', userId],
+    enabled: !!userId,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('dc_alert_preferences')
+        .select('muted_categories')
+        .eq('user_id', userId!)
+        .maybeSingle();
+      return (data?.muted_categories ?? []) as string[];
+    },
+  });
+
   const digest = useMemo(
     () => computeInsightDigest({ userId, providers, opportunities }),
     [userId, providers, opportunities],
   );
+
+  // Push the important, non-muted signals into the notification bell — once per
+  // signal per user (deduped via dc_alert_log).
+  useEffect(() => {
+    if (!userId || isLoading || dispatchedRef.current) return;
+    if (digest.insights.length === 0) return;
+    dispatchedRef.current = true;
+
+    (async () => {
+      const candidates = digest.insights.filter(
+        (i) => i.severity !== 'info' && !muted.includes(i.category),
+      );
+      if (candidates.length === 0) return;
+
+      const { data: already } = await supabase
+        .from('dc_alert_log')
+        .select('signal_key')
+        .eq('user_id', userId)
+        .in('signal_key', candidates.map((c) => c.id));
+      const sent = new Set((already ?? []).map((r) => r.signal_key));
+
+      const fresh = candidates.filter((c) => !sent.has(c.id));
+      if (fresh.length === 0) return;
+
+      for (const insight of fresh) {
+        await notify({
+          userId,
+          type: `digest_${insight.category}`,
+          title: insight.title,
+          message: insight.body,
+          link: '/marketplace',
+        });
+      }
+      await supabase
+        .from('dc_alert_log')
+        .insert(fresh.map((c) => ({ user_id: userId, signal_key: c.id })));
+      queryClient.invalidateQueries({ queryKey: ['dc_notifications'] });
+    })();
+  }, [userId, isLoading, digest, muted, queryClient]);
+
+  const toggleCategory = async (cat: InsightCategory, mute: boolean) => {
+    if (!userId) return;
+    const next = mute ? [...muted, cat] : muted.filter((c) => c !== cat);
+    await supabase
+      .from('dc_alert_preferences')
+      .upsert({ user_id: userId, muted_categories: next }, { onConflict: 'user_id' });
+    queryClient.invalidateQueries({ queryKey: ['dc_alert_preferences', userId] });
+  };
 
   if (isLoading) {
     return (
@@ -76,7 +153,7 @@ export default function InsightsDigest({ providers, userId, onNavigate }: Props)
         <div className="rounded-lg bg-primary/10 p-2 mt-0.5">
           <Sparkles className="w-5 h-5 text-primary" />
         </div>
-        <div>
+        <div className="flex-1">
           <h2 className="font-mono font-bold text-lg">Your intelligence digest</h2>
           <p className="text-sm text-muted-foreground">
             {digest.persona === 'provider'
@@ -85,6 +162,38 @@ export default function InsightsDigest({ providers, userId, onNavigate }: Props)
             {' '}Updated live from the marketplace.
           </p>
         </div>
+        {userId && (
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" size="sm" className="gap-2 font-mono">
+                <BellRing className="w-4 h-4" /> Alert preferences
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-80">
+              <p className="text-sm font-medium mb-1">Push to my notifications</p>
+              <p className="text-xs text-muted-foreground mb-3">
+                Important signals appear in your bell. Mute any category you don't want.
+              </p>
+              <div className="space-y-3">
+                {ALERT_CATEGORIES.map((c) => {
+                  const enabled = !muted.includes(c.key);
+                  return (
+                    <div key={c.key} className="flex items-center justify-between gap-3">
+                      <div>
+                        <Label className="text-sm">{c.label}</Label>
+                        <p className="text-[11px] text-muted-foreground">{c.hint}</p>
+                      </div>
+                      <Switch
+                        checked={enabled}
+                        onCheckedChange={(on) => toggleCategory(c.key, !on)}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            </PopoverContent>
+          </Popover>
+        )}
       </div>
 
       {digest.insights.length === 0 ? (
