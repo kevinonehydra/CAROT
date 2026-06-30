@@ -46,6 +46,7 @@ import ReviewsCenter from '@/components/ReviewsCenter';
 import ProviderAnalytics from '@/components/ProviderAnalytics';
 
 import NotificationBell from '@/components/NotificationBell';
+import InsightsDigest from '@/components/InsightsDigest';
 import { ProviderProfileDialog } from '@/components/ProviderProfileDialog';
 
 interface Provider {
