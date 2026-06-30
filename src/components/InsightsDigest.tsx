@@ -154,7 +154,7 @@ export default function InsightsDigest({ providers, userId, onNavigate }: Props)
           <Sparkles className="w-5 h-5 text-primary" />
         </div>
         <div className="flex-1">
-          <h2 className="font-mono font-bold text-lg">Your intelligence digest</h2>
+          <h2 className="font-semibold text-lg">Your intelligence digest</h2>
           <p className="text-sm text-muted-foreground">
             {digest.persona === 'provider'
               ? 'Personalised signals for your company plus the latest market movement.'
