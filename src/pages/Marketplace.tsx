@@ -583,6 +583,14 @@ export default function Marketplace() {
           </TabsList>
 
           {/* ---------- SITE SELECTION ---------- */}
+          <TabsContent value="insights">
+            <InsightsDigest
+              providers={providers as unknown as Parameters<typeof InsightsDigest>[0]['providers']}
+              userId={user?.id}
+              onNavigate={setActiveTab}
+            />
+          </TabsContent>
+
           <TabsContent value="site">
             <div className="grid lg:grid-cols-2 gap-6">
               <Card className="border-border">
