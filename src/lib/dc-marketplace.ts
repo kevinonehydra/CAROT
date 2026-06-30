@@ -918,3 +918,108 @@ export function summariseGapCoverage(gaps: AuditGap[], providers: GapProviderInp
     uncoveredGaps: gaps.length - covered,
   };
 }
+
+// ----- Part 10: Data Center Intelligence Layer -----
+// Interprets the live provider population into actionable market intelligence:
+// regional strength, supply coverage gaps, scarce skills and the emerging-
+// supplier opportunity. Operates on whatever providers are loaded — no extra
+// queries required.
+export interface IntelProviderInput {
+  id: string;
+  continent: string;
+  provider_type: string;
+  capabilities?: string[] | null;
+  capability_tags?: string[] | null;
+  specialist_category?: string | null;
+  score?: number | null;
+  maturity_level?: string | null;
+  ownership_attributes?: string[] | null;
+  company_size?: string | null;
+  verified?: boolean | null;
+}
+
+export interface RegionStrength {
+  continent: string;
+  providerCount: number;
+  avgScore: number;
+  verifiedCount: number;
+  strength: 'strong' | 'developing' | 'scarce';
+}
+
+export interface SkillSupply {
+  capability: string;
+  providerCount: number;
+}
+
+export interface MarketplaceIntelligence {
+  totalProviders: number;
+  regionStrength: RegionStrength[];
+  coverageGaps: string[]; // capabilities with zero providers
+  scarceSkills: SkillSupply[]; // capabilities with 1–2 providers
+  emergingSuppliers: number;
+  emergingShare: number; // % of providers that are emerging/SME/local
+  verifiedShare: number; // % of providers verified
+}
+
+function providerCapabilitySet(p: IntelProviderInput): Set<string> {
+  return new Set(
+    [...(p.capabilities ?? []), ...(p.capability_tags ?? []), p.specialist_category ?? '']
+      .filter(Boolean)
+      .map((c) => c.toLowerCase()),
+  );
+}
+
+export function computeMarketplaceIntelligence(
+  providers: IntelProviderInput[],
+): MarketplaceIntelligence {
+  const total = providers.length;
+
+  // Region strength.
+  const regionStrength: RegionStrength[] = CONTINENTS.map((continent) => {
+    const inRegion = providers.filter((p) => p.continent === continent);
+    const count = inRegion.length;
+    const avgScore = count
+      ? Math.round(inRegion.reduce((s, p) => s + (p.score ?? 0), 0) / count)
+      : 0;
+    const verifiedCount = inRegion.filter((p) => p.verified).length;
+    let strength: RegionStrength['strength'] = 'scarce';
+    if (count >= 5 && avgScore >= 50) strength = 'strong';
+    else if (count >= 2) strength = 'developing';
+    return { continent, providerCount: count, avgScore, verifiedCount, strength };
+  }).sort((a, b) => b.providerCount - a.providerCount);
+
+  // Coverage across every specialist discipline.
+  const supply = new Map<string, number>();
+  for (const cap of SPECIALIST_CAPABILITIES) supply.set(cap, 0);
+  for (const p of providers) {
+    const have = providerCapabilitySet(p);
+    for (const cap of SPECIALIST_CAPABILITIES) {
+      if (have.has(cap.toLowerCase())) supply.set(cap, (supply.get(cap) ?? 0) + 1);
+    }
+  }
+  const coverageGaps = [...supply.entries()].filter(([, n]) => n === 0).map(([c]) => c);
+  const scarceSkills = [...supply.entries()]
+    .filter(([, n]) => n >= 1 && n <= 2)
+    .map(([capability, providerCount]) => ({ capability, providerCount }))
+    .sort((a, b) => a.providerCount - b.providerCount);
+
+  // Inclusive economy signal.
+  const emergingSuppliers = providers.filter((p) => {
+    const maturity = (p.maturity_level ?? '').toLowerCase();
+    const small = ['1–10', '11–50'].includes(p.company_size ?? '');
+    const attrs = p.ownership_attributes ?? [];
+    return maturity.includes('emerging') || maturity.includes('local') || small || attrs.length > 0;
+  }).length;
+
+  const verifiedCount = providers.filter((p) => p.verified).length;
+
+  return {
+    totalProviders: total,
+    regionStrength,
+    coverageGaps,
+    scarceSkills,
+    emergingSuppliers,
+    emergingShare: total ? Math.round((emergingSuppliers / total) * 100) : 0,
+    verifiedShare: total ? Math.round((verifiedCount / total) * 100) : 0,
+  };
+}

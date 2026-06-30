@@ -16,7 +16,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
-import { ArrowLeft, Globe2, Calculator, Building2, Trophy, Loader2, Plus, ExternalLink, Sparkles, MapPin, Snowflake, AlertTriangle, CheckCircle2, Layers, Lock, Trash2, Upload, Download, FileText, Eye, ShieldCheck, Users, Sprout, HeartHandshake, Megaphone, ClipboardCheck } from 'lucide-react';
+import { ArrowLeft, Globe2, Calculator, Building2, Trophy, Loader2, Plus, ExternalLink, Sparkles, MapPin, Snowflake, AlertTriangle, CheckCircle2, Layers, Lock, Trash2, Upload, Download, FileText, Eye, ShieldCheck, Users, Sprout, HeartHandshake, Megaphone, ClipboardCheck, BrainCircuit } from 'lucide-react';
 import {
   COOLING_OPTIONS, BUILD_OPTIONS, READINESS_ITEMS,
   estimateCost, computeReadiness, formatUsd, coolingAdvice,
@@ -31,12 +31,13 @@ import {
   computeProviderScore, computeMatch, loadToCapacityBand, type MatchContext,
   assembleBuildTeam, type TeamProviderInput,
   buildInclusiveEconomy, type InclusiveProviderInput,
-  computeVerification, type GapProviderInput,
+  computeVerification, type GapProviderInput, type IntelProviderInput,
 } from '@/lib/dc-marketplace';
 
 import DataCenterGlobe, { type ContinentLeader } from '@/components/DataCenterGlobe';
 import OpportunityBoard from '@/components/OpportunityBoard';
 import { AuditGapMatch } from '@/components/AuditGapMatch';
+import { IntelligenceLayer } from '@/components/IntelligenceLayer';
 
 interface Provider {
   id: string;
@@ -547,6 +548,7 @@ export default function Marketplace() {
             <TabsTrigger value="inclusive" className="gap-2"><Sprout className="w-3.5 h-3.5" /> Inclusive Economy</TabsTrigger>
             <TabsTrigger value="opportunities" className="gap-2"><Megaphone className="w-3.5 h-3.5" /> Opportunities</TabsTrigger>
             <TabsTrigger value="gaps" className="gap-2"><ClipboardCheck className="w-3.5 h-3.5" /> Audit Gaps</TabsTrigger>
+            <TabsTrigger value="intel" className="gap-2"><BrainCircuit className="w-3.5 h-3.5" /> Intelligence</TabsTrigger>
             <TabsTrigger value="find" className="gap-2"><Globe2 className="w-3.5 h-3.5" /> Find Partners</TabsTrigger>
             <TabsTrigger value="list" className="gap-2"><Building2 className="w-3.5 h-3.5" /> List Your Company</TabsTrigger>
 
@@ -1196,6 +1198,10 @@ export default function Marketplace() {
 
           <TabsContent value="gaps">
             <AuditGapMatch providers={providers as unknown as GapProviderInput[]} />
+          </TabsContent>
+
+          <TabsContent value="intel">
+            <IntelligenceLayer providers={providers as unknown as IntelProviderInput[]} />
           </TabsContent>
 
           {/* ---------- FIND PARTNERS ---------- */}
