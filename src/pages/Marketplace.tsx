@@ -41,9 +41,11 @@ import { IntelligenceLayer } from '@/components/IntelligenceLayer';
 import { CapabilityMap } from '@/components/CapabilityMap';
 import TalentMarketplace from '@/components/TalentMarketplace';
 import AcademyDirectory from '@/components/AcademyDirectory';
+import VerificationCenter from '@/components/VerificationCenter';
 
 interface Provider {
   id: string;
+  created_by: string;
   company_name: string;
   provider_type: ProviderType;
   continent: string;
@@ -555,6 +557,7 @@ export default function Marketplace() {
             <TabsTrigger value="capmap" className="gap-2"><MapPin className="w-3.5 h-3.5" /> Capability Map</TabsTrigger>
             <TabsTrigger value="talent" className="gap-2"><UserRound className="w-3.5 h-3.5" /> Specialist Talent</TabsTrigger>
             <TabsTrigger value="academy" className="gap-2"><GraduationCap className="w-3.5 h-3.5" /> Academy</TabsTrigger>
+            <TabsTrigger value="verify" className="gap-2"><ShieldCheck className="w-3.5 h-3.5" /> Verification</TabsTrigger>
             <TabsTrigger value="find" className="gap-2"><Globe2 className="w-3.5 h-3.5" /> Find Partners</TabsTrigger>
             <TabsTrigger value="list" className="gap-2"><Building2 className="w-3.5 h-3.5" /> List Your Company</TabsTrigger>
 
@@ -1220,6 +1223,10 @@ export default function Marketplace() {
 
           <TabsContent value="academy">
             <AcademyDirectory userId={user?.id} />
+          </TabsContent>
+
+          <TabsContent value="verify">
+            <VerificationCenter providers={providers} userId={user?.id} />
           </TabsContent>
 
 
