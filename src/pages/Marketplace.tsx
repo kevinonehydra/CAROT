@@ -35,6 +35,7 @@ import {
 } from '@/lib/dc-marketplace';
 
 import DataCenterGlobe, { type ContinentLeader } from '@/components/DataCenterGlobe';
+import OpportunityBoard from '@/components/OpportunityBoard';
 
 interface Provider {
   id: string;
