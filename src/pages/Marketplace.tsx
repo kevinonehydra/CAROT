@@ -1216,6 +1216,10 @@ export default function Marketplace() {
             <TalentMarketplace userId={user?.id} userEmail={user?.email} />
           </TabsContent>
 
+          <TabsContent value="academy">
+            <LearningPathways userId={user?.id} />
+          </TabsContent>
+
 
 
           {/* ---------- FIND PARTNERS ---------- */}
