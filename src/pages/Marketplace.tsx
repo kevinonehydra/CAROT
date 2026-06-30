@@ -1243,6 +1243,11 @@ export default function Marketplace() {
             <ReviewsCenter providers={providers} userId={user?.id} />
           </TabsContent>
 
+          <TabsContent value="analytics">
+            <ProviderAnalytics providers={providers as unknown as Parameters<typeof ProviderAnalytics>[0]['providers']} userId={user?.id} />
+          </TabsContent>
+
+
 
 
           {/* ---------- FIND PARTNERS ---------- */}
