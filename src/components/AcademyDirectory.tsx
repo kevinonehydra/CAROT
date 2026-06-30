@@ -313,7 +313,13 @@ export default function AcademyDirectory({ userId }: { userId?: string }) {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{editingId ? 'Edit your listing' : 'List your academy — free'}</DialogTitle>
+            <DialogTitle>{editingId ? 'Edit your listing' : 'List your academy — free partnership'}</DialogTitle>
+            {!editingId && (
+              <p className="text-sm text-muted-foreground">
+                Listing on TIVA is free for academy houses — no listing or partnership fee. Set each course price
+                below (use “Free” for no-cost courses); learners enrol and pay you directly.
+              </p>
+            )}
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="grid gap-3 sm:grid-cols-2">
