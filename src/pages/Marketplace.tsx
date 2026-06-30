@@ -42,6 +42,7 @@ import { CapabilityMap } from '@/components/CapabilityMap';
 import TalentMarketplace from '@/components/TalentMarketplace';
 import AcademyDirectory from '@/components/AcademyDirectory';
 import VerificationCenter from '@/components/VerificationCenter';
+import ReviewsCenter from '@/components/ReviewsCenter';
 
 interface Provider {
   id: string;
