@@ -1225,6 +1225,10 @@ export default function Marketplace() {
             <AcademyDirectory userId={user?.id} />
           </TabsContent>
 
+          <TabsContent value="verify">
+            <VerificationCenter providers={providers} userId={user?.id} />
+          </TabsContent>
+
 
 
           {/* ---------- FIND PARTNERS ---------- */}
