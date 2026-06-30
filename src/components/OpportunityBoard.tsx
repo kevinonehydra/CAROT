@@ -356,7 +356,7 @@ function PostOpportunityDialog({ userId, userEmail }: { userId?: string; userEma
   );
 }
 
-function RespondDialog({ opportunityId, userId, onDone }: { opportunityId: string; userId?: string; onDone: () => void }) {
+function RespondDialog({ opportunityId, ownerId, opportunityTitle, userId, onDone }: { opportunityId: string; ownerId?: string; opportunityTitle?: string; userId?: string; onDone: () => void }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({ capability_statement: '', region_served: '', availability: '', references_text: '' });
