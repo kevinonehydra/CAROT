@@ -433,8 +433,10 @@ function PostOpportunityDialog({ userId, userEmail }: { userId?: string; userEma
               )}
             </div>
           </div>
-
+        </div>
+        <DialogFooter>
           <Button onClick={submit} disabled={saving}>
+
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Post opportunity'}
           </Button>
         </DialogFooter>
