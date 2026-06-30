@@ -237,9 +237,29 @@ function PostOpportunityDialog({ userId, userEmail }: { userId?: string; userEma
     continent: '', country: '', capacity_band: '', contact_email: userEmail ?? '',
   });
   const [disciplines, setDisciplines] = useState<string[]>([]);
+  const [recipients, setRecipients] = useState<string[]>([]);
+  const [builderSearch, setBuilderSearch] = useState('');
+
+  // Only qualified turnkey builders can be invited to an RFI/RFP/RFQ.
+  const { data: builders = [] } = useQuery({
+    queryKey: ['qualified_turnkey_builders'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('dc_providers')
+        .select('id, company_name, continent, country, created_by')
+        .eq('provider_type', 'turnkey')
+        .eq('turnkey_qualified', true)
+        .order('score', { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as { id: string; company_name: string; continent: string; country: string | null; created_by: string }[];
+    },
+  });
 
   const toggle = (d: string) =>
     setDisciplines((prev) => prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d]);
+  const toggleRecipient = (id: string) =>
+    setRecipients((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
+
 
   const submit = async () => {
     if (!userId) { toast.error('Please sign in'); return; }
