@@ -1642,6 +1642,8 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
   const [tierDesigners, setTierDesigners] = useState('');
   const [turnkeyBuildCount, setTurnkeyBuildCount] = useState('');
   const [turnkeyEvidence, setTurnkeyEvidence] = useState('');
+  const [turnkeyQuals, setTurnkeyQuals] = useState<string[]>([]);
+  const [turnkeyReferences, setTurnkeyReferences] = useState('');
   const [contractedBy, setContractedBy] = useState('');
   const [contractedProjectCount, setContractedProjectCount] = useState('');
 
