@@ -15,6 +15,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
 import { Star, Loader2, MessageSquareQuote, Trash2, Pencil, Link2, Award } from 'lucide-react';
+import { notify } from '@/components/NotificationBell';
 
 interface ProviderLite {
   id: string;
