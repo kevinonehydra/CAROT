@@ -543,6 +543,7 @@ export default function Marketplace() {
             <TabsTrigger value="match" className="gap-2"><Sparkles className="w-3.5 h-3.5" /> TIVA Match</TabsTrigger>
             <TabsTrigger value="team" className="gap-2"><Users className="w-3.5 h-3.5" /> Build Team</TabsTrigger>
             <TabsTrigger value="inclusive" className="gap-2"><Sprout className="w-3.5 h-3.5" /> Inclusive Economy</TabsTrigger>
+            <TabsTrigger value="opportunities" className="gap-2"><Megaphone className="w-3.5 h-3.5" /> Opportunities</TabsTrigger>
             <TabsTrigger value="find" className="gap-2"><Globe2 className="w-3.5 h-3.5" /> Find Partners</TabsTrigger>
             <TabsTrigger value="list" className="gap-2"><Building2 className="w-3.5 h-3.5" /> List Your Company</TabsTrigger>
 
