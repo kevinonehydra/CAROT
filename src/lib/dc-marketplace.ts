@@ -1025,6 +1025,115 @@ export function computeMarketplaceIntelligence(
 }
 
 // ============================================================================
+// Part 15 — Build Intelligence (part of the Data Center Intelligence Layer)
+// Interprets the live provider population against the core build disciplines to
+// expose which roles are well-supplied, scarce or completely unsupplied, plus a
+// procurement-complexity read and the long-lead disciplines to plan early.
+// ============================================================================
+
+export type BuildRoleSupplyLevel = 'unsupplied' | 'scarce' | 'covered' | 'strong';
+
+export interface BuildRoleSupply {
+  key: string;
+  label: string;
+  providerCount: number;
+  level: BuildRoleSupplyLevel;
+  longLead: boolean;
+}
+
+export interface BuildIntelligence {
+  roles: BuildRoleSupply[];
+  filledRoles: number;
+  totalRoles: number;
+  unsupplied: string[]; // role labels with no provider
+  scarce: string[]; // role labels with 1–2 providers
+  longLeadAtRisk: string[]; // long-lead role labels that are scarce/unsupplied
+  procurementComplexity: 'low' | 'moderate' | 'high';
+  readinessScore: number; // 0–100 supply readiness across roles
+}
+
+// Disciplines that typically carry long manufacturing / delivery lead times and
+// therefore need early engagement in any data center build programme.
+const LONG_LEAD_ROLES = new Set<string>(['power', 'backup', 'cooling']);
+
+function intelFillsRole(p: IntelProviderInput, role: BuildRole): boolean {
+  const hay = [...(p.capabilities ?? []), ...(p.capability_tags ?? []), p.specialist_category ?? '']
+    .join(' ')
+    .toLowerCase();
+  if (role.key === 'lead' && p.provider_type === 'turnkey') return true;
+  return role.keywords.some((k) => hay.includes(k));
+}
+
+export function computeBuildIntelligence(providers: IntelProviderInput[]): BuildIntelligence {
+  const roles: BuildRoleSupply[] = BUILD_ROLES.map((role) => {
+    const providerCount = providers.filter((p) => intelFillsRole(p, role)).length;
+    let level: BuildRoleSupplyLevel = 'unsupplied';
+    if (providerCount >= 4) level = 'strong';
+    else if (providerCount >= 3) level = 'covered';
+    else if (providerCount >= 1) level = 'scarce';
+    return { key: role.key, label: role.label, providerCount, level, longLead: LONG_LEAD_ROLES.has(role.key) };
+  });
+
+  const filledRoles = roles.filter((r) => r.providerCount > 0).length;
+  const totalRoles = roles.length;
+  const unsupplied = roles.filter((r) => r.providerCount === 0).map((r) => r.label);
+  const scarce = roles.filter((r) => r.providerCount >= 1 && r.providerCount <= 2).map((r) => r.label);
+  const longLeadAtRisk = roles
+    .filter((r) => r.longLead && r.providerCount <= 2)
+    .map((r) => r.label);
+
+  const readinessScore = totalRoles
+    ? Math.round(
+        (roles.reduce((s, r) => s + Math.min(r.providerCount, 4), 0) / (totalRoles * 4)) * 100,
+      )
+    : 0;
+
+  let procurementComplexity: BuildIntelligence['procurementComplexity'] = 'low';
+  if (unsupplied.length >= 3 || longLeadAtRisk.length >= 2) procurementComplexity = 'high';
+  else if (unsupplied.length >= 1 || scarce.length >= 3) procurementComplexity = 'moderate';
+
+  return {
+    roles,
+    filledRoles,
+    totalRoles,
+    unsupplied,
+    scarce,
+    longLeadAtRisk,
+    procurementComplexity,
+    readinessScore,
+  };
+}
+
+// Interpretive intelligence dimensions — frameworks TIVA applies to every
+// project so owners see what drives risk even before data is captured. These
+// are static decision frameworks (not live counts), surfaced in the UI.
+export interface IntelDimension {
+  label: string;
+  detail: string;
+}
+
+export const SITE_INTELLIGENCE_DIMENSIONS: IntelDimension[] = [
+  { label: 'Power availability', detail: 'Grid capacity, substation distance, time-to-power and constraint risk.' },
+  { label: 'Fibre proximity', detail: 'Carrier routes, diversity and last-mile connectivity.' },
+  { label: 'Water availability', detail: 'Supply for cooling, drought exposure and discharge permits.' },
+  { label: 'Climate & flood risk', detail: 'Temperature profile, flood zones and extreme-weather exposure.' },
+  { label: 'Access & logistics', detail: 'Road access for heavy plant, crane access and delivery routing.' },
+  { label: 'Permitting complexity', detail: 'Zoning, environmental approvals and authority lead times.' },
+  { label: 'Grid reliability', detail: 'Outage history, redundancy of feeds and quality of supply.' },
+  { label: 'Security environment', detail: 'Site security, regional stability and physical threat profile.' },
+];
+
+export const OPERATIONS_INTELLIGENCE_DIMENSIONS: IntelDimension[] = [
+  { label: 'Maintenance maturity', detail: 'Preventive vs reactive regime, vendor coverage and spares strategy.' },
+  { label: 'Incident history', detail: 'Outage frequency, root-cause discipline and corrective tracking.' },
+  { label: 'Compliance drift', detail: 'Time since last audit, open findings and certification currency.' },
+  { label: 'SLA risk', detail: 'Headroom against availability commitments and escalation readiness.' },
+  { label: 'Energy performance', detail: 'PUE trend, efficiency measures and ISO 50001 alignment.' },
+  { label: 'Capacity trend', detail: 'Utilisation growth, stranded capacity and headroom runway.' },
+];
+
+
+// ============================================================================
 // Part 11 — Global Data Center Capability Map
 // A region × MEP-family coverage matrix that turns the live provider population
 // into a world map of supply density, so owners can see where each family of
