@@ -319,6 +319,14 @@ export default function Marketplace() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState('insights');
+  const tabsRef = useRef<HTMLDivElement>(null);
+
+  const goToTab = (tab: string) => {
+    setActiveTab(tab);
+    requestAnimationFrame(() => {
+      tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
 
   const { data: providers = [], isLoading } = useQuery({
     queryKey: ['dc_providers'],
