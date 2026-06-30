@@ -682,6 +682,7 @@ export type Database = {
           description: string | null
           email: string | null
           established_year: number | null
+          evidence_library_links: Json
           evidence_links: string[]
           evidence_types: string[]
           id: string
@@ -707,6 +708,7 @@ export type Database = {
           turnkey_evidence: string[]
           turnkey_qualifications: string[]
           turnkey_qualified: boolean
+          turnkey_reference_contacts: Json
           turnkey_references: string | null
           updated_at: string
           verification_badges: string[]
@@ -735,6 +737,7 @@ export type Database = {
           description?: string | null
           email?: string | null
           established_year?: number | null
+          evidence_library_links?: Json
           evidence_links?: string[]
           evidence_types?: string[]
           id?: string
@@ -760,6 +763,7 @@ export type Database = {
           turnkey_evidence?: string[]
           turnkey_qualifications?: string[]
           turnkey_qualified?: boolean
+          turnkey_reference_contacts?: Json
           turnkey_references?: string | null
           updated_at?: string
           verification_badges?: string[]
@@ -788,6 +792,7 @@ export type Database = {
           description?: string | null
           email?: string | null
           established_year?: number | null
+          evidence_library_links?: Json
           evidence_links?: string[]
           evidence_types?: string[]
           id?: string
@@ -813,6 +818,7 @@ export type Database = {
           turnkey_evidence?: string[]
           turnkey_qualifications?: string[]
           turnkey_qualified?: boolean
+          turnkey_reference_contacts?: Json
           turnkey_references?: string | null
           updated_at?: string
           verification_badges?: string[]
