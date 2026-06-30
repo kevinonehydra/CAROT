@@ -1219,7 +1219,7 @@ export default function Marketplace() {
           </TabsContent>
 
           <TabsContent value="academy">
-            <LearningPathways userId={user?.id} />
+            <AcademyDirectory userId={user?.id} />
           </TabsContent>
 
 
