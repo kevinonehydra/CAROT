@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Globe2, MapPin, Trophy, AlertTriangle } from 'lucide-react';
 import { computeCapabilityMap, type IntelProviderInput, type CoverageLevel } from '@/lib/dc-marketplace';
+import CapabilityGlobe from '@/components/CapabilityGlobe';
 
 interface CapabilityMapProps {
   providers: IntelProviderInput[];
@@ -55,7 +56,20 @@ export function CapabilityMap({ providers }: CapabilityMapProps) {
         </CardContent></Card>
       </div>
 
+      {/* Coverage globe */}
+      <CapabilityGlobe
+        regions={map.regions.map((r) => ({
+          continent: r.continent,
+          coverageScore: r.coverageScore,
+          providerCount: r.providerCount,
+          topFamily: r.topFamily,
+        }))}
+        selected={activeRegion}
+        onSelect={setActiveRegion}
+      />
+
       {/* Heat-map matrix */}
+
       <Card>
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
