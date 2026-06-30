@@ -112,11 +112,15 @@ export default function AcademyDirectory({ userId }: { userId?: string }) {
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['dc_academy_listings'] });
 
+  const isFreePrice = (price: string) => /free|gratis|no cost|0\b/i.test((price || '').trim());
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return listings.filter((l) => {
       if (typeFilter !== 'all' && l.org_type !== typeFilter) return false;
       if (regionFilter !== 'all' && l.region !== regionFilter) return false;
+      if (priceFilter === 'free' && !(l.programs ?? []).some((p) => isFreePrice(p.price))) return false;
+      if (priceFilter === 'paid' && !(l.programs ?? []).some((p) => !isFreePrice(p.price))) return false;
       if (!q) return true;
       const hay = [
         l.org_name, l.org_type, l.description, l.country, l.region,
@@ -125,7 +129,16 @@ export default function AcademyDirectory({ userId }: { userId?: string }) {
       ].filter(Boolean).join(' ').toLowerCase();
       return hay.includes(q);
     });
-  }, [listings, search, typeFilter, regionFilter]);
+  }, [listings, search, typeFilter, regionFilter, priceFilter]);
+
+  const showFreeCourses = priceFilter !== 'paid' && (() => {
+    const q = search.trim().toLowerCase();
+    return !q || FREE_COURSES.some((c) => `${c.title} ${c.provider} ${c.topic}`.toLowerCase().includes(q));
+  })();
+  const visibleFreeCourses = FREE_COURSES.filter((c) => {
+    const q = search.trim().toLowerCase();
+    return !q || `${c.title} ${c.provider} ${c.topic}`.toLowerCase().includes(q);
+  });
 
   const openCreate = () => {
     if (!userId) { toast.error('Please sign in to list your academy'); return; }
