@@ -1816,6 +1816,60 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                   </div>
                 </div>
               )}
+
+              {type === 'turnkey' && (
+                <div className="space-y-3 rounded-md border border-amber-500/30 bg-amber-500/5 p-3">
+                  <p className="text-[11px] font-mono text-amber-400 flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5" /> Turnkey qualification (required, verified before RFP access)
+                  </p>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Uptime Institute Tier Designer personnel *</Label>
+                    <Textarea
+                      value={tierDesigners}
+                      onChange={(e) => setTierDesigners(e.target.value)}
+                      placeholder={'One per line — name & ATD credential\ne.g. Jane Doe — Accredited Tier Designer (ATD #1234)'}
+                      className="text-xs min-h-[60px]"
+                    />
+                  </div>
+                  <div className="grid grid-cols-3 gap-3">
+                    <div className="space-y-2 col-span-1">
+                      <Label className="text-xs font-mono">Turnkey builds *</Label>
+                      <Input type="number" min={3} value={turnkeyBuildCount} onChange={(e) => setTurnkeyBuildCount(e.target.value)} placeholder="≥ 3" />
+                    </div>
+                    <div className="space-y-2 col-span-2">
+                      <Label className="text-xs font-mono">Project evidence (≥3 links/refs) *</Label>
+                      <Textarea
+                        value={turnkeyEvidence}
+                        onChange={(e) => setTurnkeyEvidence(e.target.value)}
+                        placeholder={'One completed build per line — project name, capacity, link'}
+                        className="text-xs min-h-[60px]"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {type === 'specialist' && (
+                <div className="space-y-3 rounded-md border border-primary/30 bg-primary/5 p-3">
+                  <p className="text-[11px] font-mono text-primary flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5" /> Specialist track record (keeps the space controlled)
+                  </p>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Turnkey builders who contracted you</Label>
+                    <Textarea
+                      value={contractedBy}
+                      onChange={(e) => setContractedBy(e.target.value)}
+                      placeholder={'One per line — e.g. Master Power Technologies'}
+                      className="text-xs min-h-[50px]"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Projects contracted for</Label>
+                    <Input type="number" value={contractedProjectCount} onChange={(e) => setContractedProjectCount(e.target.value)} placeholder="Number of projects" />
+                  </div>
+                </div>
+              )}
+
               <div className="space-y-2">
                 <Label className="text-xs font-mono">Address</Label>
                 <Input value={form.address} onChange={(e) => set('address', e.target.value)} placeholder="Head office address" />
