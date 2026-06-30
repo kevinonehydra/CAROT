@@ -545,18 +545,11 @@ export default function Marketplace() {
       </header>
 
       <main className="container max-w-6xl py-10">
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="mb-8">
-          <span className="inline-flex items-center gap-2 text-[10px] font-mono font-semibold tracking-[0.25em] uppercase text-primary mb-3">
-            <Globe2 className="w-3.5 h-3.5" /> Intercontinental Data Center Marketplace
-          </span>
-          <h1 className="text-3xl md:text-4xl font-mono font-bold tracking-tight mb-3">
-            Build your data center. Find your partner.
-          </h1>
-          <p className="text-muted-foreground max-w-3xl text-sm leading-relaxed">
-            Owners: plan your IT load and cooling, estimate CAPEX, and check your readiness to build.
-            Then explore the globe to connect with the highest-ranked turnkey builders and specialists on every continent.
-          </p>
-        </motion.div>
+        <HubOverview
+          providers={providers as unknown as Parameters<typeof HubOverview>[0]['providers']}
+          onNavigate={setActiveTab}
+        />
+
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="font-mono flex-wrap h-auto">
