@@ -41,6 +41,7 @@ import { IntelligenceLayer } from '@/components/IntelligenceLayer';
 import { CapabilityMap } from '@/components/CapabilityMap';
 import TalentMarketplace from '@/components/TalentMarketplace';
 import AcademyDirectory from '@/components/AcademyDirectory';
+import VerificationCenter from '@/components/VerificationCenter';
 
 interface Provider {
   id: string;
