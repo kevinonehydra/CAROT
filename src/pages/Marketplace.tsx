@@ -573,6 +573,7 @@ export default function Marketplace() {
             <TabsTrigger value="verify" className="gap-2"><ShieldCheck className="w-3.5 h-3.5" /> Verification</TabsTrigger>
             <TabsTrigger value="reviews" className="gap-2"><MessageSquareQuote className="w-3.5 h-3.5" /> Reviews</TabsTrigger>
             <TabsTrigger value="analytics" className="gap-2"><BarChart3 className="w-3.5 h-3.5" /> My Analytics</TabsTrigger>
+            <TabsTrigger value="contracts" className="gap-2"><FileSignature className="w-3.5 h-3.5" /> Contracts</TabsTrigger>
             <TabsTrigger value="find" className="gap-2"><Globe2 className="w-3.5 h-3.5" /> Find Partners</TabsTrigger>
             <TabsTrigger value="list" className="gap-2"><Building2 className="w-3.5 h-3.5" /> List Your Company</TabsTrigger>
 
