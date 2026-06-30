@@ -441,6 +441,42 @@ export type Database = {
         }
         Relationships: []
       }
+      dc_opportunity_recipients: {
+        Row: {
+          created_at: string
+          id: string
+          opportunity_id: string
+          provider_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          opportunity_id: string
+          provider_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          opportunity_id?: string
+          provider_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dc_opportunity_recipients_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "dc_opportunities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dc_opportunity_recipients_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "dc_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dc_opportunity_responses: {
         Row: {
           availability: string | null
@@ -636,6 +672,8 @@ export type Database = {
           company_size: string | null
           contact_person: string | null
           continent: string
+          contracted_by: string[]
+          contracted_project_count: number
           country: string | null
           created_at: string
           created_by: string | null
@@ -663,7 +701,11 @@ export type Database = {
           sectors_served: string[]
           specialist_category: string | null
           standards_familiarity: string[]
+          tier_designers: Json
           total_project_value: number
+          turnkey_build_count: number
+          turnkey_evidence: string[]
+          turnkey_qualified: boolean
           updated_at: string
           verification_badges: string[]
           verified: boolean
@@ -681,6 +723,8 @@ export type Database = {
           company_size?: string | null
           contact_person?: string | null
           continent: string
+          contracted_by?: string[]
+          contracted_project_count?: number
           country?: string | null
           created_at?: string
           created_by?: string | null
@@ -708,7 +752,11 @@ export type Database = {
           sectors_served?: string[]
           specialist_category?: string | null
           standards_familiarity?: string[]
+          tier_designers?: Json
           total_project_value?: number
+          turnkey_build_count?: number
+          turnkey_evidence?: string[]
+          turnkey_qualified?: boolean
           updated_at?: string
           verification_badges?: string[]
           verified?: boolean
@@ -726,6 +774,8 @@ export type Database = {
           company_size?: string | null
           contact_person?: string | null
           continent?: string
+          contracted_by?: string[]
+          contracted_project_count?: number
           country?: string | null
           created_at?: string
           created_by?: string | null
@@ -753,7 +803,11 @@ export type Database = {
           sectors_served?: string[]
           specialist_category?: string | null
           standards_familiarity?: string[]
+          tier_designers?: Json
           total_project_value?: number
+          turnkey_build_count?: number
+          turnkey_evidence?: string[]
+          turnkey_qualified?: boolean
           updated_at?: string
           verification_badges?: string[]
           verified?: boolean
@@ -1192,6 +1246,10 @@ export type Database = {
       }
       can_view_expansion_spec: {
         Args: { _spec_id: string; _user_id: string }
+        Returns: boolean
+      }
+      can_view_opportunity: {
+        Args: { _opp_id: string; _user_id: string }
         Returns: boolean
       }
       delete_email: {
