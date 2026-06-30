@@ -552,29 +552,28 @@ export default function Marketplace() {
         />
 
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="font-mono flex-wrap h-auto">
-            <TabsTrigger value="insights" className="gap-2"><Sparkles className="w-3.5 h-3.5" /> Insights</TabsTrigger>
-            <TabsTrigger value="site" className="gap-2"><MapPin className="w-3.5 h-3.5" /> Site Selection</TabsTrigger>
-            <TabsTrigger value="plan" className="gap-2"><Calculator className="w-3.5 h-3.5" /> Plan & Cost</TabsTrigger>
-            <TabsTrigger value="expand" className="gap-2"><Layers className="w-3.5 h-3.5" /> Expansion Specs</TabsTrigger>
-            <TabsTrigger value="match" className="gap-2"><Sparkles className="w-3.5 h-3.5" /> TIVA Match</TabsTrigger>
-            <TabsTrigger value="team" className="gap-2"><Users className="w-3.5 h-3.5" /> Build Team</TabsTrigger>
-            <TabsTrigger value="inclusive" className="gap-2"><Sprout className="w-3.5 h-3.5" /> Inclusive Economy</TabsTrigger>
-            <TabsTrigger value="opportunities" className="gap-2"><Megaphone className="w-3.5 h-3.5" /> Opportunities</TabsTrigger>
-            <TabsTrigger value="gaps" className="gap-2"><ClipboardCheck className="w-3.5 h-3.5" /> Audit Gaps</TabsTrigger>
-            <TabsTrigger value="intel" className="gap-2"><BrainCircuit className="w-3.5 h-3.5" /> Intelligence</TabsTrigger>
-            <TabsTrigger value="capmap" className="gap-2"><MapPin className="w-3.5 h-3.5" /> Capability Map</TabsTrigger>
-            <TabsTrigger value="talent" className="gap-2"><UserRound className="w-3.5 h-3.5" /> Specialist Talent</TabsTrigger>
-            <TabsTrigger value="academy" className="gap-2"><GraduationCap className="w-3.5 h-3.5" /> Academy</TabsTrigger>
-            <TabsTrigger value="verify" className="gap-2"><ShieldCheck className="w-3.5 h-3.5" /> Verification</TabsTrigger>
-            <TabsTrigger value="reviews" className="gap-2"><MessageSquareQuote className="w-3.5 h-3.5" /> Reviews</TabsTrigger>
-            <TabsTrigger value="analytics" className="gap-2"><BarChart3 className="w-3.5 h-3.5" /> My Analytics</TabsTrigger>
-            
-            <TabsTrigger value="find" className="gap-2"><Globe2 className="w-3.5 h-3.5" /> Find Partners</TabsTrigger>
-            <TabsTrigger value="list" className="gap-2"><Building2 className="w-3.5 h-3.5" /> List Your Company</TabsTrigger>
-
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col lg:flex-row gap-6 items-start">
+          <TabsList className="font-mono h-auto w-full lg:w-64 shrink-0 flex flex-col items-stretch gap-1 bg-card/40 border border-border rounded-lg p-2 lg:sticky lg:top-20">
+            {TAB_GROUPS.map((group) => (
+              <div key={group.label} className="w-full">
+                <div className="px-2 pt-2 pb-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                  {group.label}
+                </div>
+                {group.items.map((item) => (
+                  <TabsTrigger
+                    key={item.value}
+                    value={item.value}
+                    className="w-full justify-start gap-2 text-xs data-[state=active]:bg-primary/15 data-[state=active]:text-primary"
+                  >
+                    <item.icon className="w-3.5 h-3.5 shrink-0" /> {item.title}
+                  </TabsTrigger>
+                ))}
+              </div>
+            ))}
           </TabsList>
+
+          <div className="flex-1 min-w-0 w-full space-y-6">
+
 
           {/* ---------- SITE SELECTION ---------- */}
           <TabsContent value="insights">
