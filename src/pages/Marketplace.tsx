@@ -1763,7 +1763,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
     setForm({ company_name: '', continent: '', country: '', years_experience: '', project_count: '', total_project_value: '', description: '', website: '', address: '', phone: '', email: '', specialist_category: '', operational_capacity_mw: '', planned_capacity_mw: '', established_year: '', company_size: '', ownership_type: '', contact_person: '', maturity_level: '', reach: '', availability: '' });
     setCaps([]);
     setCapSearch('');
-    setTierDesigners(''); setTurnkeyBuildCount(''); setTurnkeyEvidence(''); setTurnkeyQuals([]); setTurnkeyReferences(''); setContractedBy(''); setContractedProjectCount('');
+    setTierDesignerRows([{ name: '', credential: '' }]); setTurnkeyBuildCount(''); setTurnkeyEvidence(''); setTurnkeyQuals([]); setReferenceContacts([{ name: '', phone: '', email: '', link: '' }]); setEvidenceLinks([{ label: '', url: '' }]); setContractedBy(''); setContractedProjectCount('');
     setCapabilityTags([]); setRegionsServed([]); setDcExperience([]); setSectorsServed([]);
     setStandards([]); setCapacityBands([]); setDeliveryModes([]); setEvidenceTypes([]); setOwnershipAttrs([]);
 
