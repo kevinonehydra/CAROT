@@ -1194,6 +1194,10 @@ export default function Marketplace() {
             <OpportunityBoard userId={user?.id} userEmail={user?.email} />
           </TabsContent>
 
+          <TabsContent value="gaps">
+            <AuditGapMatch providers={providers as unknown as GapProviderInput[]} />
+          </TabsContent>
+
           {/* ---------- FIND PARTNERS ---------- */}
           <TabsContent value="find" className="space-y-6">
             <DataCenterGlobe leaders={leaders} />
