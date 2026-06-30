@@ -1,8 +1,9 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 import { AnimatedNumber } from '@/components/AnimatedNumber';
+import CapabilityGlobe, { type RegionCoverage } from '@/components/CapabilityGlobe';
 import { Button } from '@/components/ui/button';
 import {
   Globe2, Sparkles, Users, Sprout, BrainCircuit, Building2,
@@ -78,6 +79,16 @@ export default function HubOverview({ providers, onNavigate }: HubOverviewProps)
   const verifiedPct = stats.providers ? Math.round((stats.verified / stats.providers) * 100) : 0;
   const ringCirc = 2 * Math.PI * 42;
 
+  const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
+  const regionCoverage = useMemo<RegionCoverage[]>(() => {
+    const max = stats.maxContinent || 1;
+    return stats.continentList.map((c) => ({
+      continent: c.name,
+      coverageScore: Math.round((c.count / max) * 100),
+      providerCount: c.count,
+    }));
+  }, [stats.continentList, stats.maxContinent]);
+
   const kpis = [
     { label: 'Providers', value: stats.providers, icon: Building2 },
     { label: 'Continents', value: stats.continents, icon: Globe2 },
@@ -141,33 +152,20 @@ export default function HubOverview({ providers, onNavigate }: HubOverviewProps)
 
         {/* Infographics row: coverage bars + verification ring */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          {/* Continental coverage */}
-          <div className="lg:col-span-2 rounded-xl border border-border p-6">
-            <div className="flex items-center justify-between mb-5">
+          {/* Continental coverage globe */}
+          <div className="lg:col-span-2 rounded-xl border border-border p-4 sm:p-6">
+            <div className="flex items-center justify-between mb-4">
               <h3 className="text-sm font-bold text-foreground">Coverage by continent</h3>
               <button onClick={() => onNavigate('find')} className="text-xs font-semibold text-primary hover:underline">View map</button>
             </div>
             {stats.continentList.length === 0 ? (
               <p className="text-sm text-muted-foreground">No providers listed yet.</p>
             ) : (
-              <div className="space-y-3.5">
-                {stats.continentList.slice(0, 6).map((c, i) => (
-                  <div key={c.name}>
-                    <div className="flex items-center justify-between text-xs mb-1.5">
-                      <span className="font-medium text-foreground">{c.name}</span>
-                      <span className="text-muted-foreground tabular-nums font-mono">{c.count}</span>
-                    </div>
-                    <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${(c.count / stats.maxContinent) * 100}%` }}
-                        transition={{ duration: 0.7, delay: i * 0.08, ease: 'easeOut' }}
-                        className="h-full rounded-full bg-primary"
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <CapabilityGlobe
+                regions={regionCoverage}
+                selected={selectedRegion}
+                onSelect={setSelectedRegion}
+              />
             )}
           </div>
 
