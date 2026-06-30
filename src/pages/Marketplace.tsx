@@ -529,8 +529,8 @@ export default function Marketplace() {
   return (
     <div className="min-h-screen bg-background bg-grid">
       <Helmet>
-        <title>Intercontinental Data Center Marketplace (IDCMP) | TIVA</title>
-        <meta name="description" content="Plan your data center build, estimate CAPEX, check readiness, and connect with ranked turnkey builders and specialists across every continent." />
+        <title>Data Center Capability Exchange & Intelligence Hub | TIVA</title>
+        <meta name="description" content="Find data center builders, specialists and operators by real capability, match them to your project, assemble your build team, and get site, build and market intelligence — across every continent." />
       </Helmet>
 
       <header className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
