@@ -1685,6 +1685,9 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
       if ((parseInt(turnkeyBuildCount) || 0) < 3 || evidenceList.length < 3) {
         toast.error('Turnkey builders need evidence of at least 3 completed turnkey builds'); return;
       }
+      if (turnkeyQuals.length < TURNKEY_REQUIREMENTS.length) {
+        toast.error('Confirm all turnkey builder requirements to qualify for RFP access'); return;
+      }
     }
 
     setSaving(true);
