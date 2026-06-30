@@ -1683,8 +1683,17 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
     if (type === 'specialist' && caps.length === 0) { toast.error('Pick at least one specialist discipline'); return; }
     const evidenceList = turnkeyEvidence.split('\n').map((l) => l.trim()).filter(Boolean);
     const contractedList = contractedBy.split('\n').map((l) => l.trim()).filter(Boolean);
+    const cleanTierDesigners = tierDesignerRows
+      .map((r) => ({ name: r.name.trim(), credential: r.credential.trim() }))
+      .filter((r) => r.name || r.credential);
+    const cleanReferenceContacts = referenceContacts
+      .map((r) => ({ name: r.name.trim(), phone: r.phone.trim(), email: r.email.trim(), link: r.link.trim() }))
+      .filter((r) => r.name || r.phone || r.email || r.link);
+    const cleanEvidenceLinks = evidenceLinks
+      .map((r) => ({ label: r.label.trim(), url: r.url.trim() }))
+      .filter((r) => r.url);
     if (type === 'turnkey') {
-      if (!tierDesigners.trim()) { toast.error('Turnkey builders must list their Uptime Institute Tier Designer personnel'); return; }
+      if (cleanTierDesigners.length === 0) { toast.error('Turnkey builders must list their Uptime Institute Tier Designer personnel'); return; }
       if ((parseInt(turnkeyBuildCount) || 0) < 3 || evidenceList.length < 3) {
         toast.error('Turnkey builders need evidence of at least 3 completed turnkey builds'); return;
       }
@@ -1692,6 +1701,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
         toast.error('Confirm all turnkey builder requirements to qualify for RFP access'); return;
       }
     }
+
 
     setSaving(true);
     const { error } = await supabase.from('dc_providers').insert({
