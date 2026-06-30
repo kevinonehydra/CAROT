@@ -1652,11 +1652,14 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
   const [evidenceTypes, setEvidenceTypes] = useState<string[]>([]);
   const [ownershipAttrs, setOwnershipAttrs] = useState<string[]>([]);
   // Qualification gates — turnkey & specialist structuring
-  const [tierDesigners, setTierDesigners] = useState('');
+  const [tierDesignerRows, setTierDesignerRows] = useState<{ name: string; credential: string }[]>([{ name: '', credential: '' }]);
   const [turnkeyBuildCount, setTurnkeyBuildCount] = useState('');
   const [turnkeyEvidence, setTurnkeyEvidence] = useState('');
   const [turnkeyQuals, setTurnkeyQuals] = useState<string[]>([]);
-  const [turnkeyReferences, setTurnkeyReferences] = useState('');
+  // Structured, view-only client references (no documents stored on platform)
+  const [referenceContacts, setReferenceContacts] = useState<{ name: string; phone: string; email: string; link: string }[]>([{ name: '', phone: '', email: '', link: '' }]);
+  // Aggregated, view-only evidence library links (SharePoint / Google Drive)
+  const [evidenceLinks, setEvidenceLinks] = useState<{ label: string; url: string }[]>([{ label: '', url: '' }]);
   const [contractedBy, setContractedBy] = useState('');
   const [contractedProjectCount, setContractedProjectCount] = useState('');
 
