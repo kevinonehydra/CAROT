@@ -38,6 +38,7 @@ import DataCenterGlobe, { type ContinentLeader } from '@/components/DataCenterGl
 import OpportunityBoard from '@/components/OpportunityBoard';
 import { AuditGapMatch } from '@/components/AuditGapMatch';
 import { IntelligenceLayer } from '@/components/IntelligenceLayer';
+import { CapabilityMap } from '@/components/CapabilityMap';
 
 interface Provider {
   id: string;
