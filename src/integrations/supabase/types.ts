@@ -477,10 +477,77 @@ export type Database = {
         }
         Relationships: []
       }
+      dc_provider_reviews: {
+        Row: {
+          comment: string | null
+          communication_rating: number | null
+          created_at: string
+          evidence_link: string | null
+          id: string
+          opportunity_id: string | null
+          provider_id: string
+          quality_rating: number | null
+          rating: number
+          reviewer_id: string
+          reviewer_name: string | null
+          timeliness_rating: number | null
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          comment?: string | null
+          communication_rating?: number | null
+          created_at?: string
+          evidence_link?: string | null
+          id?: string
+          opportunity_id?: string | null
+          provider_id: string
+          quality_rating?: number | null
+          rating: number
+          reviewer_id: string
+          reviewer_name?: string | null
+          timeliness_rating?: number | null
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          comment?: string | null
+          communication_rating?: number | null
+          created_at?: string
+          evidence_link?: string | null
+          id?: string
+          opportunity_id?: string | null
+          provider_id?: string
+          quality_rating?: number | null
+          rating?: number
+          reviewer_id?: string
+          reviewer_name?: string | null
+          timeliness_rating?: number | null
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dc_provider_reviews_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "dc_opportunities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dc_provider_reviews_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "dc_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dc_providers: {
         Row: {
           address: string | null
           availability: string | null
+          avg_rating: number
           capabilities: string[]
           capability_tags: string[]
           capacity_bands: string[]
@@ -510,6 +577,7 @@ export type Database = {
           provider_type: Database["public"]["Enums"]["dc_provider_type"]
           reach: string | null
           regions_served: string[]
+          review_count: number
           score: number
           sectors_served: string[]
           specialist_category: string | null
@@ -524,6 +592,7 @@ export type Database = {
         Insert: {
           address?: string | null
           availability?: string | null
+          avg_rating?: number
           capabilities?: string[]
           capability_tags?: string[]
           capacity_bands?: string[]
@@ -553,6 +622,7 @@ export type Database = {
           provider_type: Database["public"]["Enums"]["dc_provider_type"]
           reach?: string | null
           regions_served?: string[]
+          review_count?: number
           score?: number
           sectors_served?: string[]
           specialist_category?: string | null
@@ -567,6 +637,7 @@ export type Database = {
         Update: {
           address?: string | null
           availability?: string | null
+          avg_rating?: number
           capabilities?: string[]
           capability_tags?: string[]
           capacity_bands?: string[]
@@ -596,6 +667,7 @@ export type Database = {
           provider_type?: Database["public"]["Enums"]["dc_provider_type"]
           reach?: string | null
           regions_served?: string[]
+          review_count?: number
           score?: number
           sectors_served?: string[]
           specialist_category?: string | null
