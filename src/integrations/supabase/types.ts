@@ -519,6 +519,84 @@ export type Database = {
         }
         Relationships: []
       }
+      dc_talent: {
+        Row: {
+          availability: string | null
+          certifications: string[]
+          contact_email: string | null
+          contact_phone: string | null
+          continent: string
+          country: string | null
+          created_at: string
+          dc_experience: string[]
+          experience_level: string | null
+          full_name: string
+          id: string
+          references_text: string | null
+          remote_advisory: boolean
+          role: string
+          score: number
+          skills: string[]
+          standards: string[]
+          summary: string | null
+          updated_at: string
+          user_id: string
+          verified: boolean
+          willing_to_relocate: boolean
+          years_experience: number | null
+        }
+        Insert: {
+          availability?: string | null
+          certifications?: string[]
+          contact_email?: string | null
+          contact_phone?: string | null
+          continent: string
+          country?: string | null
+          created_at?: string
+          dc_experience?: string[]
+          experience_level?: string | null
+          full_name: string
+          id?: string
+          references_text?: string | null
+          remote_advisory?: boolean
+          role: string
+          score?: number
+          skills?: string[]
+          standards?: string[]
+          summary?: string | null
+          updated_at?: string
+          user_id: string
+          verified?: boolean
+          willing_to_relocate?: boolean
+          years_experience?: number | null
+        }
+        Update: {
+          availability?: string | null
+          certifications?: string[]
+          contact_email?: string | null
+          contact_phone?: string | null
+          continent?: string
+          country?: string | null
+          created_at?: string
+          dc_experience?: string[]
+          experience_level?: string | null
+          full_name?: string
+          id?: string
+          references_text?: string | null
+          remote_advisory?: boolean
+          role?: string
+          score?: number
+          skills?: string[]
+          standards?: string[]
+          summary?: string | null
+          updated_at?: string
+          user_id?: string
+          verified?: boolean
+          willing_to_relocate?: boolean
+          years_experience?: number | null
+        }
+        Relationships: []
+      }
       email_send_log: {
         Row: {
           created_at: string
