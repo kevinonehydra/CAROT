@@ -221,7 +221,7 @@ export default function HubOverview({ providers, onNavigate }: HubOverviewProps)
 
         {/* How it works */}
         <div>
-          <h2 className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-muted-foreground mb-3">How TIVA works</h2>
+          <h2 className="text-base font-semibold text-foreground mb-3">How TIVA works</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             {STEPS.map((s, i) => (
               <button
