@@ -1733,6 +1733,8 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
         : [],
       turnkey_build_count: type === 'turnkey' ? (parseInt(turnkeyBuildCount) || 0) : 0,
       turnkey_evidence: type === 'turnkey' ? evidenceList : [],
+      turnkey_qualifications: type === 'turnkey' ? turnkeyQuals : [],
+      turnkey_references: type === 'turnkey' ? (turnkeyReferences.trim() || null) : null,
       contracted_by: type === 'specialist' ? contractedList : [],
       contracted_project_count: type === 'specialist' ? (parseInt(contractedProjectCount) || 0) : 0,
     });
