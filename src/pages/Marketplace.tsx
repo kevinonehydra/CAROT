@@ -614,15 +614,9 @@ export default function Marketplace() {
         </div>
       </header>
 
-      <main className="container max-w-6xl py-10">
-        <HubOverview
-          providers={providers as unknown as Parameters<typeof HubOverview>[0]['providers']}
-          onNavigate={goToTab}
-        />
-
-
+      <main className="container max-w-7xl py-6">
         <Tabs ref={tabsRef} value={activeTab} onValueChange={setActiveTab} className="flex flex-col lg:flex-row gap-6 items-start scroll-mt-20">
-          <TabsList className="font-mono h-auto w-full lg:w-72 shrink-0 flex flex-col items-stretch gap-0 bg-card/40 border border-border rounded-xl p-3 lg:sticky lg:top-20">
+          <TabsList className="h-auto w-full lg:w-72 shrink-0 flex flex-col items-stretch gap-0 bg-card/40 border border-border rounded-xl p-3 lg:sticky lg:top-20">
             <div className="px-2 pb-3 mb-2 border-b border-border">
               <div className="text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Marketplace Journey</div>
               <div className="text-[10px] text-muted-foreground/70 mt-1">Follow the stages from plan to operate</div>
