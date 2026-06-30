@@ -19,6 +19,7 @@ import { Star, Loader2, MessageSquareQuote, Trash2, Pencil, Link2, Award } from 
 interface ProviderLite {
   id: string;
   company_name: string;
+  created_by?: string;
   avg_rating?: number | null;
   review_count?: number | null;
 }
