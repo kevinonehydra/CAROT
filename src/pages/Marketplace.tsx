@@ -620,24 +620,42 @@ export default function Marketplace() {
 
 
         <Tabs ref={tabsRef} value={activeTab} onValueChange={setActiveTab} className="flex flex-col lg:flex-row gap-6 items-start scroll-mt-20">
-          <TabsList className="font-mono h-auto w-full lg:w-64 shrink-0 flex flex-col items-stretch gap-1 bg-card/40 border border-border rounded-lg p-2 lg:sticky lg:top-20">
-            {TAB_GROUPS.map((group) => (
-              <div key={group.label} className="w-full">
-                <div className="px-2 pt-2 pb-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                  {group.label}
+          <TabsList className="font-mono h-auto w-full lg:w-72 shrink-0 flex flex-col items-stretch gap-0 bg-card/40 border border-border rounded-xl p-3 lg:sticky lg:top-20">
+            <div className="px-2 pb-3 mb-2 border-b border-border">
+              <div className="text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Marketplace Journey</div>
+              <div className="text-[10px] text-muted-foreground/70 mt-1">Follow the stages from plan to operate</div>
+            </div>
+            {TAB_GROUPS.map((group, gi) => (
+              <div key={group.label} className="w-full mb-1">
+                <div className="flex items-center gap-2 px-2 pt-2 pb-1.5">
+                  <span className="w-5 h-5 rounded-full border border-primary/40 flex items-center justify-center text-[9px] font-bold text-primary shrink-0">
+                    {String(gi + 1).padStart(2, '0')}
+                  </span>
+                  <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                    {group.label}
+                  </span>
                 </div>
-                {group.items.map((item) => (
-                  <TabsTrigger
-                    key={item.value}
-                    value={item.value}
-                    className="w-full justify-start gap-2 text-xs data-[state=active]:bg-primary/15 data-[state=active]:text-primary"
-                  >
-                    <item.icon className="w-3.5 h-3.5 shrink-0" /> {item.title}
-                  </TabsTrigger>
-                ))}
+                <div className="pl-3 ml-[9px] border-l border-border space-y-0.5">
+                  {group.items.map((item) => (
+                    <TabsTrigger
+                      key={item.value}
+                      value={item.value}
+                      className="w-full justify-start gap-2 text-xs rounded-md data-[state=active]:bg-primary/15 data-[state=active]:text-primary"
+                    >
+                      <item.icon className="w-3.5 h-3.5 shrink-0" /> {item.title}
+                    </TabsTrigger>
+                  ))}
+                </div>
               </div>
             ))}
+            <div className="mt-2 pt-3 border-t border-border px-2">
+              <div className="rounded-lg bg-card/60 border border-border px-3 py-2.5 flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                <span className="text-[10px] text-muted-foreground leading-snug">Live capability network · {providers.length} providers</span>
+              </div>
+            </div>
           </TabsList>
+
 
           <div className="flex-1 min-w-0 w-full space-y-6">
 
