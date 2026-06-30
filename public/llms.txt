@@ -1,15 +1,25 @@
 # TIVA
 
-> TIVA is a mobile-first data center audit platform for assessing facilities against Uptime Institute Tier Standards, TIA-942, and industry best practices.
+> TIVA is a data center audit platform and a Data Center Capability Exchange & Intelligence Hub. It assesses facilities against Uptime Institute Tier Standards, TIA-942 and best practice, and connects owners with the builders, specialists and operators who can deliver their projects.
 
-TIVA helps auditors run structured data center inspections, capture field evidence, generate compliance reports, and advise on site suitability.
+TIVA combines structured data center auditing with a capability marketplace and intelligence layer. Auditors run inspections, capture field evidence, generate compliance reports and advise on site suitability. Owners and developers find providers by real capability, match them to a project, assemble a full build team, and access site, build and market intelligence — across every continent.
+
+## What TIVA does
+
+- Data center audits against Uptime Tier Standards and TIA-942, with evidence capture and compliance reporting.
+- Capability Exchange: builders, specialists and operators mapped by what they do, where they work, the standards they know and the project sizes they handle.
+- TIVA Match: match a project (capacity, tier, region, disciplines) to providers who can deliver it.
+- Build Team Assembly: generate a complete project team across every discipline, with options and gaps.
+- Inclusive Economy: surface capable emerging, local and SME specialists alongside established global partners.
+- Intelligence Layer: site, build, audit and market intelligence including supply risks and scarce-skill signals.
+- Verification, reviews, provider analytics and a training & certification directory (TIVA Academy).
 
 ## Pages
 
-- [Home](/): Overview of the TIVA data center audit platform.
-- [About](/about): What TIVA does and how the audit platform works.
+- [Home](/): Overview of the TIVA data center platform.
+- [About](/about): What TIVA does and how the platform works.
 - [Site Advisor](/site-advisor): Public TIA-942 site suitability assessment tool.
 
 ## Optional
 
-- [Sign In](/auth): Access the auditor and auditee portals.
+- [Sign In](/auth): Access the auditor and auditee portals and the Marketplace.
