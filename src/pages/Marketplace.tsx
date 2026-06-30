@@ -1708,7 +1708,17 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
       delivery_modes: deliveryModes,
       evidence_types: evidenceTypes,
       ownership_attributes: ownershipAttrs,
+      // Qualification gates — turnkey stays unqualified until verified
+      turnkey_qualified: false,
+      tier_designers: type === 'turnkey'
+        ? tierDesigners.split('\n').map((l) => l.trim()).filter(Boolean).map((name) => ({ name }))
+        : [],
+      turnkey_build_count: type === 'turnkey' ? (parseInt(turnkeyBuildCount) || 0) : 0,
+      turnkey_evidence: type === 'turnkey' ? evidenceList : [],
+      contracted_by: type === 'specialist' ? contractedList : [],
+      contracted_project_count: type === 'specialist' ? (parseInt(contractedProjectCount) || 0) : 0,
     });
+
     setSaving(false);
     if (error) { toast.error('Could not save listing'); return; }
     toast.success('Your company is now listed and ranked');
