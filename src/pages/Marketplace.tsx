@@ -1614,6 +1614,19 @@ function ChipMulti({ label, options, selected, onToggle, hint }: {
   );
 }
 
+const TURNKEY_REQUIREMENTS = [
+  'Previous completed data center projects',
+  'Tier III / Tier IV or TIA-942-related project experience',
+  'Client references from mission-critical environments',
+  'Strong commissioning records',
+  'OEM partnerships and certified installers',
+  'Financial strength and bonding capacity',
+  'Detailed procurement and long-lead equipment control',
+  'Experienced project team CVs',
+  'Quality, safety, and document-control systems',
+  'Post-handover maintenance and 24/7 support capability',
+];
+
 function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId?: string }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
