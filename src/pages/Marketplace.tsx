@@ -32,6 +32,8 @@ import {
   assembleBuildTeam, type TeamProviderInput,
   buildInclusiveEconomy, type InclusiveProviderInput,
   computeVerification, type GapProviderInput, type IntelProviderInput,
+  computeTier, TIER_META,
+
 } from '@/lib/dc-marketplace';
 
 import DataCenterGlobe, { type ContinentLeader } from '@/components/DataCenterGlobe';
@@ -1549,9 +1551,17 @@ export default function Marketplace() {
                       </div>
 
                       <div className="text-right shrink-0">
-                        <span className="text-[9px] font-mono text-muted-foreground uppercase block">Score</span>
-                        <span className="text-xl font-mono font-bold text-foreground">{p.score}</span>
+                        <span className="text-[9px] font-mono text-muted-foreground uppercase block mb-1">Standing</span>
+                        {(() => {
+                          const tier = computeTier(p as any);
+                          return (
+                            <Badge variant="outline" className={`text-[10px] font-mono ${TIER_META[tier].tone}`}>
+                              {tier === 'Leader' && <Trophy className="w-2.5 h-2.5 mr-1" />}{TIER_META[tier].label}
+                            </Badge>
+                          );
+                        })()}
                       </div>
+
                     </CardContent>
                   </Card>
                 ))}
@@ -1628,6 +1638,13 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
   const [deliveryModes, setDeliveryModes] = useState<string[]>([]);
   const [evidenceTypes, setEvidenceTypes] = useState<string[]>([]);
   const [ownershipAttrs, setOwnershipAttrs] = useState<string[]>([]);
+  // Qualification gates — turnkey & specialist structuring
+  const [tierDesigners, setTierDesigners] = useState('');
+  const [turnkeyBuildCount, setTurnkeyBuildCount] = useState('');
+  const [turnkeyEvidence, setTurnkeyEvidence] = useState('');
+  const [contractedBy, setContractedBy] = useState('');
+  const [contractedProjectCount, setContractedProjectCount] = useState('');
+
 
 
   const capOptions = type === 'turnkey' ? TURNKEY_CAPABILITIES : type === 'operator' ? OPERATOR_CAPABILITIES : SPECIALIST_CAPABILITIES;
@@ -1646,6 +1663,15 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
     if (!userId) { toast.error('Please sign in first'); return; }
     if (!form.company_name.trim() || !form.continent) { toast.error('Company name and continent are required'); return; }
     if (type === 'specialist' && caps.length === 0) { toast.error('Pick at least one specialist discipline'); return; }
+    const evidenceList = turnkeyEvidence.split('\n').map((l) => l.trim()).filter(Boolean);
+    const contractedList = contractedBy.split('\n').map((l) => l.trim()).filter(Boolean);
+    if (type === 'turnkey') {
+      if (!tierDesigners.trim()) { toast.error('Turnkey builders must list their Uptime Institute Tier Designer personnel'); return; }
+      if ((parseInt(turnkeyBuildCount) || 0) < 3 || evidenceList.length < 3) {
+        toast.error('Turnkey builders need evidence of at least 3 completed turnkey builds'); return;
+      }
+    }
+
     setSaving(true);
     const { error } = await supabase.from('dc_providers').insert({
       created_by: userId,
@@ -1682,16 +1708,30 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
       delivery_modes: deliveryModes,
       evidence_types: evidenceTypes,
       ownership_attributes: ownershipAttrs,
+      // Qualification gates — turnkey stays unqualified until verified
+      turnkey_qualified: false,
+      tier_designers: type === 'turnkey'
+        ? tierDesigners.split('\n').map((l) => l.trim()).filter(Boolean).map((name) => ({ name }))
+        : [],
+      turnkey_build_count: type === 'turnkey' ? (parseInt(turnkeyBuildCount) || 0) : 0,
+      turnkey_evidence: type === 'turnkey' ? evidenceList : [],
+      contracted_by: type === 'specialist' ? contractedList : [],
+      contracted_project_count: type === 'specialist' ? (parseInt(contractedProjectCount) || 0) : 0,
     });
+
     setSaving(false);
     if (error) { toast.error('Could not save listing'); return; }
-    toast.success('Your company is now listed and ranked');
+    toast.success(type === 'turnkey'
+      ? 'Listed. Your turnkey qualification (Tier Designers + 3 builds) is pending verification before you can access RFPs.'
+      : 'Your company is now listed and ranked');
     setOpen(false);
     setForm({ company_name: '', continent: '', country: '', years_experience: '', project_count: '', total_project_value: '', description: '', website: '', address: '', phone: '', email: '', specialist_category: '', operational_capacity_mw: '', planned_capacity_mw: '', established_year: '', company_size: '', ownership_type: '', contact_person: '', maturity_level: '', reach: '', availability: '' });
     setCaps([]);
     setCapSearch('');
+    setTierDesigners(''); setTurnkeyBuildCount(''); setTurnkeyEvidence(''); setContractedBy(''); setContractedProjectCount('');
     setCapabilityTags([]); setRegionsServed([]); setDcExperience([]); setSectorsServed([]);
     setStandards([]); setCapacityBands([]); setDeliveryModes([]); setEvidenceTypes([]); setOwnershipAttrs([]);
+
     onCreated();
   };
 
@@ -1776,6 +1816,60 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                   </div>
                 </div>
               )}
+
+              {type === 'turnkey' && (
+                <div className="space-y-3 rounded-md border border-amber-500/30 bg-amber-500/5 p-3">
+                  <p className="text-[11px] font-mono text-amber-400 flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5" /> Turnkey qualification (required, verified before RFP access)
+                  </p>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Uptime Institute Tier Designer personnel *</Label>
+                    <Textarea
+                      value={tierDesigners}
+                      onChange={(e) => setTierDesigners(e.target.value)}
+                      placeholder={'One per line — name & ATD credential\ne.g. Jane Doe — Accredited Tier Designer (ATD #1234)'}
+                      className="text-xs min-h-[60px]"
+                    />
+                  </div>
+                  <div className="grid grid-cols-3 gap-3">
+                    <div className="space-y-2 col-span-1">
+                      <Label className="text-xs font-mono">Turnkey builds *</Label>
+                      <Input type="number" min={3} value={turnkeyBuildCount} onChange={(e) => setTurnkeyBuildCount(e.target.value)} placeholder="≥ 3" />
+                    </div>
+                    <div className="space-y-2 col-span-2">
+                      <Label className="text-xs font-mono">Project evidence (≥3 links/refs) *</Label>
+                      <Textarea
+                        value={turnkeyEvidence}
+                        onChange={(e) => setTurnkeyEvidence(e.target.value)}
+                        placeholder={'One completed build per line — project name, capacity, link'}
+                        className="text-xs min-h-[60px]"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {type === 'specialist' && (
+                <div className="space-y-3 rounded-md border border-primary/30 bg-primary/5 p-3">
+                  <p className="text-[11px] font-mono text-primary flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5" /> Specialist track record (keeps the space controlled)
+                  </p>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Turnkey builders who contracted you</Label>
+                    <Textarea
+                      value={contractedBy}
+                      onChange={(e) => setContractedBy(e.target.value)}
+                      placeholder={'One per line — e.g. Master Power Technologies'}
+                      className="text-xs min-h-[50px]"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Projects contracted for</Label>
+                    <Input type="number" value={contractedProjectCount} onChange={(e) => setContractedProjectCount(e.target.value)} placeholder="Number of projects" />
+                  </div>
+                </div>
+              )}
+
               <div className="space-y-2">
                 <Label className="text-xs font-mono">Address</Label>
                 <Input value={form.address} onChange={(e) => set('address', e.target.value)} placeholder="Head office address" />

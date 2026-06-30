@@ -409,6 +409,40 @@ export function computeProviderScore(p: ProviderScoreInput): ProviderScoreBreakd
   return { verifiedExperience, standards, regional, documentation, safetyCompliance, responseQuality, total };
 }
 
+// ---------------------------------------------------------------------------
+// Trust tier engine. The raw numeric score stays internal (sorting/tiebreaks
+// only). What buyers see is a tier band derived from verifiable standing.
+// ---------------------------------------------------------------------------
+export type TrustTier = 'Leader' | 'Established' | 'Verified' | 'Unverified';
+
+export interface TierInput {
+  score?: number | null;
+  verified?: boolean | null;
+  is_leader?: boolean | null;
+  verification_badges?: string[] | null;
+  review_count?: number | null;
+}
+
+export function computeTier(p: TierInput): TrustTier {
+  const score = p.score ?? 0;
+  const badges = (p.verification_badges ?? []).length;
+  const verified = !!p.verified || badges > 0;
+  if (p.is_leader) return 'Leader';
+  if (verified && score >= 70) return 'Leader';
+  if (verified && score >= 40) return 'Established';
+  if (verified) return 'Verified';
+  return 'Unverified';
+}
+
+export const TIER_META: Record<TrustTier, { label: string; tone: string; blurb: string }> = {
+  Leader: { label: 'Leader', tone: 'border-amber-500/40 text-amber-400', blurb: 'Top-band verified standing' },
+  Established: { label: 'Established', tone: 'border-primary/40 text-primary', blurb: 'Verified with a deep track record' },
+  Verified: { label: 'Verified', tone: 'border-emerald-500/40 text-emerald-400', blurb: 'Evidence-backed verification' },
+  Unverified: { label: 'Unverified', tone: 'border-border text-muted-foreground', blurb: 'No verification on file yet' },
+};
+
+
+
 
 
 // ---------------------------------------------------------------------------

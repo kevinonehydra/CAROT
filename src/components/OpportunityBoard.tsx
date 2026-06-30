@@ -237,15 +237,36 @@ function PostOpportunityDialog({ userId, userEmail }: { userId?: string; userEma
     continent: '', country: '', capacity_band: '', contact_email: userEmail ?? '',
   });
   const [disciplines, setDisciplines] = useState<string[]>([]);
+  const [recipients, setRecipients] = useState<string[]>([]);
+  const [builderSearch, setBuilderSearch] = useState('');
+
+  // Only qualified turnkey builders can be invited to an RFI/RFP/RFQ.
+  const { data: builders = [] } = useQuery({
+    queryKey: ['qualified_turnkey_builders'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('dc_providers')
+        .select('id, company_name, continent, country, created_by')
+        .eq('provider_type', 'turnkey')
+        .eq('turnkey_qualified', true)
+        .order('score', { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as { id: string; company_name: string; continent: string; country: string | null; created_by: string }[];
+    },
+  });
 
   const toggle = (d: string) =>
     setDisciplines((prev) => prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d]);
+  const toggleRecipient = (id: string) =>
+    setRecipients((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
+
 
   const submit = async () => {
     if (!userId) { toast.error('Please sign in'); return; }
     if (!form.title.trim()) { toast.error('Add a title'); return; }
+    if (recipients.length === 0) { toast.error('Pick at least one turnkey builder who may see this request'); return; }
     setSaving(true);
-    const { error } = await supabase.from('dc_opportunities').insert({
+    const { data: created, error } = await supabase.from('dc_opportunities').insert({
       created_by: userId,
       title: form.title.trim(),
       description: form.description.trim() || null,
@@ -256,13 +277,31 @@ function PostOpportunityDialog({ userId, userEmail }: { userId?: string; userEma
       capacity_band: form.capacity_band || null,
       disciplines,
       contact_email: form.contact_email.trim() || null,
-    });
+    }).select('id').single();
+    if (error || !created) { setSaving(false); toast.error(error?.message ?? 'Could not post'); return; }
+
+    const chosen = builders.filter((b) => recipients.includes(b.id));
+    const { error: recErr } = await supabase.from('dc_opportunity_recipients').insert(
+      chosen.map((b) => ({ opportunity_id: created.id, provider_id: b.id }))
+    );
     setSaving(false);
-    if (error) { toast.error(error.message); return; }
-    toast.success('Opportunity posted');
+    if (recErr) { toast.error(recErr.message); return; }
+    chosen.forEach((b) => {
+      if (b.created_by && b.created_by !== userId) {
+        notify({
+          userId: b.created_by,
+          type: 'opportunity',
+          title: 'You were invited to an RFP',
+          message: `You can now see and respond to “${form.title.trim()}”.`,
+        });
+      }
+    });
+    toast.success(`Opportunity shared with ${chosen.length} turnkey builder${chosen.length > 1 ? 's' : ''}`);
     setOpen(false);
     setForm({ title: '', description: '', opportunity_type: 'new_build', request_type: 'rfc', continent: '', country: '', capacity_band: '', contact_email: userEmail ?? '' });
     setDisciplines([]);
+    setRecipients([]);
+    setBuilderSearch('');
     queryClient.invalidateQueries({ queryKey: ['dc_opportunities'] });
   };
 
@@ -279,6 +318,7 @@ function PostOpportunityDialog({ userId, userEmail }: { userId?: string; userEma
             <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })}
               placeholder="e.g. 1.5 MW Tier III-ready build in Tanzania" />
           </div>
+
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label>Opportunity type</Label>
@@ -346,9 +386,57 @@ function PostOpportunityDialog({ userId, userEmail }: { userId?: string; userEma
             <Label>Contact email</Label>
             <Input value={form.contact_email} onChange={(e) => setForm({ ...form, contact_email: e.target.value })} placeholder="Where providers reach you" />
           </div>
+
+          <div className="space-y-1.5 rounded-md border border-amber-500/30 bg-amber-500/5 p-3">
+            <Label className="text-amber-500">Share with turnkey builders *</Label>
+            <p className="text-xs text-muted-foreground">
+              Only qualified turnkey data center builders you tick will be able to see and respond to this request. Specialists never see RFI/RFP/RFQ requests.
+            </p>
+            <Input
+              value={builderSearch}
+              onChange={(e) => setBuilderSearch(e.target.value)}
+              placeholder="Search builders…"
+              className="h-8 text-sm"
+            />
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-muted-foreground">{recipients.length} selected</span>
+              <button
+                type="button"
+                className="text-primary hover:underline"
+                onClick={() => setRecipients(recipients.length === builders.length ? [] : builders.map((b) => b.id))}
+              >
+                {recipients.length === builders.length ? 'Clear all' : 'Select all'}
+              </button>
+            </div>
+            <div className="max-h-48 overflow-y-auto rounded-md border border-border divide-y divide-border">
+              {builders.length === 0 ? (
+                <p className="text-xs text-muted-foreground p-3">No qualified turnkey builders listed yet.</p>
+              ) : (
+                builders
+                  .filter((b) => b.company_name.toLowerCase().includes(builderSearch.toLowerCase()))
+                  .map((b) => (
+                    <button
+                      type="button"
+                      key={b.id}
+                      onClick={() => toggleRecipient(b.id)}
+                      className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm transition-colors ${recipients.includes(b.id) ? 'bg-primary/10' : 'hover:bg-accent'}`}
+                    >
+                      <span>
+                        <span className="font-medium">{b.company_name}</span>
+                        <span className="block text-xs text-muted-foreground">{[b.country, b.continent].filter(Boolean).join(' · ')}</span>
+                      </span>
+                      <span className={`shrink-0 rounded border w-4 h-4 flex items-center justify-center text-[10px] ${recipients.includes(b.id) ? 'bg-primary border-primary text-primary-foreground' : 'border-border'}`}>
+                        {recipients.includes(b.id) ? '✓' : ''}
+                      </span>
+                    </button>
+                  ))
+              )}
+            </div>
+          </div>
         </div>
         <DialogFooter>
           <Button onClick={submit} disabled={saving}>
+
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Post opportunity'}
           </Button>
         </DialogFooter>
