@@ -1253,6 +1253,10 @@ export default function Marketplace() {
             <ProviderAnalytics providers={providers as unknown as Parameters<typeof ProviderAnalytics>[0]['providers']} userId={user?.id} />
           </TabsContent>
 
+          <TabsContent value="contracts">
+            <ContractsCenter providers={providers as unknown as Parameters<typeof ContractsCenter>[0]['providers']} userId={user?.id} />
+          </TabsContent>
+
 
 
 
