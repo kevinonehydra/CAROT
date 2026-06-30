@@ -76,7 +76,7 @@ export default function HubOverview({ providers, onNavigate }: HubOverviewProps)
       const { count } = await (supabase as any)
         .from('dc_opportunities')
         .select('id', { count: 'exact', head: true })
-        .eq('status', 'open');
+        .neq('status', 'closed');
       return count ?? 0;
     },
   });
