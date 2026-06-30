@@ -1432,6 +1432,14 @@ export default function Marketplace() {
                             {p.website && <a href={p.website} target="_blank" rel="noopener noreferrer" className="text-primary inline-flex items-center gap-1">Website <ExternalLink className="w-2.5 h-2.5" /></a>}
                           </div>
                         )}
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="mt-3 h-7 text-xs font-mono"
+                          onClick={() => { setPassportProvider(p); setPassportOpen(true); }}
+                        >
+                          <FileText className="w-3 h-3 mr-1" />View full passport
+                        </Button>
                       </div>
 
                       <div className="text-right shrink-0">
