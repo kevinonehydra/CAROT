@@ -16,7 +16,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
-import { ArrowLeft, Globe2, Calculator, Building2, Trophy, Loader2, Plus, ExternalLink, Sparkles, MapPin, Snowflake, AlertTriangle, CheckCircle2, Layers, Lock, Trash2, Upload, Download, FileText, Eye, ShieldCheck, Users, Sprout, HeartHandshake, Megaphone, ClipboardCheck, BrainCircuit, UserRound } from 'lucide-react';
+import { ArrowLeft, Globe2, Calculator, Building2, Trophy, Loader2, Plus, ExternalLink, Sparkles, MapPin, Snowflake, AlertTriangle, CheckCircle2, Layers, Lock, Trash2, Upload, Download, FileText, Eye, ShieldCheck, Users, Sprout, HeartHandshake, Megaphone, ClipboardCheck, BrainCircuit, UserRound, GraduationCap } from 'lucide-react';
 import {
   COOLING_OPTIONS, BUILD_OPTIONS, READINESS_ITEMS,
   estimateCost, computeReadiness, formatUsd, coolingAdvice,
@@ -40,6 +40,7 @@ import { AuditGapMatch } from '@/components/AuditGapMatch';
 import { IntelligenceLayer } from '@/components/IntelligenceLayer';
 import { CapabilityMap } from '@/components/CapabilityMap';
 import TalentMarketplace from '@/components/TalentMarketplace';
+import LearningPathways from '@/components/LearningPathways';
 
 interface Provider {
   id: string;
@@ -553,6 +554,7 @@ export default function Marketplace() {
             <TabsTrigger value="intel" className="gap-2"><BrainCircuit className="w-3.5 h-3.5" /> Intelligence</TabsTrigger>
             <TabsTrigger value="capmap" className="gap-2"><MapPin className="w-3.5 h-3.5" /> Capability Map</TabsTrigger>
             <TabsTrigger value="talent" className="gap-2"><UserRound className="w-3.5 h-3.5" /> Specialist Talent</TabsTrigger>
+            <TabsTrigger value="academy" className="gap-2"><GraduationCap className="w-3.5 h-3.5" /> Academy</TabsTrigger>
             <TabsTrigger value="find" className="gap-2"><Globe2 className="w-3.5 h-3.5" /> Find Partners</TabsTrigger>
             <TabsTrigger value="list" className="gap-2"><Building2 className="w-3.5 h-3.5" /> List Your Company</TabsTrigger>
 
@@ -1214,6 +1216,10 @@ export default function Marketplace() {
 
           <TabsContent value="talent">
             <TalentMarketplace userId={user?.id} userEmail={user?.email} />
+          </TabsContent>
+
+          <TabsContent value="academy">
+            <LearningPathways userId={user?.id} />
           </TabsContent>
 
 

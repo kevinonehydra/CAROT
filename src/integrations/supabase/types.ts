@@ -216,6 +216,39 @@ export type Database = {
         }
         Relationships: []
       }
+      dc_learning_progress: {
+        Row: {
+          completed_steps: number[]
+          created_at: string
+          id: string
+          pathway_id: string
+          status: string
+          target_date: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_steps?: number[]
+          created_at?: string
+          id?: string
+          pathway_id: string
+          status?: string
+          target_date?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_steps?: number[]
+          created_at?: string
+          id?: string
+          pathway_id?: string
+          status?: string
+          target_date?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       dc_opportunities: {
         Row: {
           capacity_band: string | null
