@@ -1741,13 +1741,15 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
       ownership_attributes: ownershipAttrs,
       // Qualification gates — turnkey stays unqualified until verified
       turnkey_qualified: false,
-      tier_designers: type === 'turnkey'
-        ? tierDesigners.split('\n').map((l) => l.trim()).filter(Boolean).map((name) => ({ name }))
-        : [],
+      tier_designers: type === 'turnkey' ? cleanTierDesigners : [],
       turnkey_build_count: type === 'turnkey' ? (parseInt(turnkeyBuildCount) || 0) : 0,
       turnkey_evidence: type === 'turnkey' ? evidenceList : [],
       turnkey_qualifications: type === 'turnkey' ? turnkeyQuals : [],
-      turnkey_references: type === 'turnkey' ? (turnkeyReferences.trim() || null) : null,
+      turnkey_references: type === 'turnkey' && cleanReferenceContacts.length
+        ? cleanReferenceContacts.map((r) => [r.name, r.phone, r.email, r.link].filter(Boolean).join(' — ')).join('\n')
+        : null,
+      turnkey_reference_contacts: type === 'turnkey' ? cleanReferenceContacts : [],
+      evidence_library_links: type === 'turnkey' ? cleanEvidenceLinks : [],
       contracted_by: type === 'specialist' ? contractedList : [],
       contracted_project_count: type === 'specialist' ? (parseInt(contractedProjectCount) || 0) : 0,
     });
