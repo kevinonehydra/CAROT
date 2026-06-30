@@ -1,8 +1,9 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 import { AnimatedNumber } from '@/components/AnimatedNumber';
+import CapabilityGlobe, { type RegionCoverage } from '@/components/CapabilityGlobe';
 import { Button } from '@/components/ui/button';
 import {
   Globe2, Sparkles, Users, Sprout, BrainCircuit, Building2,
