@@ -1023,3 +1023,117 @@ export function computeMarketplaceIntelligence(
     verifiedShare: total ? Math.round((verifiedCount / total) * 100) : 0,
   };
 }
+
+// ============================================================================
+// Part 11 — Global Data Center Capability Map
+// A region × MEP-family coverage matrix that turns the live provider population
+// into a world map of supply density, so owners can see where each family of
+// capability is strong, thin, or entirely absent across continents.
+// ============================================================================
+
+export type CoverageLevel = 'none' | 'thin' | 'moderate' | 'strong';
+
+export interface FamilyCoverage {
+  family: string;
+  providerCount: number; // distinct providers in this region covering the family
+  itemsCovered: number; // distinct disciplines in the family with ≥1 provider
+  totalItems: number; // disciplines defined in the family
+  level: CoverageLevel;
+}
+
+export interface RegionCapability {
+  continent: string;
+  providerCount: number;
+  families: FamilyCoverage[];
+  coveredFamilies: number; // families with at least thin coverage
+  totalFamilies: number;
+  topFamily: string | null; // strongest family in the region
+  coverageScore: number; // 0–100 overall family coverage for the region
+}
+
+export interface CapabilityMap {
+  totalProviders: number;
+  regions: RegionCapability[];
+  bestRegion: string | null; // highest coverage score
+  globalGaps: string[]; // families with zero providers anywhere
+}
+
+function coverageLevel(itemsCovered: number, totalItems: number, providerCount: number): CoverageLevel {
+  if (providerCount === 0 || itemsCovered === 0) return 'none';
+  const ratio = totalItems ? itemsCovered / totalItems : 0;
+  if (ratio >= 0.5 && providerCount >= 3) return 'strong';
+  if (ratio >= 0.25 || providerCount >= 2) return 'moderate';
+  return 'thin';
+}
+
+export function computeCapabilityMap(providers: IntelProviderInput[]): CapabilityMap {
+  const total = providers.length;
+
+  const regions: RegionCapability[] = CONTINENTS.map((continent) => {
+    const inRegion = providers.filter((p) => p.continent === continent);
+
+    const families: FamilyCoverage[] = SPECIALIST_GROUPS.map((group) => {
+      const itemSet = new Set(group.items.map((i) => i.toLowerCase()));
+      const coveredItems = new Set<string>();
+      const contributingProviders = new Set<string>();
+
+      for (const p of inRegion) {
+        const have = providerCapabilitySet(p);
+        let contributes = false;
+        for (const item of itemSet) {
+          if (have.has(item)) {
+            coveredItems.add(item);
+            contributes = true;
+          }
+        }
+        if (contributes) contributingProviders.add(p.id);
+      }
+
+      const providerCount = contributingProviders.size;
+      const itemsCovered = coveredItems.size;
+      return {
+        family: group.family,
+        providerCount,
+        itemsCovered,
+        totalItems: group.items.length,
+        level: coverageLevel(itemsCovered, group.items.length, providerCount),
+      };
+    });
+
+    const covered = families.filter((f) => f.level !== 'none');
+    const topFamily = [...families].sort(
+      (a, b) => b.providerCount - a.providerCount || b.itemsCovered - a.itemsCovered,
+    )[0];
+    const coverageScore = families.length
+      ? Math.round(
+          (families.reduce(
+            (s, f) => s + (f.totalItems ? f.itemsCovered / f.totalItems : 0),
+            0,
+          ) /
+            families.length) *
+            100,
+        )
+      : 0;
+
+    return {
+      continent,
+      providerCount: inRegion.length,
+      families,
+      coveredFamilies: covered.length,
+      totalFamilies: families.length,
+      topFamily: topFamily && topFamily.providerCount > 0 ? topFamily.family : null,
+      coverageScore,
+    };
+  }).sort((a, b) => b.coverageScore - a.coverageScore);
+
+  const bestRegion = regions.find((r) => r.coverageScore > 0)?.continent ?? null;
+
+  const globalGaps = SPECIALIST_GROUPS.filter((group) =>
+    regions.every(
+      (r) => (r.families.find((f) => f.family === group.family)?.providerCount ?? 0) === 0,
+    ),
+  ).map((g) => g.family);
+
+  return { totalProviders: total, regions, bestRegion, globalGaps };
+}
+

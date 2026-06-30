@@ -38,6 +38,7 @@ import DataCenterGlobe, { type ContinentLeader } from '@/components/DataCenterGl
 import OpportunityBoard from '@/components/OpportunityBoard';
 import { AuditGapMatch } from '@/components/AuditGapMatch';
 import { IntelligenceLayer } from '@/components/IntelligenceLayer';
+import { CapabilityMap } from '@/components/CapabilityMap';
 
 interface Provider {
   id: string;
@@ -549,6 +550,7 @@ export default function Marketplace() {
             <TabsTrigger value="opportunities" className="gap-2"><Megaphone className="w-3.5 h-3.5" /> Opportunities</TabsTrigger>
             <TabsTrigger value="gaps" className="gap-2"><ClipboardCheck className="w-3.5 h-3.5" /> Audit Gaps</TabsTrigger>
             <TabsTrigger value="intel" className="gap-2"><BrainCircuit className="w-3.5 h-3.5" /> Intelligence</TabsTrigger>
+            <TabsTrigger value="capmap" className="gap-2"><MapPin className="w-3.5 h-3.5" /> Capability Map</TabsTrigger>
             <TabsTrigger value="find" className="gap-2"><Globe2 className="w-3.5 h-3.5" /> Find Partners</TabsTrigger>
             <TabsTrigger value="list" className="gap-2"><Building2 className="w-3.5 h-3.5" /> List Your Company</TabsTrigger>
 
@@ -1203,6 +1205,11 @@ export default function Marketplace() {
           <TabsContent value="intel">
             <IntelligenceLayer providers={providers as unknown as IntelProviderInput[]} />
           </TabsContent>
+
+          <TabsContent value="capmap">
+            <CapabilityMap providers={providers as unknown as IntelProviderInput[]} />
+          </TabsContent>
+
 
           {/* ---------- FIND PARTNERS ---------- */}
           <TabsContent value="find" className="space-y-6">
