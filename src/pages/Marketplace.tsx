@@ -1233,6 +1233,10 @@ export default function Marketplace() {
             <VerificationCenter providers={providers} userId={user?.id} />
           </TabsContent>
 
+          <TabsContent value="reviews">
+            <ReviewsCenter providers={providers} userId={user?.id} />
+          </TabsContent>
+
 
 
           {/* ---------- FIND PARTNERS ---------- */}
