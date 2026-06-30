@@ -23,6 +23,7 @@ import AuditeeDashboard from "./pages/AuditeeDashboard";
 import NotFound from "./pages/NotFound";
 import About from "./pages/About";
 import Marketplace from "./pages/Marketplace";
+import ProviderPassport from "./pages/ProviderPassport";
 import QAPreview from "./pages/QAPreview";
 import QAAppMap from "./pages/QAAppMap";
 import { QA_PREVIEW_ENABLED } from "@/lib/qa-mode";
@@ -43,6 +44,7 @@ const App = () => (
             <Route path="/auth" element={<Auth />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/site-advisor" element={<SiteAdvisor />} />
+            <Route path="/provider/:id" element={<ProviderPassport />} />
             <Route path="/onboarding" element={<ProtectedRoute allowNoOrganization><Onboarding /></ProtectedRoute>} />
             <Route path="/portal" element={<ProtectedRoute><PortalSelect /></ProtectedRoute>} />
             <Route path="/auditor/gate" element={<ProtectedRoute><AuditorGate /></ProtectedRoute>} />
