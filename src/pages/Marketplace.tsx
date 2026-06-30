@@ -16,7 +16,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
-import { ArrowLeft, Globe2, Calculator, Building2, Trophy, Loader2, Plus, ExternalLink, Sparkles, MapPin, Snowflake, AlertTriangle, CheckCircle2, Layers, Lock, Trash2, Upload, Download, FileText, Eye, ShieldCheck, Users, Sprout, HeartHandshake, Megaphone, ClipboardCheck, BrainCircuit, UserRound, GraduationCap, MessageSquareQuote, Star } from 'lucide-react';
+import { ArrowLeft, Globe2, Calculator, Building2, Trophy, Loader2, Plus, ExternalLink, Sparkles, MapPin, Snowflake, AlertTriangle, CheckCircle2, Layers, Lock, Trash2, Upload, Download, FileText, Eye, ShieldCheck, Users, Sprout, HeartHandshake, Megaphone, ClipboardCheck, BrainCircuit, UserRound, GraduationCap, MessageSquareQuote, Star, BarChart3 } from 'lucide-react';
 import {
   COOLING_OPTIONS, BUILD_OPTIONS, READINESS_ITEMS,
   estimateCost, computeReadiness, formatUsd, coolingAdvice,
@@ -43,6 +43,7 @@ import TalentMarketplace from '@/components/TalentMarketplace';
 import AcademyDirectory from '@/components/AcademyDirectory';
 import VerificationCenter from '@/components/VerificationCenter';
 import ReviewsCenter from '@/components/ReviewsCenter';
+import ProviderAnalytics from '@/components/ProviderAnalytics';
 import { ProviderProfileDialog } from '@/components/ProviderProfileDialog';
 
 interface Provider {
@@ -566,6 +567,7 @@ export default function Marketplace() {
             <TabsTrigger value="academy" className="gap-2"><GraduationCap className="w-3.5 h-3.5" /> Academy</TabsTrigger>
             <TabsTrigger value="verify" className="gap-2"><ShieldCheck className="w-3.5 h-3.5" /> Verification</TabsTrigger>
             <TabsTrigger value="reviews" className="gap-2"><MessageSquareQuote className="w-3.5 h-3.5" /> Reviews</TabsTrigger>
+            <TabsTrigger value="analytics" className="gap-2"><BarChart3 className="w-3.5 h-3.5" /> My Analytics</TabsTrigger>
             <TabsTrigger value="find" className="gap-2"><Globe2 className="w-3.5 h-3.5" /> Find Partners</TabsTrigger>
             <TabsTrigger value="list" className="gap-2"><Building2 className="w-3.5 h-3.5" /> List Your Company</TabsTrigger>
 
@@ -1240,6 +1242,11 @@ export default function Marketplace() {
           <TabsContent value="reviews">
             <ReviewsCenter providers={providers} userId={user?.id} />
           </TabsContent>
+
+          <TabsContent value="analytics">
+            <ProviderAnalytics providers={providers as unknown as Parameters<typeof ProviderAnalytics>[0]['providers']} userId={user?.id} />
+          </TabsContent>
+
 
 
 
