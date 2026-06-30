@@ -56,7 +56,20 @@ export function CapabilityMap({ providers }: CapabilityMapProps) {
         </CardContent></Card>
       </div>
 
+      {/* Coverage globe */}
+      <CapabilityGlobe
+        regions={map.regions.map((r) => ({
+          continent: r.continent,
+          coverageScore: r.coverageScore,
+          providerCount: r.providerCount,
+          topFamily: r.topFamily,
+        }))}
+        selected={activeRegion}
+        onSelect={setActiveRegion}
+      />
+
       {/* Heat-map matrix */}
+
       <Card>
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
