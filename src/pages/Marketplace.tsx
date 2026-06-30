@@ -1210,6 +1210,11 @@ export default function Marketplace() {
             <CapabilityMap providers={providers as unknown as IntelProviderInput[]} />
           </TabsContent>
 
+          <TabsContent value="talent">
+            <TalentMarketplace userId={user?.id} userEmail={user?.email} />
+          </TabsContent>
+
+
 
           {/* ---------- FIND PARTNERS ---------- */}
           <TabsContent value="find" className="space-y-6">
