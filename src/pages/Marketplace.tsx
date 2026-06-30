@@ -48,6 +48,7 @@ import ProviderAnalytics from '@/components/ProviderAnalytics';
 import NotificationBell from '@/components/NotificationBell';
 import InsightsDigest from '@/components/InsightsDigest';
 import { ProviderProfileDialog } from '@/components/ProviderProfileDialog';
+import HubOverview from '@/components/HubOverview';
 
 interface Provider {
   id: string;
