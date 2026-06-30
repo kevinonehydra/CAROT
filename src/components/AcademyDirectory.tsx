@@ -35,6 +35,16 @@ const FOCUS_OPTIONS = [
 
 const REGIONS = ['Africa', 'Europe', 'North America', 'South America', 'Asia', 'Oceania', 'Middle East', 'Global / Online'];
 
+// Curated genuinely free, data-center-related courses surfaced to every learner.
+const FREE_COURSES = [
+  { title: 'Introduction to Data Centers', provider: 'Cisco Networking Academy', topic: 'Data Center Fundamentals', link: 'https://www.netacad.com/' },
+  { title: 'Data Center Fundamentals', provider: 'AWS Skill Builder', topic: 'Cloud & Infrastructure', link: 'https://skillbuilder.aws/' },
+  { title: 'Sustainable Data Centers', provider: 'Open University / OpenLearn', topic: 'Energy Efficiency', link: 'https://www.open.edu/openlearn/' },
+  { title: 'Data Center Cooling Basics', provider: 'Schneider Electric — Energy University', topic: 'Cooling / Mechanical', link: 'https://www.se.com/ww/en/work/services/training/energy-university.jsp' },
+  { title: 'Critical Power & UPS Fundamentals', provider: 'Schneider Electric — Energy University', topic: 'Critical Power / Electrical', link: 'https://www.se.com/ww/en/work/services/training/energy-university.jsp' },
+  { title: 'Structured Cabling Foundations', provider: 'CommScope Infrastructure Academy', topic: 'Cabling & Connectivity', link: 'https://www.commscope.com/training/' },
+];
+
 interface ProgramItem {
   title: string;
   certification: string;
