@@ -1859,12 +1859,39 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                   </p>
                   <div className="space-y-2">
                     <Label className="text-xs font-mono">Uptime Institute Tier Designer personnel *</Label>
-                    <Textarea
-                      value={tierDesigners}
-                      onChange={(e) => setTierDesigners(e.target.value)}
-                      placeholder={'One per line — name & ATD credential\ne.g. Jane Doe — Accredited Tier Designer (ATD #1234)'}
-                      className="text-xs min-h-[60px]"
-                    />
+                    <div className="space-y-2">
+                      {tierDesignerRows.map((row, i) => (
+                        <div key={i} className="flex gap-2 items-start">
+                          <Input
+                            value={row.name}
+                            onChange={(e) => setTierDesignerRows((p) => p.map((r, idx) => idx === i ? { ...r, name: e.target.value } : r))}
+                            placeholder="Full name — e.g. Jane Doe"
+                            className="text-xs flex-1"
+                          />
+                          <Input
+                            value={row.credential}
+                            onChange={(e) => setTierDesignerRows((p) => p.map((r, idx) => idx === i ? { ...r, credential: e.target.value } : r))}
+                            placeholder="ATD credential — e.g. ATD #1234"
+                            className="text-xs flex-1"
+                          />
+                          <Button
+                            type="button" size="icon" variant="ghost"
+                            className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive"
+                            disabled={tierDesignerRows.length === 1}
+                            onClick={() => setTierDesignerRows((p) => p.filter((_, idx) => idx !== i))}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
+                      ))}
+                      <Button
+                        type="button" size="sm" variant="outline"
+                        className="h-7 text-xs font-mono gap-1"
+                        onClick={() => setTierDesignerRows((p) => [...p, { name: '', credential: '' }])}
+                      >
+                        <Plus className="w-3 h-3" /> Add personnel
+                      </Button>
+                    </div>
                   </div>
                   <div className="grid grid-cols-3 gap-3">
                     <div className="space-y-2 col-span-1">
@@ -1879,6 +1906,51 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                         placeholder={'One completed build per line — project name, capacity, link'}
                         className="text-xs min-h-[60px]"
                       />
+                    </div>
+                  </div>
+
+                  {/* Aggregated, view-only evidence library links */}
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono flex items-center gap-1.5">
+                      <Eye className="w-3.5 h-3.5" /> Evidence library links (view-only)
+                    </Label>
+                    <p className="text-[10px] text-muted-foreground leading-relaxed">
+                      Link to where your structured evidence lives (SharePoint / Google Drive / data room).
+                      TIVA only aggregates the links — nothing is stored here. Share folders as
+                      <strong> view-only, download disabled</strong> so your evidence stays protected.
+                    </p>
+                    <div className="space-y-2">
+                      {evidenceLinks.map((row, i) => (
+                        <div key={i} className="flex gap-2 items-start">
+                          <Input
+                            value={row.label}
+                            onChange={(e) => setEvidenceLinks((p) => p.map((r, idx) => idx === i ? { ...r, label: e.target.value } : r))}
+                            placeholder="Label — e.g. Commissioning records"
+                            className="text-xs w-2/5"
+                          />
+                          <Input
+                            value={row.url}
+                            onChange={(e) => setEvidenceLinks((p) => p.map((r, idx) => idx === i ? { ...r, url: e.target.value } : r))}
+                            placeholder="https://...sharepoint / drive.google.com/..."
+                            className="text-xs flex-1"
+                          />
+                          <Button
+                            type="button" size="icon" variant="ghost"
+                            className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive"
+                            disabled={evidenceLinks.length === 1}
+                            onClick={() => setEvidenceLinks((p) => p.filter((_, idx) => idx !== i))}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
+                      ))}
+                      <Button
+                        type="button" size="sm" variant="outline"
+                        className="h-7 text-xs font-mono gap-1"
+                        onClick={() => setEvidenceLinks((p) => [...p, { label: '', url: '' }])}
+                      >
+                        <Plus className="w-3 h-3" /> Add evidence link
+                      </Button>
                     </div>
                   </div>
 
@@ -1904,15 +1976,67 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                     </p>
                   </div>
 
+                  {/* Structured client references — contact + view-only reference link */}
                   <div className="space-y-2">
                     <Label className="text-xs font-mono">Client references (mission-critical environments)</Label>
-                    <Textarea
-                      value={turnkeyReferences}
-                      onChange={(e) => setTurnkeyReferences(e.target.value)}
-                      placeholder={'One per line — client, project, contact (optional)'}
-                      className="text-xs min-h-[50px]"
-                    />
+                    <p className="text-[10px] text-muted-foreground leading-relaxed">
+                      Give the client contact so operators can verify you. For the reference letter, paste a
+                      <strong> view-only link</strong> (download disabled). Documents are never stored on TIVA —
+                      they're only kept once a tender is awarded, in the operator's own folder.
+                    </p>
+                    <div className="space-y-3">
+                      {referenceContacts.map((row, i) => (
+                        <div key={i} className="rounded-md border border-amber-500/20 bg-background/40 p-2.5 space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-mono text-muted-foreground">Reference {i + 1}</span>
+                            <Button
+                              type="button" size="icon" variant="ghost"
+                              className="h-6 w-6 text-muted-foreground hover:text-destructive"
+                              disabled={referenceContacts.length === 1}
+                              onClick={() => setReferenceContacts((p) => p.filter((_, idx) => idx !== i))}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </Button>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            <Input
+                              value={row.name}
+                              onChange={(e) => setReferenceContacts((p) => p.map((r, idx) => idx === i ? { ...r, name: e.target.value } : r))}
+                              placeholder="Client contact name"
+                              className="text-xs"
+                            />
+                            <Input
+                              value={row.phone}
+                              onChange={(e) => setReferenceContacts((p) => p.map((r, idx) => idx === i ? { ...r, phone: e.target.value } : r))}
+                              placeholder="Contact number (+code)"
+                              className="text-xs"
+                            />
+                          </div>
+                          <Input
+                            type="email"
+                            value={row.email}
+                            onChange={(e) => setReferenceContacts((p) => p.map((r, idx) => idx === i ? { ...r, email: e.target.value } : r))}
+                            placeholder="Contact email"
+                            className="text-xs"
+                          />
+                          <Input
+                            value={row.link}
+                            onChange={(e) => setReferenceContacts((p) => p.map((r, idx) => idx === i ? { ...r, link: e.target.value } : r))}
+                            placeholder="View-only reference letter link (SharePoint / Drive)"
+                            className="text-xs"
+                          />
+                        </div>
+                      ))}
+                      <Button
+                        type="button" size="sm" variant="outline"
+                        className="h-7 text-xs font-mono gap-1"
+                        onClick={() => setReferenceContacts((p) => [...p, { name: '', phone: '', email: '', link: '' }])}
+                      >
+                        <Plus className="w-3 h-3" /> Add reference
+                      </Button>
+                    </div>
                   </div>
+
                 </div>
               )}
 
