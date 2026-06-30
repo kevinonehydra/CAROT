@@ -85,7 +85,7 @@ export default function HubOverview({ providers, onNavigate }: HubOverviewProps)
   ];
 
   return (
-    <div className="mb-10 rounded-2xl border border-border bg-card text-card-foreground shadow-[var(--glow-primary)] overflow-hidden">
+    <div className="rounded-2xl border border-border bg-card text-card-foreground shadow-[var(--glow-primary)] overflow-hidden">
       {/* Header band */}
       <div className="px-6 md:px-10 pt-8 pb-6 bg-muted/30 border-b border-border">
         <span className="inline-flex items-center gap-2 text-[10px] font-mono font-semibold tracking-[0.22em] uppercase text-primary mb-3">
