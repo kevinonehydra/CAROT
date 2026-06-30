@@ -264,8 +264,9 @@ function PostOpportunityDialog({ userId, userEmail }: { userId?: string; userEma
   const submit = async () => {
     if (!userId) { toast.error('Please sign in'); return; }
     if (!form.title.trim()) { toast.error('Add a title'); return; }
+    if (recipients.length === 0) { toast.error('Pick at least one turnkey builder who may see this request'); return; }
     setSaving(true);
-    const { error } = await supabase.from('dc_opportunities').insert({
+    const { data: created, error } = await supabase.from('dc_opportunities').insert({
       created_by: userId,
       title: form.title.trim(),
       description: form.description.trim() || null,
@@ -276,13 +277,31 @@ function PostOpportunityDialog({ userId, userEmail }: { userId?: string; userEma
       capacity_band: form.capacity_band || null,
       disciplines,
       contact_email: form.contact_email.trim() || null,
-    });
+    }).select('id').single();
+    if (error || !created) { setSaving(false); toast.error(error?.message ?? 'Could not post'); return; }
+
+    const chosen = builders.filter((b) => recipients.includes(b.id));
+    const { error: recErr } = await supabase.from('dc_opportunity_recipients').insert(
+      chosen.map((b) => ({ opportunity_id: created.id, provider_id: b.id }))
+    );
     setSaving(false);
-    if (error) { toast.error(error.message); return; }
-    toast.success('Opportunity posted');
+    if (recErr) { toast.error(recErr.message); return; }
+    chosen.forEach((b) => {
+      if (b.created_by && b.created_by !== userId) {
+        notify({
+          userId: b.created_by,
+          type: 'opportunity',
+          title: 'You were invited to an RFP',
+          message: `You can now see and respond to “${form.title.trim()}”.`,
+        });
+      }
+    });
+    toast.success(`Opportunity shared with ${chosen.length} turnkey builder${chosen.length > 1 ? 's' : ''}`);
     setOpen(false);
     setForm({ title: '', description: '', opportunity_type: 'new_build', request_type: 'rfc', continent: '', country: '', capacity_band: '', contact_email: userEmail ?? '' });
     setDisciplines([]);
+    setRecipients([]);
+    setBuilderSearch('');
     queryClient.invalidateQueries({ queryKey: ['dc_opportunities'] });
   };
 
@@ -299,6 +318,7 @@ function PostOpportunityDialog({ userId, userEmail }: { userId?: string; userEma
             <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })}
               placeholder="e.g. 1.5 MW Tier III-ready build in Tanzania" />
           </div>
+
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label>Opportunity type</Label>
