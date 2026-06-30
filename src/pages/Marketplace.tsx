@@ -1866,6 +1866,38 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                       />
                     </div>
                   </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Turnkey builder requirements (confirm all) *</Label>
+                    <div className="grid grid-cols-1 gap-1.5 rounded-md border border-amber-500/20 bg-background/40 p-2.5">
+                      {TURNKEY_REQUIREMENTS.map((req) => {
+                        const checked = turnkeyQuals.includes(req);
+                        return (
+                          <label key={req} className="flex items-start gap-2 cursor-pointer text-xs">
+                            <Checkbox
+                              checked={checked}
+                              onCheckedChange={() => toggleIn(setTurnkeyQuals, req)}
+                              className="mt-0.5"
+                            />
+                            <span className={checked ? 'text-foreground' : 'text-muted-foreground'}>{req}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                    <p className="text-[10px] text-muted-foreground">
+                      {turnkeyQuals.length}/{TURNKEY_REQUIREMENTS.length} confirmed — all required for RFP access.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Client references (mission-critical environments)</Label>
+                    <Textarea
+                      value={turnkeyReferences}
+                      onChange={(e) => setTurnkeyReferences(e.target.value)}
+                      placeholder={'One per line — client, project, contact (optional)'}
+                      className="text-xs min-h-[50px]"
+                    />
+                  </div>
                 </div>
               )}
 
