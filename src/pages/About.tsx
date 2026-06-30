@@ -48,7 +48,7 @@ const About = () => {
     <div className="min-h-screen bg-background text-foreground">
       <Helmet>
         <title>About TIVA — Data Centre Audit Platform</title>
-        <meta name="description" content="TIVA structures every step of the data centre audit process — evidence capture, compliance tracking, and report generation against Uptime Tier and TIA-942." />
+        <meta name="description" content="TIVA is a data center audit platform and Capability Exchange & Intelligence Hub — evidence capture, compliance against Uptime Tier and TIA-942, plus matching to builders, specialists and operators worldwide." />
         <link rel="canonical" href="https://mobile-audit-wiz.lovable.app/about" />
         <meta property="og:title" content="About TIVA — Data Centre Audit Platform" />
         <meta property="og:description" content="TIVA structures every step of the data centre audit process — evidence capture, compliance tracking, and report generation." />
