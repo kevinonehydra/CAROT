@@ -615,11 +615,11 @@ export default function Marketplace() {
       <main className="container max-w-6xl py-10">
         <HubOverview
           providers={providers as unknown as Parameters<typeof HubOverview>[0]['providers']}
-          onNavigate={setActiveTab}
+          onNavigate={goToTab}
         />
 
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col lg:flex-row gap-6 items-start">
+        <Tabs ref={tabsRef} value={activeTab} onValueChange={setActiveTab} className="flex flex-col lg:flex-row gap-6 items-start scroll-mt-20">
           <TabsList className="font-mono h-auto w-full lg:w-64 shrink-0 flex flex-col items-stretch gap-1 bg-card/40 border border-border rounded-lg p-2 lg:sticky lg:top-20">
             {TAB_GROUPS.map((group) => (
               <div key={group.label} className="w-full">
