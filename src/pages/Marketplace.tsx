@@ -50,6 +50,65 @@ import InsightsDigest from '@/components/InsightsDigest';
 import { ProviderProfileDialog } from '@/components/ProviderProfileDialog';
 import HubOverview from '@/components/HubOverview';
 
+// Tabs grouped into the logical data-center journey: understand -> plan -> source & build -> verify -> intelligence -> grow -> manage.
+const TAB_GROUPS = [
+  {
+    label: 'Overview',
+    items: [
+      { value: 'insights', title: 'Insights', icon: Sparkles },
+    ],
+  },
+  {
+    label: '1 · Plan & Design',
+    items: [
+      { value: 'site', title: 'Site Selection', icon: MapPin },
+      { value: 'plan', title: 'Plan & Cost', icon: Calculator },
+      { value: 'expand', title: 'Expansion Specs', icon: Layers },
+    ],
+  },
+  {
+    label: '2 · Source & Build',
+    items: [
+      { value: 'match', title: 'TIVA Match', icon: Sparkles },
+      { value: 'team', title: 'Build Team', icon: Users },
+      { value: 'find', title: 'Find Partners', icon: Globe2 },
+      { value: 'opportunities', title: 'Opportunities', icon: Megaphone },
+      { value: 'inclusive', title: 'Inclusive Economy', icon: Sprout },
+    ],
+  },
+  {
+    label: '3 · Verify & Trust',
+    items: [
+      { value: 'gaps', title: 'Audit Gaps', icon: ClipboardCheck },
+      { value: 'verify', title: 'Verification', icon: ShieldCheck },
+      { value: 'reviews', title: 'Reviews', icon: MessageSquareQuote },
+    ],
+  },
+  {
+    label: '4 · Intelligence',
+    items: [
+      { value: 'intel', title: 'Intelligence', icon: BrainCircuit },
+      { value: 'capmap', title: 'Capability Map', icon: MapPin },
+      { value: 'analytics', title: 'My Analytics', icon: BarChart3 },
+    ],
+  },
+  {
+    label: '5 · Grow & Learn',
+    items: [
+      { value: 'talent', title: 'Specialist Talent', icon: UserRound },
+      { value: 'academy', title: 'Academy', icon: GraduationCap },
+    ],
+  },
+  {
+    label: 'Your Company',
+    items: [
+      { value: 'list', title: 'List Your Company', icon: Building2 },
+    ],
+  },
+] as const;
+
+
+
 interface Provider {
   id: string;
   created_by: string;
