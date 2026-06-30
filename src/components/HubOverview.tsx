@@ -79,6 +79,16 @@ export default function HubOverview({ providers, onNavigate }: HubOverviewProps)
   const verifiedPct = stats.providers ? Math.round((stats.verified / stats.providers) * 100) : 0;
   const ringCirc = 2 * Math.PI * 42;
 
+  const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
+  const regionCoverage = useMemo<RegionCoverage[]>(() => {
+    const max = stats.maxContinent || 1;
+    return stats.continentList.map((c) => ({
+      continent: c.name,
+      coverageScore: Math.round((c.count / max) * 100),
+      providerCount: c.count,
+    }));
+  }, [stats.continentList, stats.maxContinent]);
+
   const kpis = [
     { label: 'Providers', value: stats.providers, icon: Building2 },
     { label: 'Continents', value: stats.continents, icon: Globe2 },
