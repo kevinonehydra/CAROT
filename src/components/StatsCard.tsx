@@ -1,4 +1,5 @@
 import { LucideIcon } from 'lucide-react';
+import { AnimatedNumber } from './AnimatedNumber';
 
 interface StatsCardProps {
   label: string;
@@ -26,9 +27,13 @@ export function StatsCard({ label, value, icon: Icon, variant = 'default' }: Sta
     <div className={`bg-card border ${variantStyles[variant]} rounded-lg p-4`}>
       <div className="flex items-center justify-between mb-2">
         <Icon className={`w-4 h-4 ${iconStyles[variant]}`} />
-        <span className="font-mono text-2xl font-bold text-foreground">{value}</span>
+        <AnimatedNumber
+          value={value}
+          className="font-mono text-2xl font-bold text-foreground"
+        />
       </div>
       <p className="text-[10px] font-mono text-muted-foreground tracking-widest uppercase">{label}</p>
     </div>
   );
 }
+
