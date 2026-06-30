@@ -1466,6 +1466,7 @@ export default function Marketplace() {
           </TabsContent>
         </Tabs>
       </main>
+      <ProviderProfileDialog provider={passportProvider} open={passportOpen} onOpenChange={setPassportOpen} />
     </div>
   );
 }
