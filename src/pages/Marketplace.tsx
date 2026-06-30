@@ -31,7 +31,7 @@ import {
   computeProviderScore, computeMatch, loadToCapacityBand, type MatchContext,
   assembleBuildTeam, type TeamProviderInput,
   buildInclusiveEconomy, type InclusiveProviderInput,
-  computeVerification, type GapProviderInput,
+  computeVerification, type GapProviderInput, type IntelProviderInput,
 } from '@/lib/dc-marketplace';
 
 import DataCenterGlobe, { type ContinentLeader } from '@/components/DataCenterGlobe';
