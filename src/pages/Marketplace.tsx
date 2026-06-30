@@ -2002,8 +2002,10 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
               )}
 
 
-              {/* Part 1 — Capability Passport */}
+              {/* Part 1 — Capability Passport (not for operators) */}
+              {type !== 'operator' && (
               <div className="pt-2 border-t border-border space-y-4">
+
                 <p className="text-xs font-mono uppercase tracking-wider text-primary">Capability passport</p>
                 <p className="text-[10px] text-muted-foreground -mt-2">
                   The more of your professional data-center passport you complete, the higher your capability score and
