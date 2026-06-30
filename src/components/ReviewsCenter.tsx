@@ -198,6 +198,18 @@ export default function ReviewsCenter({
     setSaving(false);
     if (error) { toast.error(error.message); return; }
     toast.success(editingId ? 'Review updated' : 'Review posted');
+    if (!editingId) {
+      const prov = providers.find((p) => p.id === selectedProvider);
+      if (prov?.created_by && prov.created_by !== userId) {
+        notify({
+          userId: prov.created_by,
+          type: 'review',
+          title: `New ${form.rating}★ review for ${prov.company_name}`,
+          message: payload.title || payload.comment || 'A buyer left a proof-based review.',
+          link: `${window.location.origin}/provider/${prov.id}`,
+        });
+      }
+    }
     setOpen(false);
     resetForm();
     queryClient.invalidateQueries({ queryKey: ['dc_provider_reviews'] });
