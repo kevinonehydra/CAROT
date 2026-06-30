@@ -39,6 +39,7 @@ import OpportunityBoard from '@/components/OpportunityBoard';
 import { AuditGapMatch } from '@/components/AuditGapMatch';
 import { IntelligenceLayer } from '@/components/IntelligenceLayer';
 import { CapabilityMap } from '@/components/CapabilityMap';
+import TalentMarketplace from '@/components/TalentMarketplace';
 
 interface Provider {
   id: string;
