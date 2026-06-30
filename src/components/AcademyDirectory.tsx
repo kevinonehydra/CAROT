@@ -216,18 +216,19 @@ export default function AcademyDirectory({ userId }: { userId?: string }) {
                 <GraduationCap className="w-5 h-5 text-primary" /> TIVA Academy — Training & Certification Directory
               </CardTitle>
               <p className="text-sm text-muted-foreground mt-1">
-                A free directory for the people and organisations who educate the data center industry.
-                Certification bodies (like EPI), training academies, universities and OEMs can list their
-                programs, courses and equipment training so engineers can find and enrol.
+                The home of data center education. Certification bodies (like EPI), training academies,
+                universities and OEMs partner with TIVA and list their programs <span className="text-foreground font-medium">free of charge</span> —
+                there is no listing or partnership fee. Learners enrol directly with the provider; most courses
+                are paid, and genuinely free courses are highlighted below.
               </p>
             </div>
             <Button onClick={openCreate} className="gap-2">
-              <Plus className="w-4 h-4" /> List your academy — free
+              <Plus className="w-4 h-4" /> List your academy — free partnership
             </Button>
           </div>
         </CardHeader>
         <CardContent>
-          <div className="grid gap-2 sm:grid-cols-3 mb-5">
+          <div className="grid gap-2 sm:grid-cols-4 mb-5">
             <Input placeholder="Search programs, certifications, providers…" value={search} onChange={(e) => setSearch(e.target.value)} />
             <Select value={typeFilter} onValueChange={setTypeFilter}>
               <SelectTrigger><SelectValue placeholder="All provider types" /></SelectTrigger>
@@ -243,7 +244,45 @@ export default function AcademyDirectory({ userId }: { userId?: string }) {
                 {REGIONS.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
               </SelectContent>
             </Select>
+            <Select value={priceFilter} onValueChange={setPriceFilter}>
+              <SelectTrigger><SelectValue placeholder="Free & paid" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Free & paid courses</SelectItem>
+                <SelectItem value="free">Free courses only</SelectItem>
+                <SelectItem value="paid">Paid courses only</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
+
+          {showFreeCourses && visibleFreeCourses.length > 0 && (
+            <div className="mb-6">
+              <div className="flex items-center gap-2 mb-2">
+                <Badge className="gap-1"><BookOpen className="w-3 h-3" /> Free courses</Badge>
+                <span className="text-xs text-muted-foreground">Curated, genuinely free data center training — no enrolment fee.</span>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {visibleFreeCourses.map((c) => (
+                  <a
+                    key={c.title + c.provider}
+                    href={c.link}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="rounded-md border border-border p-3 text-sm hover:bg-accent transition-colors"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-medium text-foreground">{c.title}</span>
+                      <ExternalLink className="w-3.5 h-3.5 text-primary shrink-0" />
+                    </div>
+                    <span className="block text-xs text-muted-foreground mt-0.5">{c.provider}</span>
+                    <div className="flex flex-wrap gap-1 mt-1">
+                      <Badge variant="secondary" className="text-[10px]">Free</Badge>
+                      <Badge variant="outline" className="text-[10px]">{c.topic}</Badge>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
 
           {isLoading ? (
             <div className="flex items-center justify-center py-12 text-muted-foreground">
@@ -253,7 +292,7 @@ export default function AcademyDirectory({ userId }: { userId?: string }) {
             <div className="text-center py-12 text-muted-foreground">
               <BookOpen className="w-8 h-8 mx-auto mb-3 opacity-50" />
               <p className="font-medium text-foreground">No academies listed yet</p>
-              <p className="text-sm">Be the first — list your training programs and certifications for free.</p>
+              <p className="text-sm">Be the first — listing your training programs and certifications is free.</p>
             </div>
           ) : (
             <div className="grid gap-4 md:grid-cols-2">
