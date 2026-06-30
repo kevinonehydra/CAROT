@@ -16,7 +16,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
-import { ArrowLeft, Globe2, Calculator, Building2, Trophy, Loader2, Plus, ExternalLink, Sparkles, MapPin, Snowflake, AlertTriangle, CheckCircle2, Layers, Lock, Trash2, Upload, Download, FileText, Eye, ShieldCheck, Users, Sprout, HeartHandshake, Megaphone, ClipboardCheck, BrainCircuit, UserRound, GraduationCap, MessageSquareQuote } from 'lucide-react';
+import { ArrowLeft, Globe2, Calculator, Building2, Trophy, Loader2, Plus, ExternalLink, Sparkles, MapPin, Snowflake, AlertTriangle, CheckCircle2, Layers, Lock, Trash2, Upload, Download, FileText, Eye, ShieldCheck, Users, Sprout, HeartHandshake, Megaphone, ClipboardCheck, BrainCircuit, UserRound, GraduationCap, MessageSquareQuote, Star } from 'lucide-react';
 import {
   COOLING_OPTIONS, BUILD_OPTIONS, READINESS_ITEMS,
   estimateCost, computeReadiness, formatUsd, coolingAdvice,
@@ -43,6 +43,7 @@ import TalentMarketplace from '@/components/TalentMarketplace';
 import AcademyDirectory from '@/components/AcademyDirectory';
 import VerificationCenter from '@/components/VerificationCenter';
 import ReviewsCenter from '@/components/ReviewsCenter';
+import { ProviderProfileDialog } from '@/components/ProviderProfileDialog';
 
 interface Provider {
   id: string;
@@ -420,6 +421,9 @@ export default function Marketplace() {
   const [filterAvailability, setFilterAvailability] = useState<string>('all');
   const [onlyInclusive, setOnlyInclusive] = useState(false);
   const [onlyVerified, setOnlyVerified] = useState(false);
+  // Part 16 — provider capability passport detail view
+  const [passportProvider, setPassportProvider] = useState<Provider | null>(null);
+  const [passportOpen, setPassportOpen] = useState(false);
 
   // A specialist matches the chosen discipline if it lists that capability.
   const matchesDiscipline = (p: Provider) =>
@@ -1357,6 +1361,11 @@ export default function Marketplace() {
                           {p.availability && (
                             <Badge variant="outline" className="text-[9px] font-mono border-emerald-500/30 text-emerald-400">{p.availability}</Badge>
                           )}
+                          {(p.review_count ?? 0) > 0 && (
+                            <Badge variant="outline" className="text-[9px] font-mono border-amber-500/40 text-amber-400" title={`${p.avg_rating?.toFixed(1)} from ${p.review_count} review${p.review_count === 1 ? '' : 's'}`}>
+                              <Star className="w-2.5 h-2.5 mr-1 fill-amber-400" />{p.avg_rating?.toFixed(1)} ({p.review_count})
+                            </Badge>
+                          )}
                         </div>
                         {/* Part 6 — evidence-based verification status */}
                         {(() => {
@@ -1427,6 +1436,14 @@ export default function Marketplace() {
                             {p.website && <a href={p.website} target="_blank" rel="noopener noreferrer" className="text-primary inline-flex items-center gap-1">Website <ExternalLink className="w-2.5 h-2.5" /></a>}
                           </div>
                         )}
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="mt-3 h-7 text-xs font-mono"
+                          onClick={() => { setPassportProvider(p); setPassportOpen(true); }}
+                        >
+                          <FileText className="w-3 h-3 mr-1" />View full passport
+                        </Button>
                       </div>
 
                       <div className="text-right shrink-0">
@@ -1449,6 +1466,7 @@ export default function Marketplace() {
           </TabsContent>
         </Tabs>
       </main>
+      <ProviderProfileDialog provider={passportProvider} open={passportOpen} onOpenChange={setPassportOpen} />
     </div>
   );
 }
