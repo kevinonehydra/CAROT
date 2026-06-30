@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
+import { AnimatedNumber } from '@/components/AnimatedNumber';
 import { Button } from '@/components/ui/button';
 import {
   Globe2, Sparkles, Users, Sprout, BrainCircuit, Building2,
@@ -130,7 +131,9 @@ export default function HubOverview({ providers, onNavigate }: HubOverviewProps)
                 <k.icon className="w-4 h-4 text-muted-foreground" />
                 <span className="w-1.5 h-1.5 rounded-full bg-success" />
               </div>
-              <div className="text-3xl font-mono font-bold tracking-tight text-foreground tabular-nums">{k.value}</div>
+              <div className="text-3xl font-mono font-bold tracking-tight text-foreground tabular-nums">
+                <AnimatedNumber value={k.value} duration={0.9 + i * 0.1} />
+              </div>
               <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground mt-1">{k.label}</div>
             </motion.div>
           ))}
@@ -183,7 +186,9 @@ export default function HubOverview({ providers, onNavigate }: HubOverviewProps)
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-2xl font-mono font-bold text-foreground tabular-nums">{verifiedPct}%</span>
+                <span className="text-2xl font-mono font-bold text-foreground tabular-nums">
+                  <AnimatedNumber value={verifiedPct} suffix="%" duration={1} />
+                </span>
                 <span className="text-[10px] uppercase tracking-wider text-muted-foreground">verified</span>
               </div>
             </div>
