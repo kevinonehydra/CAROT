@@ -1614,6 +1614,19 @@ function ChipMulti({ label, options, selected, onToggle, hint }: {
   );
 }
 
+const TURNKEY_REQUIREMENTS = [
+  'Previous completed data center projects',
+  'Tier III / Tier IV or TIA-942-related project experience',
+  'Client references from mission-critical environments',
+  'Strong commissioning records',
+  'OEM partnerships and certified installers',
+  'Financial strength and bonding capacity',
+  'Detailed procurement and long-lead equipment control',
+  'Experienced project team CVs',
+  'Quality, safety, and document-control systems',
+  'Post-handover maintenance and 24/7 support capability',
+];
+
 function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId?: string }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -1642,6 +1655,8 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
   const [tierDesigners, setTierDesigners] = useState('');
   const [turnkeyBuildCount, setTurnkeyBuildCount] = useState('');
   const [turnkeyEvidence, setTurnkeyEvidence] = useState('');
+  const [turnkeyQuals, setTurnkeyQuals] = useState<string[]>([]);
+  const [turnkeyReferences, setTurnkeyReferences] = useState('');
   const [contractedBy, setContractedBy] = useState('');
   const [contractedProjectCount, setContractedProjectCount] = useState('');
 
@@ -1669,6 +1684,9 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
       if (!tierDesigners.trim()) { toast.error('Turnkey builders must list their Uptime Institute Tier Designer personnel'); return; }
       if ((parseInt(turnkeyBuildCount) || 0) < 3 || evidenceList.length < 3) {
         toast.error('Turnkey builders need evidence of at least 3 completed turnkey builds'); return;
+      }
+      if (turnkeyQuals.length < TURNKEY_REQUIREMENTS.length) {
+        toast.error('Confirm all turnkey builder requirements to qualify for RFP access'); return;
       }
     }
 
@@ -1715,6 +1733,8 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
         : [],
       turnkey_build_count: type === 'turnkey' ? (parseInt(turnkeyBuildCount) || 0) : 0,
       turnkey_evidence: type === 'turnkey' ? evidenceList : [],
+      turnkey_qualifications: type === 'turnkey' ? turnkeyQuals : [],
+      turnkey_references: type === 'turnkey' ? (turnkeyReferences.trim() || null) : null,
       contracted_by: type === 'specialist' ? contractedList : [],
       contracted_project_count: type === 'specialist' ? (parseInt(contractedProjectCount) || 0) : 0,
     });
@@ -1728,7 +1748,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
     setForm({ company_name: '', continent: '', country: '', years_experience: '', project_count: '', total_project_value: '', description: '', website: '', address: '', phone: '', email: '', specialist_category: '', operational_capacity_mw: '', planned_capacity_mw: '', established_year: '', company_size: '', ownership_type: '', contact_person: '', maturity_level: '', reach: '', availability: '' });
     setCaps([]);
     setCapSearch('');
-    setTierDesigners(''); setTurnkeyBuildCount(''); setTurnkeyEvidence(''); setContractedBy(''); setContractedProjectCount('');
+    setTierDesigners(''); setTurnkeyBuildCount(''); setTurnkeyEvidence(''); setTurnkeyQuals([]); setTurnkeyReferences(''); setContractedBy(''); setContractedProjectCount('');
     setCapabilityTags([]); setRegionsServed([]); setDcExperience([]); setSectorsServed([]);
     setStandards([]); setCapacityBands([]); setDeliveryModes([]); setEvidenceTypes([]); setOwnershipAttrs([]);
 
@@ -1845,6 +1865,38 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                         className="text-xs min-h-[60px]"
                       />
                     </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Turnkey builder requirements (confirm all) *</Label>
+                    <div className="grid grid-cols-1 gap-1.5 rounded-md border border-amber-500/20 bg-background/40 p-2.5">
+                      {TURNKEY_REQUIREMENTS.map((req) => {
+                        const checked = turnkeyQuals.includes(req);
+                        return (
+                          <label key={req} className="flex items-start gap-2 cursor-pointer text-xs">
+                            <Checkbox
+                              checked={checked}
+                              onCheckedChange={() => toggleIn(setTurnkeyQuals, req)}
+                              className="mt-0.5"
+                            />
+                            <span className={checked ? 'text-foreground' : 'text-muted-foreground'}>{req}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                    <p className="text-[10px] text-muted-foreground">
+                      {turnkeyQuals.length}/{TURNKEY_REQUIREMENTS.length} confirmed — all required for RFP access.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Client references (mission-critical environments)</Label>
+                    <Textarea
+                      value={turnkeyReferences}
+                      onChange={(e) => setTurnkeyReferences(e.target.value)}
+                      placeholder={'One per line — client, project, contact (optional)'}
+                      className="text-xs min-h-[50px]"
+                    />
                   </div>
                 </div>
               )}

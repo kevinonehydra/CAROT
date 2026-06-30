@@ -705,7 +705,9 @@ export type Database = {
           total_project_value: number
           turnkey_build_count: number
           turnkey_evidence: string[]
+          turnkey_qualifications: string[]
           turnkey_qualified: boolean
+          turnkey_references: string | null
           updated_at: string
           verification_badges: string[]
           verified: boolean
@@ -756,7 +758,9 @@ export type Database = {
           total_project_value?: number
           turnkey_build_count?: number
           turnkey_evidence?: string[]
+          turnkey_qualifications?: string[]
           turnkey_qualified?: boolean
+          turnkey_references?: string | null
           updated_at?: string
           verification_badges?: string[]
           verified?: boolean
@@ -807,7 +811,9 @@ export type Database = {
           total_project_value?: number
           turnkey_build_count?: number
           turnkey_evidence?: string[]
+          turnkey_qualifications?: string[]
           turnkey_qualified?: boolean
+          turnkey_references?: string | null
           updated_at?: string
           verification_badges?: string[]
           verified?: boolean
