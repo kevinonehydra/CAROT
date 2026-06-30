@@ -46,6 +46,7 @@ import ReviewsCenter from '@/components/ReviewsCenter';
 import ProviderAnalytics from '@/components/ProviderAnalytics';
 
 import NotificationBell from '@/components/NotificationBell';
+import InsightsDigest from '@/components/InsightsDigest';
 import { ProviderProfileDialog } from '@/components/ProviderProfileDialog';
 
 interface Provider {
@@ -257,6 +258,7 @@ export default function Marketplace() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const [activeTab, setActiveTab] = useState('insights');
 
   const { data: providers = [], isLoading } = useQuery({
     queryKey: ['dc_providers'],
@@ -556,8 +558,9 @@ export default function Marketplace() {
           </p>
         </motion.div>
 
-        <Tabs defaultValue="site" className="space-y-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="font-mono flex-wrap h-auto">
+            <TabsTrigger value="insights" className="gap-2"><Sparkles className="w-3.5 h-3.5" /> Insights</TabsTrigger>
             <TabsTrigger value="site" className="gap-2"><MapPin className="w-3.5 h-3.5" /> Site Selection</TabsTrigger>
             <TabsTrigger value="plan" className="gap-2"><Calculator className="w-3.5 h-3.5" /> Plan & Cost</TabsTrigger>
             <TabsTrigger value="expand" className="gap-2"><Layers className="w-3.5 h-3.5" /> Expansion Specs</TabsTrigger>
@@ -580,6 +583,14 @@ export default function Marketplace() {
           </TabsList>
 
           {/* ---------- SITE SELECTION ---------- */}
+          <TabsContent value="insights">
+            <InsightsDigest
+              providers={providers as unknown as Parameters<typeof InsightsDigest>[0]['providers']}
+              userId={user?.id}
+              onNavigate={setActiveTab}
+            />
+          </TabsContent>
+
           <TabsContent value="site">
             <div className="grid lg:grid-cols-2 gap-6">
               <Card className="border-border">

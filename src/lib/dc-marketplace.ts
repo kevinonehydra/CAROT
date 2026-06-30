@@ -1490,3 +1490,238 @@ export function pathwayProgressPercent(completed: number[], total: number): numb
   const done = new Set(completed.filter((i) => i >= 0 && i < total)).size;
   return Math.round((done / total) * 100);
 }
+
+// ============================================================================
+// Part 21 — Capability & Demand Intelligence Digest
+// Turns the platform's existing data into a personalised, actionable feed of
+// signals. Reuses build/marketplace intelligence and provider scoring. Pure —
+// no I/O — so it is easy to test and cheap to recompute.
+// ============================================================================
+
+export type InsightSeverity = 'critical' | 'warning' | 'opportunity' | 'info';
+export type InsightCategory =
+  | 'opportunity'
+  | 'reputation'
+  | 'verification'
+  | 'market'
+  | 'supply';
+
+export interface Insight {
+  id: string;
+  severity: InsightSeverity;
+  category: InsightCategory;
+  title: string;
+  body: string;
+  action?: { label: string; tab: string };
+}
+
+export interface DigestProvider extends IntelProviderInput {
+  created_by?: string | null;
+  company_name?: string | null;
+  avg_rating?: number | null;
+  review_count?: number | null;
+  created_at?: string | null;
+}
+
+export interface DigestOpportunity {
+  id: string;
+  title: string;
+  continent?: string | null;
+  capabilities_needed?: string[] | null;
+  status?: string | null;
+  created_at?: string | null;
+}
+
+export interface DigestContext {
+  userId?: string | null;
+  providers: DigestProvider[];
+  opportunities?: DigestOpportunity[];
+}
+
+export interface InsightDigest {
+  persona: 'provider' | 'planner';
+  insights: Insight[];
+  myProviderCount: number;
+}
+
+const SEVERITY_ORDER: Record<InsightSeverity, number> = {
+  critical: 0,
+  warning: 1,
+  opportunity: 2,
+  info: 3,
+};
+
+function daysAgo(iso?: string | null): number {
+  if (!iso) return Infinity;
+  const t = new Date(iso).getTime();
+  if (Number.isNaN(t)) return Infinity;
+  return (Date.now() - t) / 86_400_000;
+}
+
+function opportunityMatchesProvider(o: DigestOpportunity, p: DigestProvider): boolean {
+  const sameRegion = o.continent && o.continent === p.continent;
+  const need = (o.capabilities_needed ?? []).map((c) => c.toLowerCase());
+  const have = providerCapabilitySet(p);
+  const capMatch = need.some((c) => have.has(c));
+  return Boolean(sameRegion || capMatch);
+}
+
+export function computeInsightDigest(ctx: DigestContext): InsightDigest {
+  const { userId, providers, opportunities = [] } = ctx;
+  const myProviders = userId ? providers.filter((p) => p.created_by === userId) : [];
+  const persona: InsightDigest['persona'] = myProviders.length > 0 ? 'provider' : 'planner';
+  const insights: Insight[] = [];
+
+  const activeOpps = opportunities.filter((o) => (o.status ?? 'open') === 'open');
+  const build = computeBuildIntelligence(providers);
+  const market = computeMarketplaceIntelligence(providers);
+
+  // ---- Provider-centric signals ----
+  if (persona === 'provider') {
+    for (const mine of myProviders) {
+      const name = mine.company_name ?? 'Your company';
+
+      // Matching opportunities.
+      const matches = activeOpps.filter((o) => opportunityMatchesProvider(o, mine));
+      if (matches.length > 0) {
+        insights.push({
+          id: `opp-${mine.id}`,
+          severity: 'opportunity',
+          category: 'opportunity',
+          title: `${matches.length} open ${matches.length === 1 ? 'opportunity matches' : 'opportunities match'} ${name}`,
+          body: matches
+            .slice(0, 3)
+            .map((m) => `• ${m.title}`)
+            .join('\n'),
+          action: { label: 'View opportunities', tab: 'opportunities' },
+        });
+      }
+
+      // Continental ranking by score.
+      const region = providers
+        .filter((p) => p.continent === mine.continent)
+        .sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+      const rank = region.findIndex((p) => p.id === mine.id) + 1;
+      if (rank > 1 && region.length > 1) {
+        const ahead = region[rank - 2];
+        const gap = Math.max(0, (ahead?.score ?? 0) - (mine.score ?? 0));
+        insights.push({
+          id: `rank-${mine.id}`,
+          severity: rank > 3 ? 'warning' : 'info',
+          category: 'reputation',
+          title: `${name} ranks #${rank} of ${region.length} in ${mine.continent}`,
+          body: gap > 0
+            ? `You're ${gap} point${gap === 1 ? '' : 's'} behind #${rank - 1}. Add evidence, capabilities or capacity to climb.`
+            : `Tighten your passport with evidence and reviews to move up.`,
+          action: { label: 'Improve score', tab: 'analytics' },
+        });
+      } else if (rank === 1 && region.length > 1) {
+        insights.push({
+          id: `rank-${mine.id}`,
+          severity: 'info',
+          category: 'reputation',
+          title: `${name} is #1 in ${mine.continent}`,
+          body: `You lead your region. Keep evidence and reviews fresh to hold the top spot.`,
+          action: { label: 'View analytics', tab: 'analytics' },
+        });
+      }
+
+      // Reviews / reputation.
+      if ((mine.review_count ?? 0) === 0) {
+        insights.push({
+          id: `rev-${mine.id}`,
+          severity: 'warning',
+          category: 'reputation',
+          title: `${name} has no reviews yet`,
+          body: `Proof-based reviews lift your ranking and buyer trust. Invite a past client to leave one.`,
+          action: { label: 'Open reviews', tab: 'reviews' },
+        });
+      } else if ((mine.avg_rating ?? 0) > 0 && (mine.avg_rating ?? 0) < 3.5) {
+        insights.push({
+          id: `rev-${mine.id}`,
+          severity: 'warning',
+          category: 'reputation',
+          title: `${name}'s rating is ${(mine.avg_rating ?? 0).toFixed(1)}★`,
+          body: `Respond to feedback and gather stronger proof to recover your reputation.`,
+          action: { label: 'Open reviews', tab: 'reviews' },
+        });
+      }
+
+      // Verification.
+      if (!mine.verified) {
+        insights.push({
+          id: `ver-${mine.id}`,
+          severity: 'warning',
+          category: 'verification',
+          title: `${name} is not verified yet`,
+          body: `Verified providers win more trust and rank higher. Submit evidence to earn your badge.`,
+          action: { label: 'Get verified', tab: 'verify' },
+        });
+      }
+    }
+  } else {
+    // ---- Planner-centric signals ----
+    if (build.longLeadAtRisk.length > 0) {
+      insights.push({
+        id: 'plan-longlead',
+        severity: 'warning',
+        category: 'supply',
+        title: `Long-lead supply is tight: ${build.longLeadAtRisk.join(', ')}`,
+        body: `These disciplines carry long delivery times and have few providers. Engage early to protect your programme.`,
+        action: { label: 'See intelligence', tab: 'intel' },
+      });
+    }
+    if (build.unsupplied.length > 0) {
+      insights.push({
+        id: 'plan-unsupplied',
+        severity: 'warning',
+        category: 'supply',
+        title: `${build.unsupplied.length} build role${build.unsupplied.length === 1 ? '' : 's'} have no provider`,
+        body: `Unsupplied: ${build.unsupplied.slice(0, 4).join(', ')}. Consider cross-region partners.`,
+        action: { label: 'Find partners', tab: 'find' },
+      });
+    }
+    insights.push({
+      id: 'plan-readiness',
+      severity: 'info',
+      category: 'market',
+      title: `Build supply readiness is ${build.readinessScore}%`,
+      body: `${build.filledRoles}/${build.totalRoles} core roles are covered. Procurement complexity: ${build.procurementComplexity}.`,
+      action: { label: 'Plan & cost', tab: 'plan' },
+    });
+  }
+
+  // ---- Shared market snapshot for everyone ----
+  const newProviders = providers.filter((p) => daysAgo(p.created_at) <= 7).length;
+  if (newProviders > 0) {
+    insights.push({
+      id: 'mkt-new',
+      severity: 'info',
+      category: 'market',
+      title: `${newProviders} new provider${newProviders === 1 ? '' : 's'} joined this week`,
+      body: `Fresh capability is entering the marketplace. Explore who's new in your region.`,
+      action: { label: 'Find partners', tab: 'find' },
+    });
+  }
+  if (market.scarceSkills.length > 0) {
+    insights.push({
+      id: 'mkt-scarce',
+      severity: 'opportunity',
+      category: 'supply',
+      title: `${market.scarceSkills.length} scarce skill${market.scarceSkills.length === 1 ? '' : 's'} in the market`,
+      body: `Thin supply (1–2 providers): ${market.scarceSkills.slice(0, 4).map((s) => s.capability).join(', ')}. ${persona === 'provider' ? 'A whitespace opportunity if you have these.' : 'Engage these specialists early.'}`,
+      action: { label: 'Capability map', tab: 'capmap' },
+    });
+  }
+  insights.push({
+    id: 'mkt-state',
+    severity: 'info',
+    category: 'market',
+    title: `State of the market: ${market.totalProviders} providers, ${market.verifiedShare}% verified`,
+    body: `Emerging suppliers make up ${market.emergingShare}% of the ecosystem. Top region: ${market.regionStrength[0]?.continent ?? '—'} (${market.regionStrength[0]?.providerCount ?? 0}).`,
+    action: { label: 'Intelligence layer', tab: 'intel' },
+  });
+
+  insights.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
+  return { persona, insights, myProviderCount: myProviders.length };
+}
