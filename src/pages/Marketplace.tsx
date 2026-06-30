@@ -420,6 +420,9 @@ export default function Marketplace() {
   const [filterAvailability, setFilterAvailability] = useState<string>('all');
   const [onlyInclusive, setOnlyInclusive] = useState(false);
   const [onlyVerified, setOnlyVerified] = useState(false);
+  // Part 16 — provider capability passport detail view
+  const [passportProvider, setPassportProvider] = useState<Provider | null>(null);
+  const [passportOpen, setPassportOpen] = useState(false);
 
   // A specialist matches the chosen discipline if it lists that capability.
   const matchesDiscipline = (p: Provider) =>
