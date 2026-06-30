@@ -657,7 +657,11 @@ export default function Marketplace() {
 
 
           {/* ---------- SITE SELECTION ---------- */}
-          <TabsContent value="insights">
+          <TabsContent value="insights" className="space-y-6">
+            <HubOverview
+              providers={providers as unknown as Parameters<typeof HubOverview>[0]['providers']}
+              onNavigate={goToTab}
+            />
             <InsightsDigest
               providers={providers as unknown as Parameters<typeof InsightsDigest>[0]['providers']}
               userId={user?.id}
