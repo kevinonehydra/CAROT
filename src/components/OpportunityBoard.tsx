@@ -386,8 +386,54 @@ function PostOpportunityDialog({ userId, userEmail }: { userId?: string; userEma
             <Label>Contact email</Label>
             <Input value={form.contact_email} onChange={(e) => setForm({ ...form, contact_email: e.target.value })} placeholder="Where providers reach you" />
           </div>
-        </div>
-        <DialogFooter>
+
+          <div className="space-y-1.5 rounded-md border border-amber-500/30 bg-amber-500/5 p-3">
+            <Label className="text-amber-500">Share with turnkey builders *</Label>
+            <p className="text-xs text-muted-foreground">
+              Only qualified turnkey data center builders you tick will be able to see and respond to this request. Specialists never see RFI/RFP/RFQ requests.
+            </p>
+            <Input
+              value={builderSearch}
+              onChange={(e) => setBuilderSearch(e.target.value)}
+              placeholder="Search builders…"
+              className="h-8 text-sm"
+            />
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-muted-foreground">{recipients.length} selected</span>
+              <button
+                type="button"
+                className="text-primary hover:underline"
+                onClick={() => setRecipients(recipients.length === builders.length ? [] : builders.map((b) => b.id))}
+              >
+                {recipients.length === builders.length ? 'Clear all' : 'Select all'}
+              </button>
+            </div>
+            <div className="max-h-48 overflow-y-auto rounded-md border border-border divide-y divide-border">
+              {builders.length === 0 ? (
+                <p className="text-xs text-muted-foreground p-3">No qualified turnkey builders listed yet.</p>
+              ) : (
+                builders
+                  .filter((b) => b.company_name.toLowerCase().includes(builderSearch.toLowerCase()))
+                  .map((b) => (
+                    <button
+                      type="button"
+                      key={b.id}
+                      onClick={() => toggleRecipient(b.id)}
+                      className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm transition-colors ${recipients.includes(b.id) ? 'bg-primary/10' : 'hover:bg-accent'}`}
+                    >
+                      <span>
+                        <span className="font-medium">{b.company_name}</span>
+                        <span className="block text-xs text-muted-foreground">{[b.country, b.continent].filter(Boolean).join(' · ')}</span>
+                      </span>
+                      <span className={`shrink-0 rounded border w-4 h-4 flex items-center justify-center text-[10px] ${recipients.includes(b.id) ? 'bg-primary border-primary text-primary-foreground' : 'border-border'}`}>
+                        {recipients.includes(b.id) ? '✓' : ''}
+                      </span>
+                    </button>
+                  ))
+              )}
+            </div>
+          </div>
+
           <Button onClick={submit} disabled={saving}>
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Post opportunity'}
           </Button>
