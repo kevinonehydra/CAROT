@@ -772,3 +772,149 @@ export function computeVerification(p: VerificationInput): VerificationStatus {
     trustScore,
   };
 }
+
+// ----- Part 9: Audit-to-Marketplace Gap Matching -----
+// Maps each audit area (template section) to the marketplace capabilities a
+// remediation partner would need to close findings in that area. Capabilities
+// reference SPECIALIST_CAPABILITIES, TURNKEY_CAPABILITIES and CAPABILITY_TAGS
+// so matching can run against any provider's declared scope.
+export const AUDIT_AREA_CAPABILITIES: Record<string, string[]> = {
+  'site-selection': ['Site clearing & earthworks', 'Paving & road works', 'Design & engineering'],
+  perimeter: ['Fencing & perimeter walls', 'Security systems & access control', 'CCTV & surveillance'],
+  'overall-site': ['Landscaping & external works', 'Paving & road works', 'Site clearing & earthworks'],
+  'mv-area': ['Medium voltage switchgear', 'Electrical installation', 'Power distribution'],
+  transformer: ['Transformers', 'Electrical installation', 'Power distribution'],
+  avr: ['Power distribution', 'Electrical installation'],
+  generator: ['Standby generators', 'Diesel/gas engines', 'Electrical installation'],
+  fuel: ['Fuel systems & storage tanks', 'Mechanical piping'],
+  'mep-water': ['Plumbing & drainage', 'Mechanical piping', 'Water treatment'],
+  'fire-water': ['Fire suppression systems', 'Mechanical piping', 'Plumbing & drainage'],
+  'water-treatment': ['Water treatment', 'Plumbing & drainage'],
+  'outdoor-cooling': ['Chillers & cooling plant', 'CRAC/CRAH units', 'Mechanical piping'],
+  'condenser-dx': ['CRAC/CRAH units', 'Chillers & cooling plant', 'Mechanical piping'],
+  'main-reception': ['Security systems & access control', 'Internal partitions & drywall'],
+  'passage-ways': ['Suspended ceilings', 'Painting & decorating', 'Internal partitions & drywall'],
+  'data-halls': ['Raised access flooring', 'Containment & aisle systems', 'Structured cabling', 'Fire suppression systems'],
+  'data-hall-mechanical': ['CRAC/CRAH units', 'Containment & aisle systems', 'Chillers & cooling plant'],
+  mmr: ['Structured cabling', 'Fibre optic systems', 'Meet-me room fit-out'],
+  delivery: ['Doors & door hardware', 'Paving & road works'],
+  staging: ['Internal partitions & drywall', 'Suspended ceilings'],
+  noc: ['Structured cabling', 'BMS & DCIM', 'Internal partitions & drywall'],
+  soc: ['Security systems & access control', 'CCTV & surveillance', 'BMS & DCIM'],
+  'power-distribution': ['Power distribution', 'Busbar systems', 'Electrical installation'],
+  'ups-rectifier': ['UPS systems', 'Power distribution', 'Electrical installation'],
+  battery: ['Battery systems', 'UPS systems', 'Electrical installation'],
+  'pre-action': ['Fire suppression systems', 'Fire detection & alarm'],
+  'fire-pump': ['Fire suppression systems', 'Mechanical piping', 'Fire detection & alarm'],
+  'fire-cylinder': ['Fire suppression systems', 'Fire detection & alarm'],
+  'distribution-boards-room': ['Power distribution', 'Electrical installation'],
+};
+
+export interface AuditGapSection {
+  id: string;
+  title: string;
+  // Free-text content captured under risk-assessment / recommendation subsections.
+  riskText?: string;
+  shortTermText?: string;
+  longTermText?: string;
+}
+
+export interface AuditGap {
+  sectionId: string;
+  title: string;
+  severity: 'high' | 'medium' | 'low';
+  summary: string;
+  capabilities: string[];
+}
+
+// Determine which audit areas have open findings worth taking to market.
+// A section is a "gap" when it has any risk or recommendation content.
+export function deriveAuditGaps(sections: AuditGapSection[]): AuditGap[] {
+  const gaps: AuditGap[] = [];
+  for (const s of sections) {
+    const risk = (s.riskText ?? '').trim();
+    const shortT = (s.shortTermText ?? '').trim();
+    const longT = (s.longTermText ?? '').trim();
+    if (!risk && !shortT && !longT) continue;
+
+    // Severity: risk content present = high; only short-term = medium; else low.
+    let severity: AuditGap['severity'] = 'low';
+    if (risk) severity = 'high';
+    else if (shortT) severity = 'medium';
+
+    const summary = (risk || shortT || longT).slice(0, 220);
+    const capabilities = AUDIT_AREA_CAPABILITIES[s.id] ?? [];
+    gaps.push({ sectionId: s.id, title: s.title, severity, summary, capabilities });
+  }
+  // High severity first.
+  const order = { high: 0, medium: 1, low: 2 };
+  return gaps.sort((a, b) => order[a.severity] - order[b.severity]);
+}
+
+export interface GapProviderInput {
+  id: string;
+  company_name: string;
+  provider_type: string;
+  continent: string;
+  country?: string | null;
+  capabilities?: string[] | null;
+  capability_tags?: string[] | null;
+  specialist_category?: string | null;
+  score?: number | null;
+}
+
+export interface GapMatch {
+  provider: GapProviderInput;
+  covered: string[];
+  coverage: number; // 0-100 % of the gap's capabilities this provider covers
+}
+
+// Match providers to a single gap's required capabilities.
+export function matchGapProviders(gap: AuditGap, providers: GapProviderInput[]): GapMatch[] {
+  if (gap.capabilities.length === 0) return [];
+  const need = gap.capabilities.map((c) => c.toLowerCase());
+  const out: GapMatch[] = [];
+  for (const p of providers) {
+    const have = new Set(
+      [
+        ...(p.capabilities ?? []),
+        ...(p.capability_tags ?? []),
+        p.specialist_category ?? '',
+      ]
+        .filter(Boolean)
+        .map((c) => c.toLowerCase()),
+    );
+    const covered = gap.capabilities.filter((c) => have.has(c.toLowerCase()));
+    if (covered.length === 0) continue;
+    out.push({
+      provider: p,
+      covered,
+      coverage: Math.round((covered.length / need.length) * 100),
+    });
+  }
+  return out
+    .sort((a, b) => b.coverage - a.coverage || (b.provider.score ?? 0) - (a.provider.score ?? 0))
+    .slice(0, 5);
+}
+
+export interface AuditGapSummary {
+  totalGaps: number;
+  highSeverity: number;
+  coveredGaps: number; // gaps with at least one matching provider
+  uncoveredGaps: number;
+}
+
+export function summariseGapCoverage(gaps: AuditGap[], providers: GapProviderInput[]): AuditGapSummary {
+  let covered = 0;
+  let high = 0;
+  for (const g of gaps) {
+    if (g.severity === 'high') high += 1;
+    if (matchGapProviders(g, providers).length > 0) covered += 1;
+  }
+  return {
+    totalGaps: gaps.length,
+    highSeverity: high,
+    coveredGaps: covered,
+    uncoveredGaps: gaps.length - covered,
+  };
+}
