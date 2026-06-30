@@ -1200,6 +1200,10 @@ export default function Marketplace() {
             <AuditGapMatch providers={providers as unknown as GapProviderInput[]} />
           </TabsContent>
 
+          <TabsContent value="intel">
+            <IntelligenceLayer providers={providers as unknown as IntelProviderInput[]} />
+          </TabsContent>
+
           {/* ---------- FIND PARTNERS ---------- */}
           <TabsContent value="find" className="space-y-6">
             <DataCenterGlobe leaders={leaders} />
