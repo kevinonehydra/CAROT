@@ -1137,3 +1137,87 @@ export function computeCapabilityMap(providers: IntelProviderInput[]): Capabilit
   return { totalProviders: total, regions, bestRegion, globalGaps };
 }
 
+// ---------------------------------------------------------------------------
+// PART 12 — SKILL & TALENT MARKETPLACE (individual specialists)
+// ---------------------------------------------------------------------------
+// Individual professionals, not only companies, so smaller specialists can
+// participate in the inclusive economy without being a large company.
+
+export const TALENT_ROLES = [
+  'Commissioning engineer',
+  'Project manager',
+  'Data center auditor',
+  'Electrical engineer',
+  'Mechanical engineer',
+  'BMS / DCIM specialist',
+  'Fire protection specialist',
+  'Fibre technician',
+  'UPS technician',
+  'Generator technician',
+  'Security systems specialist',
+  'Quantity surveyor',
+  'HSE officer',
+  'Design reviewer',
+  'Energy consultant',
+] as const;
+export type TalentRole = (typeof TALENT_ROLES)[number];
+
+export const TALENT_EXPERIENCE_LEVELS = [
+  'Entry (0–2 yrs)',
+  'Mid (3–6 yrs)',
+  'Senior (7–12 yrs)',
+  'Lead / Principal (13+ yrs)',
+] as const;
+export type TalentExperienceLevel = (typeof TALENT_EXPERIENCE_LEVELS)[number];
+
+export const TALENT_SKILLS = [
+  'Power distribution (MV/LV)',
+  'UPS & battery systems',
+  'Generators & fuel systems',
+  'Cooling & airflow (CRAC/CRAH)',
+  'Liquid / immersion cooling',
+  'Fire detection & suppression',
+  'Structured cabling & fibre',
+  'BMS / DCIM integration',
+  'Security & access control',
+  'Earthing & lightning protection',
+  'Civil & structural',
+  'White space fit-out',
+  'Commissioning (Cx)',
+  'Energy efficiency & PUE',
+  'Project & programme management',
+  'Health, safety & environment',
+  'Quantity surveying & cost',
+  'TIA-942 / Uptime auditing',
+] as const;
+export type TalentSkill = (typeof TALENT_SKILLS)[number];
+
+export interface TalentScoreInput {
+  years_experience?: number;
+  experience_level?: string | null;
+  skills?: string[];
+  certifications?: string[];
+  standards?: string[];
+  dc_experience?: string[];
+  summary?: string | null;
+  references_text?: string | null;
+  verified?: boolean;
+}
+
+// Profile-depth score (0–100): rewards verifiable, well-documented profiles.
+export function computeTalentScore(t: TalentScoreInput): number {
+  const experience = Math.min((t.years_experience ?? 0) * 1.5, 30);
+  const skills = Math.min((t.skills ?? []).length * 3, 20);
+  const certs = Math.min((t.certifications ?? []).length * 4, 16);
+  const standards = Math.min((t.standards ?? []).length * 2, 12);
+  const sectors = Math.min((t.dc_experience ?? []).length * 1.5, 9);
+  const documentation =
+    ((t.summary ?? '').length > 120 ? 5 : (t.summary ?? '').length > 0 ? 2 : 0) +
+    ((t.references_text ?? '').length > 0 ? 3 : 0);
+  const verified = t.verified ? 5 : 0;
+  return Math.round(
+    Math.min(experience + skills + certs + standards + sectors + documentation + verified, 100),
+  );
+}
+
+
