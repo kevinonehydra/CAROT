@@ -1549,9 +1549,17 @@ export default function Marketplace() {
                       </div>
 
                       <div className="text-right shrink-0">
-                        <span className="text-[9px] font-mono text-muted-foreground uppercase block">Score</span>
-                        <span className="text-xl font-mono font-bold text-foreground">{p.score}</span>
+                        <span className="text-[9px] font-mono text-muted-foreground uppercase block mb-1">Standing</span>
+                        {(() => {
+                          const tier = computeTier(p as any);
+                          return (
+                            <Badge variant="outline" className={`text-[10px] font-mono ${TIER_META[tier].tone}`}>
+                              {tier === 'Leader' && <Trophy className="w-2.5 h-2.5 mr-1" />}{TIER_META[tier].label}
+                            </Badge>
+                          );
+                        })()}
                       </div>
+
                     </CardContent>
                   </Card>
                 ))}
