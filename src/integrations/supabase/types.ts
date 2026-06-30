@@ -213,6 +213,51 @@ export type Database = {
         }
         Relationships: []
       }
+      dc_alert_log: {
+        Row: {
+          created_at: string
+          id: string
+          signal_key: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          signal_key: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          signal_key?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      dc_alert_preferences: {
+        Row: {
+          created_at: string
+          id: string
+          muted_categories: string[]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          muted_categories?: string[]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          muted_categories?: string[]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       dc_expansion_specs: {
         Row: {
           budget_usd: number | null
