@@ -1357,6 +1357,11 @@ export default function Marketplace() {
                           {p.availability && (
                             <Badge variant="outline" className="text-[9px] font-mono border-emerald-500/30 text-emerald-400">{p.availability}</Badge>
                           )}
+                          {(p.review_count ?? 0) > 0 && (
+                            <Badge variant="outline" className="text-[9px] font-mono border-amber-500/40 text-amber-400" title={`${p.avg_rating?.toFixed(1)} from ${p.review_count} review${p.review_count === 1 ? '' : 's'}`}>
+                              <Star className="w-2.5 h-2.5 mr-1 fill-amber-400" />{p.avg_rating?.toFixed(1)} ({p.review_count})
+                            </Badge>
+                          )}
                         </div>
                         {/* Part 6 — evidence-based verification status */}
                         {(() => {
