@@ -16,7 +16,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
-import { ArrowLeft, Globe2, Calculator, Building2, Trophy, Loader2, Plus, ExternalLink, Sparkles, MapPin, Snowflake, AlertTriangle, CheckCircle2, Layers, Lock, Trash2, Upload, Download, FileText, Eye, ShieldCheck, Users, Sprout, HeartHandshake } from 'lucide-react';
+import { ArrowLeft, Globe2, Calculator, Building2, Trophy, Loader2, Plus, ExternalLink, Sparkles, MapPin, Snowflake, AlertTriangle, CheckCircle2, Layers, Lock, Trash2, Upload, Download, FileText, Eye, ShieldCheck, Users, Sprout, HeartHandshake, Megaphone } from 'lucide-react';
 import {
   COOLING_OPTIONS, BUILD_OPTIONS, READINESS_ITEMS,
   estimateCost, computeReadiness, formatUsd, coolingAdvice,
@@ -35,6 +35,7 @@ import {
 } from '@/lib/dc-marketplace';
 
 import DataCenterGlobe, { type ContinentLeader } from '@/components/DataCenterGlobe';
+import OpportunityBoard from '@/components/OpportunityBoard';
 
 interface Provider {
   id: string;
@@ -543,6 +544,7 @@ export default function Marketplace() {
             <TabsTrigger value="match" className="gap-2"><Sparkles className="w-3.5 h-3.5" /> TIVA Match</TabsTrigger>
             <TabsTrigger value="team" className="gap-2"><Users className="w-3.5 h-3.5" /> Build Team</TabsTrigger>
             <TabsTrigger value="inclusive" className="gap-2"><Sprout className="w-3.5 h-3.5" /> Inclusive Economy</TabsTrigger>
+            <TabsTrigger value="opportunities" className="gap-2"><Megaphone className="w-3.5 h-3.5" /> Opportunities</TabsTrigger>
             <TabsTrigger value="find" className="gap-2"><Globe2 className="w-3.5 h-3.5" /> Find Partners</TabsTrigger>
             <TabsTrigger value="list" className="gap-2"><Building2 className="w-3.5 h-3.5" /> List Your Company</TabsTrigger>
 
@@ -1184,6 +1186,11 @@ export default function Marketplace() {
 
 
 
+
+          {/* ---------- OPPORTUNITY BOARD ---------- */}
+          <TabsContent value="opportunities">
+            <OpportunityBoard userId={user?.id} userEmail={user?.email} />
+          </TabsContent>
 
           {/* ---------- FIND PARTNERS ---------- */}
           <TabsContent value="find" className="space-y-6">

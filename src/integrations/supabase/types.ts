@@ -216,6 +216,117 @@ export type Database = {
         }
         Relationships: []
       }
+      dc_opportunities: {
+        Row: {
+          capacity_band: string | null
+          contact_email: string | null
+          continent: string | null
+          country: string | null
+          created_at: string
+          created_by: string
+          description: string | null
+          disciplines: string[]
+          id: string
+          opportunity_type: string
+          request_type: string
+          standards: string[]
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          capacity_band?: string | null
+          contact_email?: string | null
+          continent?: string | null
+          country?: string | null
+          created_at?: string
+          created_by: string
+          description?: string | null
+          disciplines?: string[]
+          id?: string
+          opportunity_type?: string
+          request_type?: string
+          standards?: string[]
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          capacity_band?: string | null
+          contact_email?: string | null
+          continent?: string | null
+          country?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          disciplines?: string[]
+          id?: string
+          opportunity_type?: string
+          request_type?: string
+          standards?: string[]
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      dc_opportunity_responses: {
+        Row: {
+          availability: string | null
+          capability_statement: string
+          created_at: string
+          created_by: string
+          id: string
+          opportunity_id: string
+          provider_id: string | null
+          references_text: string | null
+          region_served: string | null
+          requested_meeting: boolean
+          updated_at: string
+        }
+        Insert: {
+          availability?: string | null
+          capability_statement: string
+          created_at?: string
+          created_by: string
+          id?: string
+          opportunity_id: string
+          provider_id?: string | null
+          references_text?: string | null
+          region_served?: string | null
+          requested_meeting?: boolean
+          updated_at?: string
+        }
+        Update: {
+          availability?: string | null
+          capability_statement?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          opportunity_id?: string
+          provider_id?: string | null
+          references_text?: string | null
+          region_served?: string | null
+          requested_meeting?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dc_opportunity_responses_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "dc_opportunities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dc_opportunity_responses_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "dc_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dc_planner_leads: {
         Row: {
           build_type: string | null
