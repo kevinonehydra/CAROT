@@ -152,33 +152,20 @@ export default function HubOverview({ providers, onNavigate }: HubOverviewProps)
 
         {/* Infographics row: coverage bars + verification ring */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          {/* Continental coverage */}
-          <div className="lg:col-span-2 rounded-xl border border-border p-6">
-            <div className="flex items-center justify-between mb-5">
+          {/* Continental coverage globe */}
+          <div className="lg:col-span-2 rounded-xl border border-border p-4 sm:p-6">
+            <div className="flex items-center justify-between mb-4">
               <h3 className="text-sm font-bold text-foreground">Coverage by continent</h3>
               <button onClick={() => onNavigate('find')} className="text-xs font-semibold text-primary hover:underline">View map</button>
             </div>
             {stats.continentList.length === 0 ? (
               <p className="text-sm text-muted-foreground">No providers listed yet.</p>
             ) : (
-              <div className="space-y-3.5">
-                {stats.continentList.slice(0, 6).map((c, i) => (
-                  <div key={c.name}>
-                    <div className="flex items-center justify-between text-xs mb-1.5">
-                      <span className="font-medium text-foreground">{c.name}</span>
-                      <span className="text-muted-foreground tabular-nums font-mono">{c.count}</span>
-                    </div>
-                    <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${(c.count / stats.maxContinent) * 100}%` }}
-                        transition={{ duration: 0.7, delay: i * 0.08, ease: 'easeOut' }}
-                        className="h-full rounded-full bg-primary"
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <CapabilityGlobe
+                regions={regionCoverage}
+                selected={selectedRegion}
+                onSelect={setSelectedRegion}
+              />
             )}
           </div>
 
