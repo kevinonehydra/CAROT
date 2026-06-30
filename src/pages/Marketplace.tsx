@@ -44,6 +44,7 @@ import AcademyDirectory from '@/components/AcademyDirectory';
 
 interface Provider {
   id: string;
+  created_by: string;
   company_name: string;
   provider_type: ProviderType;
   continent: string;
