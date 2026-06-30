@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
 import { Loader2, Plus, Megaphone, Trash2, MessageSquarePlus, Inbox, CheckCircle2 } from 'lucide-react';
 import { CONTINENTS, CAPABILITY_TAGS, CAPACITY_BANDS } from '@/lib/dc-marketplace';
+import { notify } from '@/components/NotificationBell';
 
 const OPPORTUNITY_TYPES = [
   { value: 'new_build', label: 'New build' },
@@ -219,7 +220,7 @@ function OpportunityCard({
           ) : hasResponded ? (
             <Badge variant="secondary" className="gap-1"><CheckCircle2 className="w-3.5 h-3.5" /> Response sent</Badge>
           ) : (
-            <RespondDialog opportunityId={opp.id} userId={userId} onDone={onChanged} />
+            <RespondDialog opportunityId={opp.id} ownerId={opp.created_by} opportunityTitle={opp.title} userId={userId} onDone={onChanged} />
           )}
         </div>
       </CardContent>
@@ -356,7 +357,7 @@ function PostOpportunityDialog({ userId, userEmail }: { userId?: string; userEma
   );
 }
 
-function RespondDialog({ opportunityId, userId, onDone }: { opportunityId: string; userId?: string; onDone: () => void }) {
+function RespondDialog({ opportunityId, ownerId, opportunityTitle, userId, onDone }: { opportunityId: string; ownerId?: string; opportunityTitle?: string; userId?: string; onDone: () => void }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({ capability_statement: '', region_served: '', availability: '', references_text: '' });
@@ -378,6 +379,14 @@ function RespondDialog({ opportunityId, userId, onDone }: { opportunityId: strin
     setSaving(false);
     if (error) { toast.error(error.message); return; }
     toast.success('Response submitted');
+    if (ownerId && ownerId !== userId) {
+      notify({
+        userId: ownerId,
+        type: 'opportunity',
+        title: 'New response to your opportunity',
+        message: opportunityTitle ? `A provider responded to “${opportunityTitle}”.` : 'A provider responded to your opportunity.',
+      });
+    }
     setOpen(false);
     onDone();
   };

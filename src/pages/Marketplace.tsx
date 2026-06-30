@@ -44,6 +44,7 @@ import AcademyDirectory from '@/components/AcademyDirectory';
 import VerificationCenter from '@/components/VerificationCenter';
 import ReviewsCenter from '@/components/ReviewsCenter';
 import ProviderAnalytics from '@/components/ProviderAnalytics';
+import NotificationBell from '@/components/NotificationBell';
 import { ProviderProfileDialog } from '@/components/ProviderProfileDialog';
 
 interface Provider {
@@ -533,7 +534,10 @@ export default function Marketplace() {
           <Button variant="ghost" size="sm" onClick={() => navigate('/portal')} className="gap-2 font-mono text-xs">
             <ArrowLeft className="w-3.5 h-3.5" /> Portals
           </Button>
-          <span className="text-[10px] font-mono font-semibold tracking-[0.25em] uppercase text-primary">IDCMP</span>
+          <div className="flex items-center gap-2">
+            <NotificationBell userId={user?.id} />
+            <span className="text-[10px] font-mono font-semibold tracking-[0.25em] uppercase text-primary">IDCMP</span>
+          </div>
         </div>
       </header>
 
