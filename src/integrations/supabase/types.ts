@@ -156,6 +156,63 @@ export type Database = {
         }
         Relationships: []
       }
+      dc_academy_listings: {
+        Row: {
+          contact_email: string | null
+          contact_phone: string | null
+          country: string | null
+          created_at: string
+          description: string | null
+          focus_areas: string[] | null
+          id: string
+          logo_url: string | null
+          org_name: string
+          org_type: string
+          programs: Json
+          region: string | null
+          updated_at: string
+          user_id: string
+          verified: boolean
+          website: string | null
+        }
+        Insert: {
+          contact_email?: string | null
+          contact_phone?: string | null
+          country?: string | null
+          created_at?: string
+          description?: string | null
+          focus_areas?: string[] | null
+          id?: string
+          logo_url?: string | null
+          org_name: string
+          org_type: string
+          programs?: Json
+          region?: string | null
+          updated_at?: string
+          user_id: string
+          verified?: boolean
+          website?: string | null
+        }
+        Update: {
+          contact_email?: string | null
+          contact_phone?: string | null
+          country?: string | null
+          created_at?: string
+          description?: string | null
+          focus_areas?: string[] | null
+          id?: string
+          logo_url?: string | null
+          org_name?: string
+          org_type?: string
+          programs?: Json
+          region?: string | null
+          updated_at?: string
+          user_id?: string
+          verified?: boolean
+          website?: string | null
+        }
+        Relationships: []
+      }
       dc_expansion_specs: {
         Row: {
           budget_usd: number | null
