@@ -49,6 +49,7 @@ import NotificationBell from '@/components/NotificationBell';
 import InsightsDigest from '@/components/InsightsDigest';
 import { ProviderProfileDialog } from '@/components/ProviderProfileDialog';
 import HubOverview from '@/components/HubOverview';
+import ThemeToggle from '@/components/ThemeToggle';
 
 // Tabs grouped into the logical data-center journey: understand -> plan -> source & build -> verify -> intelligence -> grow -> manage.
 const TAB_GROUPS = [
@@ -605,7 +606,8 @@ export default function Marketplace() {
           <Button variant="ghost" size="sm" onClick={() => navigate('/portal')} className="gap-2 font-mono text-xs">
             <ArrowLeft className="w-3.5 h-3.5" /> Portals
           </Button>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
+            <ThemeToggle />
             <NotificationBell userId={user?.id} />
             <span className="text-[10px] font-mono font-semibold tracking-[0.25em] uppercase text-primary">IDCMP</span>
           </div>
