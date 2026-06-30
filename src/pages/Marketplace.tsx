@@ -40,7 +40,7 @@ import { AuditGapMatch } from '@/components/AuditGapMatch';
 import { IntelligenceLayer } from '@/components/IntelligenceLayer';
 import { CapabilityMap } from '@/components/CapabilityMap';
 import TalentMarketplace from '@/components/TalentMarketplace';
-import LearningPathways from '@/components/LearningPathways';
+import AcademyDirectory from '@/components/AcademyDirectory';
 
 interface Provider {
   id: string;
