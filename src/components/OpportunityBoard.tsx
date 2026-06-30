@@ -378,6 +378,14 @@ function RespondDialog({ opportunityId, ownerId, opportunityTitle, userId, onDon
     setSaving(false);
     if (error) { toast.error(error.message); return; }
     toast.success('Response submitted');
+    if (ownerId && ownerId !== userId) {
+      notify({
+        userId: ownerId,
+        type: 'opportunity',
+        title: 'New response to your opportunity',
+        message: opportunityTitle ? `A provider responded to “${opportunityTitle}”.` : 'A provider responded to your opportunity.',
+      });
+    }
     setOpen(false);
     onDone();
   };
