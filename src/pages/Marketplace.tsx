@@ -1652,11 +1652,14 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
   const [evidenceTypes, setEvidenceTypes] = useState<string[]>([]);
   const [ownershipAttrs, setOwnershipAttrs] = useState<string[]>([]);
   // Qualification gates — turnkey & specialist structuring
-  const [tierDesigners, setTierDesigners] = useState('');
+  const [tierDesignerRows, setTierDesignerRows] = useState<{ name: string; credential: string }[]>([{ name: '', credential: '' }]);
   const [turnkeyBuildCount, setTurnkeyBuildCount] = useState('');
   const [turnkeyEvidence, setTurnkeyEvidence] = useState('');
   const [turnkeyQuals, setTurnkeyQuals] = useState<string[]>([]);
-  const [turnkeyReferences, setTurnkeyReferences] = useState('');
+  // Structured, view-only client references (no documents stored on platform)
+  const [referenceContacts, setReferenceContacts] = useState<{ name: string; phone: string; email: string; link: string }[]>([{ name: '', phone: '', email: '', link: '' }]);
+  // Aggregated, view-only evidence library links (SharePoint / Google Drive)
+  const [evidenceLinks, setEvidenceLinks] = useState<{ label: string; url: string }[]>([{ label: '', url: '' }]);
   const [contractedBy, setContractedBy] = useState('');
   const [contractedProjectCount, setContractedProjectCount] = useState('');
 
@@ -1680,8 +1683,17 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
     if (type === 'specialist' && caps.length === 0) { toast.error('Pick at least one specialist discipline'); return; }
     const evidenceList = turnkeyEvidence.split('\n').map((l) => l.trim()).filter(Boolean);
     const contractedList = contractedBy.split('\n').map((l) => l.trim()).filter(Boolean);
+    const cleanTierDesigners = tierDesignerRows
+      .map((r) => ({ name: r.name.trim(), credential: r.credential.trim() }))
+      .filter((r) => r.name || r.credential);
+    const cleanReferenceContacts = referenceContacts
+      .map((r) => ({ name: r.name.trim(), phone: r.phone.trim(), email: r.email.trim(), link: r.link.trim() }))
+      .filter((r) => r.name || r.phone || r.email || r.link);
+    const cleanEvidenceLinks = evidenceLinks
+      .map((r) => ({ label: r.label.trim(), url: r.url.trim() }))
+      .filter((r) => r.url);
     if (type === 'turnkey') {
-      if (!tierDesigners.trim()) { toast.error('Turnkey builders must list their Uptime Institute Tier Designer personnel'); return; }
+      if (cleanTierDesigners.length === 0) { toast.error('Turnkey builders must list their Uptime Institute Tier Designer personnel'); return; }
       if ((parseInt(turnkeyBuildCount) || 0) < 3 || evidenceList.length < 3) {
         toast.error('Turnkey builders need evidence of at least 3 completed turnkey builds'); return;
       }
@@ -1689,6 +1701,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
         toast.error('Confirm all turnkey builder requirements to qualify for RFP access'); return;
       }
     }
+
 
     setSaving(true);
     const { error } = await supabase.from('dc_providers').insert({
@@ -1728,13 +1741,15 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
       ownership_attributes: ownershipAttrs,
       // Qualification gates — turnkey stays unqualified until verified
       turnkey_qualified: false,
-      tier_designers: type === 'turnkey'
-        ? tierDesigners.split('\n').map((l) => l.trim()).filter(Boolean).map((name) => ({ name }))
-        : [],
+      tier_designers: type === 'turnkey' ? cleanTierDesigners : [],
       turnkey_build_count: type === 'turnkey' ? (parseInt(turnkeyBuildCount) || 0) : 0,
       turnkey_evidence: type === 'turnkey' ? evidenceList : [],
       turnkey_qualifications: type === 'turnkey' ? turnkeyQuals : [],
-      turnkey_references: type === 'turnkey' ? (turnkeyReferences.trim() || null) : null,
+      turnkey_references: type === 'turnkey' && cleanReferenceContacts.length
+        ? cleanReferenceContacts.map((r) => [r.name, r.phone, r.email, r.link].filter(Boolean).join(' — ')).join('\n')
+        : null,
+      turnkey_reference_contacts: type === 'turnkey' ? cleanReferenceContacts : [],
+      evidence_library_links: type === 'turnkey' ? cleanEvidenceLinks : [],
       contracted_by: type === 'specialist' ? contractedList : [],
       contracted_project_count: type === 'specialist' ? (parseInt(contractedProjectCount) || 0) : 0,
     });
@@ -1748,7 +1763,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
     setForm({ company_name: '', continent: '', country: '', years_experience: '', project_count: '', total_project_value: '', description: '', website: '', address: '', phone: '', email: '', specialist_category: '', operational_capacity_mw: '', planned_capacity_mw: '', established_year: '', company_size: '', ownership_type: '', contact_person: '', maturity_level: '', reach: '', availability: '' });
     setCaps([]);
     setCapSearch('');
-    setTierDesigners(''); setTurnkeyBuildCount(''); setTurnkeyEvidence(''); setTurnkeyQuals([]); setTurnkeyReferences(''); setContractedBy(''); setContractedProjectCount('');
+    setTierDesignerRows([{ name: '', credential: '' }]); setTurnkeyBuildCount(''); setTurnkeyEvidence(''); setTurnkeyQuals([]); setReferenceContacts([{ name: '', phone: '', email: '', link: '' }]); setEvidenceLinks([{ label: '', url: '' }]); setContractedBy(''); setContractedProjectCount('');
     setCapabilityTags([]); setRegionsServed([]); setDcExperience([]); setSectorsServed([]);
     setStandards([]); setCapacityBands([]); setDeliveryModes([]); setEvidenceTypes([]); setOwnershipAttrs([]);
 
@@ -1844,12 +1859,39 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                   </p>
                   <div className="space-y-2">
                     <Label className="text-xs font-mono">Uptime Institute Tier Designer personnel *</Label>
-                    <Textarea
-                      value={tierDesigners}
-                      onChange={(e) => setTierDesigners(e.target.value)}
-                      placeholder={'One per line — name & ATD credential\ne.g. Jane Doe — Accredited Tier Designer (ATD #1234)'}
-                      className="text-xs min-h-[60px]"
-                    />
+                    <div className="space-y-2">
+                      {tierDesignerRows.map((row, i) => (
+                        <div key={i} className="flex gap-2 items-start">
+                          <Input
+                            value={row.name}
+                            onChange={(e) => setTierDesignerRows((p) => p.map((r, idx) => idx === i ? { ...r, name: e.target.value } : r))}
+                            placeholder="Full name — e.g. Jane Doe"
+                            className="text-xs flex-1"
+                          />
+                          <Input
+                            value={row.credential}
+                            onChange={(e) => setTierDesignerRows((p) => p.map((r, idx) => idx === i ? { ...r, credential: e.target.value } : r))}
+                            placeholder="ATD credential — e.g. ATD #1234"
+                            className="text-xs flex-1"
+                          />
+                          <Button
+                            type="button" size="icon" variant="ghost"
+                            className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive"
+                            disabled={tierDesignerRows.length === 1}
+                            onClick={() => setTierDesignerRows((p) => p.filter((_, idx) => idx !== i))}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
+                      ))}
+                      <Button
+                        type="button" size="sm" variant="outline"
+                        className="h-7 text-xs font-mono gap-1"
+                        onClick={() => setTierDesignerRows((p) => [...p, { name: '', credential: '' }])}
+                      >
+                        <Plus className="w-3 h-3" /> Add personnel
+                      </Button>
+                    </div>
                   </div>
                   <div className="grid grid-cols-3 gap-3">
                     <div className="space-y-2 col-span-1">
@@ -1864,6 +1906,51 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                         placeholder={'One completed build per line — project name, capacity, link'}
                         className="text-xs min-h-[60px]"
                       />
+                    </div>
+                  </div>
+
+                  {/* Aggregated, view-only evidence library links */}
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono flex items-center gap-1.5">
+                      <Eye className="w-3.5 h-3.5" /> Evidence library links (view-only)
+                    </Label>
+                    <p className="text-[10px] text-muted-foreground leading-relaxed">
+                      Link to where your structured evidence lives (SharePoint / Google Drive / data room).
+                      TIVA only aggregates the links — nothing is stored here. Share folders as
+                      <strong> view-only, download disabled</strong> so your evidence stays protected.
+                    </p>
+                    <div className="space-y-2">
+                      {evidenceLinks.map((row, i) => (
+                        <div key={i} className="flex gap-2 items-start">
+                          <Input
+                            value={row.label}
+                            onChange={(e) => setEvidenceLinks((p) => p.map((r, idx) => idx === i ? { ...r, label: e.target.value } : r))}
+                            placeholder="Label — e.g. Commissioning records"
+                            className="text-xs w-2/5"
+                          />
+                          <Input
+                            value={row.url}
+                            onChange={(e) => setEvidenceLinks((p) => p.map((r, idx) => idx === i ? { ...r, url: e.target.value } : r))}
+                            placeholder="https://...sharepoint / drive.google.com/..."
+                            className="text-xs flex-1"
+                          />
+                          <Button
+                            type="button" size="icon" variant="ghost"
+                            className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive"
+                            disabled={evidenceLinks.length === 1}
+                            onClick={() => setEvidenceLinks((p) => p.filter((_, idx) => idx !== i))}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
+                      ))}
+                      <Button
+                        type="button" size="sm" variant="outline"
+                        className="h-7 text-xs font-mono gap-1"
+                        onClick={() => setEvidenceLinks((p) => [...p, { label: '', url: '' }])}
+                      >
+                        <Plus className="w-3 h-3" /> Add evidence link
+                      </Button>
                     </div>
                   </div>
 
@@ -1889,15 +1976,67 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                     </p>
                   </div>
 
+                  {/* Structured client references — contact + view-only reference link */}
                   <div className="space-y-2">
                     <Label className="text-xs font-mono">Client references (mission-critical environments)</Label>
-                    <Textarea
-                      value={turnkeyReferences}
-                      onChange={(e) => setTurnkeyReferences(e.target.value)}
-                      placeholder={'One per line — client, project, contact (optional)'}
-                      className="text-xs min-h-[50px]"
-                    />
+                    <p className="text-[10px] text-muted-foreground leading-relaxed">
+                      Give the client contact so operators can verify you. For the reference letter, paste a
+                      <strong> view-only link</strong> (download disabled). Documents are never stored on TIVA —
+                      they're only kept once a tender is awarded, in the operator's own folder.
+                    </p>
+                    <div className="space-y-3">
+                      {referenceContacts.map((row, i) => (
+                        <div key={i} className="rounded-md border border-amber-500/20 bg-background/40 p-2.5 space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-mono text-muted-foreground">Reference {i + 1}</span>
+                            <Button
+                              type="button" size="icon" variant="ghost"
+                              className="h-6 w-6 text-muted-foreground hover:text-destructive"
+                              disabled={referenceContacts.length === 1}
+                              onClick={() => setReferenceContacts((p) => p.filter((_, idx) => idx !== i))}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </Button>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            <Input
+                              value={row.name}
+                              onChange={(e) => setReferenceContacts((p) => p.map((r, idx) => idx === i ? { ...r, name: e.target.value } : r))}
+                              placeholder="Client contact name"
+                              className="text-xs"
+                            />
+                            <Input
+                              value={row.phone}
+                              onChange={(e) => setReferenceContacts((p) => p.map((r, idx) => idx === i ? { ...r, phone: e.target.value } : r))}
+                              placeholder="Contact number (+code)"
+                              className="text-xs"
+                            />
+                          </div>
+                          <Input
+                            type="email"
+                            value={row.email}
+                            onChange={(e) => setReferenceContacts((p) => p.map((r, idx) => idx === i ? { ...r, email: e.target.value } : r))}
+                            placeholder="Contact email"
+                            className="text-xs"
+                          />
+                          <Input
+                            value={row.link}
+                            onChange={(e) => setReferenceContacts((p) => p.map((r, idx) => idx === i ? { ...r, link: e.target.value } : r))}
+                            placeholder="View-only reference letter link (SharePoint / Drive)"
+                            className="text-xs"
+                          />
+                        </div>
+                      ))}
+                      <Button
+                        type="button" size="sm" variant="outline"
+                        className="h-7 text-xs font-mono gap-1"
+                        onClick={() => setReferenceContacts((p) => [...p, { name: '', phone: '', email: '', link: '' }])}
+                      >
+                        <Plus className="w-3 h-3" /> Add reference
+                      </Button>
+                    </div>
                   </div>
+
                 </div>
               )}
 
