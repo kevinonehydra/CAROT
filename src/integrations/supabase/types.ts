@@ -687,6 +687,59 @@ export type Database = {
         }
         Relationships: []
       }
+      dc_verification_requests: {
+        Row: {
+          badge: string
+          created_at: string
+          created_by: string
+          evidence_note: string | null
+          evidence_url: string | null
+          id: string
+          provider_id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          reviewer_note: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          badge: string
+          created_at?: string
+          created_by: string
+          evidence_note?: string | null
+          evidence_url?: string | null
+          id?: string
+          provider_id: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewer_note?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          badge?: string
+          created_at?: string
+          created_by?: string
+          evidence_note?: string | null
+          evidence_url?: string | null
+          id?: string
+          provider_id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewer_note?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dc_verification_requests_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "dc_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       email_send_log: {
         Row: {
           created_at: string
