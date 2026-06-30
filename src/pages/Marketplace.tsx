@@ -1638,6 +1638,13 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
   const [deliveryModes, setDeliveryModes] = useState<string[]>([]);
   const [evidenceTypes, setEvidenceTypes] = useState<string[]>([]);
   const [ownershipAttrs, setOwnershipAttrs] = useState<string[]>([]);
+  // Qualification gates — turnkey & specialist structuring
+  const [tierDesigners, setTierDesigners] = useState('');
+  const [turnkeyBuildCount, setTurnkeyBuildCount] = useState('');
+  const [turnkeyEvidence, setTurnkeyEvidence] = useState('');
+  const [contractedBy, setContractedBy] = useState('');
+  const [contractedProjectCount, setContractedProjectCount] = useState('');
+
 
 
   const capOptions = type === 'turnkey' ? TURNKEY_CAPABILITIES : type === 'operator' ? OPERATOR_CAPABILITIES : SPECIALIST_CAPABILITIES;
