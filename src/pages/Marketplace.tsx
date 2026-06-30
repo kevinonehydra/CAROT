@@ -1481,6 +1481,7 @@ export default function Marketplace() {
           <TabsContent value="list">
             <ProviderRegister onCreated={() => queryClient.invalidateQueries({ queryKey: ['dc_providers'] })} userId={user?.id} />
           </TabsContent>
+          </div>
         </Tabs>
       </main>
       <ProviderProfileDialog provider={passportProvider} open={passportOpen} onOpenChange={setPassportOpen} />
