@@ -1936,6 +1936,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                   <Input type="email" value={form.email} onChange={(e) => set('email', e.target.value)} placeholder="sales@company.com" />
                 </div>
               </div>
+              {type !== 'operator' && (
               <div className="space-y-2">
                 <Label className="text-xs font-mono">
                   What you specialise in {type === 'specialist' && '— tick every component you provide'}
@@ -1979,18 +1980,32 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                 </div>
 
               </div>
+              )}
 
               <div className="space-y-2">
-                <Label className="text-xs font-mono">Experience / project highlights</Label>
-                <Textarea value={form.description} onChange={(e) => set('description', e.target.value)} rows={3} placeholder="Describe your depth of experience and notable projects — more detail ranks you higher." />
+                <Label className="text-xs font-mono">
+                  {type === 'operator' ? 'About your organisation — a short story of who you are' : 'Experience / project highlights'}
+                </Label>
+                <Textarea value={form.description} onChange={(e) => set('description', e.target.value)} rows={3} placeholder={type === 'operator' ? 'Tell us briefly who you are as a data center operator / owner.' : 'Describe your depth of experience and notable projects — more detail ranks you higher.'} />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs font-mono">Contact person</Label>
+                <Input value={form.contact_person} onChange={(e) => set('contact_person', e.target.value)} />
               </div>
               <div className="space-y-2">
                 <Label className="text-xs font-mono">Website</Label>
                 <Input value={form.website} onChange={(e) => set('website', e.target.value)} placeholder="https://" />
               </div>
+              {type === 'operator' && (
+                <ChipMulti label="Where you have data centers around the world" options={CONTINENTS}
+                  selected={regionsServed} onToggle={(v) => toggleIn(setRegionsServed, v)} />
+              )}
 
-              {/* Part 1 — Capability Passport */}
+
+              {/* Part 1 — Capability Passport (not for operators) */}
+              {type !== 'operator' && (
               <div className="pt-2 border-t border-border space-y-4">
+
                 <p className="text-xs font-mono uppercase tracking-wider text-primary">Capability passport</p>
                 <p className="text-[10px] text-muted-foreground -mt-2">
                   The more of your professional data-center passport you complete, the higher your capability score and
@@ -2104,6 +2119,8 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                   );
                 })()}
               </div>
+              )}
+
 
             </div>
             <DialogFooter>
