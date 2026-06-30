@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
 import { Loader2, Plus, Megaphone, Trash2, MessageSquarePlus, Inbox, CheckCircle2 } from 'lucide-react';
 import { CONTINENTS, CAPABILITY_TAGS, CAPACITY_BANDS } from '@/lib/dc-marketplace';
+import { notify } from '@/components/NotificationBell';
 
 const OPPORTUNITY_TYPES = [
   { value: 'new_build', label: 'New build' },
