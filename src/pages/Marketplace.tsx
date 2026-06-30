@@ -1663,6 +1663,15 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
     if (!userId) { toast.error('Please sign in first'); return; }
     if (!form.company_name.trim() || !form.continent) { toast.error('Company name and continent are required'); return; }
     if (type === 'specialist' && caps.length === 0) { toast.error('Pick at least one specialist discipline'); return; }
+    const evidenceList = turnkeyEvidence.split('\n').map((l) => l.trim()).filter(Boolean);
+    const contractedList = contractedBy.split('\n').map((l) => l.trim()).filter(Boolean);
+    if (type === 'turnkey') {
+      if (!tierDesigners.trim()) { toast.error('Turnkey builders must list their Uptime Institute Tier Designer personnel'); return; }
+      if ((parseInt(turnkeyBuildCount) || 0) < 3 || evidenceList.length < 3) {
+        toast.error('Turnkey builders need evidence of at least 3 completed turnkey builds'); return;
+      }
+    }
+
     setSaving(true);
     const { error } = await supabase.from('dc_providers').insert({
       created_by: userId,
