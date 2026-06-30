@@ -43,6 +43,7 @@ import TalentMarketplace from '@/components/TalentMarketplace';
 import AcademyDirectory from '@/components/AcademyDirectory';
 import VerificationCenter from '@/components/VerificationCenter';
 import ReviewsCenter from '@/components/ReviewsCenter';
+import ProviderAnalytics from '@/components/ProviderAnalytics';
 import { ProviderProfileDialog } from '@/components/ProviderProfileDialog';
 
 interface Provider {
