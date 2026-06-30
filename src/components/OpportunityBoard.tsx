@@ -219,7 +219,7 @@ function OpportunityCard({
           ) : hasResponded ? (
             <Badge variant="secondary" className="gap-1"><CheckCircle2 className="w-3.5 h-3.5" /> Response sent</Badge>
           ) : (
-            <RespondDialog opportunityId={opp.id} userId={userId} onDone={onChanged} />
+            <RespondDialog opportunityId={opp.id} ownerId={opp.created_by} opportunityTitle={opp.title} userId={userId} onDone={onChanged} />
           )}
         </div>
       </CardContent>
