@@ -163,7 +163,7 @@ export default function AcademyDirectory({ userId }: { userId?: string }) {
       country: form.country.trim() || null,
       region: form.region,
       focus_areas: form.focus_areas,
-      programs,
+      programs: programs as unknown as any,
     };
     const { error } = editingId
       ? await supabase.from('dc_academy_listings').update(payload).eq('id', editingId)
