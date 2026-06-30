@@ -1221,3 +1221,163 @@ export function computeTalentScore(t: TalentScoreInput): number {
 }
 
 
+
+// ---------------------------------------------------------------------------
+// PART 13 — LEARNING + CERTIFICATION PATHWAYS (TIVA Academy)
+// ---------------------------------------------------------------------------
+// Structured, role-based learning routes so emerging specialists can build the
+// competence the data-center sector is short of — not just connect those who
+// are already established. Each pathway maps to a TALENT role and standards.
+
+export type LearningLevel = 'Foundation' | 'Practitioner' | 'Specialist' | 'Expert';
+
+export interface LearningStep {
+  title: string;
+  detail: string;
+  /** Standards / references this step builds toward. */
+  standards?: string[];
+}
+
+export interface LearningPathway {
+  id: string;
+  title: string;
+  /** Aligns to a TALENT_ROLES value so talent profiles can link a pathway. */
+  role: TalentRole;
+  level: LearningLevel;
+  summary: string;
+  targetCertification: string;
+  outcomes: string[];
+  steps: LearningStep[];
+}
+
+export const LEARNING_PATHWAYS: LearningPathway[] = [
+  {
+    id: 'foundations',
+    title: 'Data Center Fundamentals',
+    role: 'Design reviewer',
+    level: 'Foundation',
+    summary:
+      'The entry route for anyone new to the sector — terminology, topology, tiers and the building blocks of a critical facility.',
+    targetCertification: 'CDCP (Certified Data Centre Professional) readiness',
+    outcomes: [
+      'Explain power, cooling, space and connectivity as a system',
+      'Read a single-line diagram and a basic floor plan',
+      'Describe Tier / Rated topologies and what redundancy means',
+    ],
+    steps: [
+      { title: 'Critical facility anatomy', detail: 'White space, grey space, MEP, support areas.' },
+      { title: 'Availability & redundancy', detail: 'N, N+1, 2N, concurrent maintainability, fault tolerance.', standards: ['Uptime Tier', 'TIA-942'] },
+      { title: 'Power chain overview', detail: 'Utility → MV/LV → UPS → PDU → rack.', standards: ['EN / IEC electrical standards'] },
+      { title: 'Cooling overview', detail: 'Heat rejection, airflow containment, ASHRAE envelopes.', standards: ['ASHRAE TC 9.9'] },
+      { title: 'Standards landscape', detail: 'Where TIA-942, Uptime and ISO families apply.', standards: ['TIA-942', 'ISO 27001'] },
+    ],
+  },
+  {
+    id: 'commissioning',
+    title: 'Commissioning Engineer Pathway',
+    role: 'Commissioning engineer',
+    level: 'Specialist',
+    summary:
+      'From Level 1 factory testing to Level 5 integrated systems testing for a live-ready facility.',
+    targetCertification: 'Commissioning (Cx) competence portfolio',
+    outcomes: [
+      'Plan and run L1–L5 commissioning',
+      'Build scripts for integrated systems testing (IST)',
+      'Produce defensible commissioning evidence',
+    ],
+    steps: [
+      { title: 'Cx levels L1–L5', detail: 'Factory, site acceptance, functional, integrated.' },
+      { title: 'Power system testing', detail: 'Load banks, transfer tests, battery autonomy.', standards: ['EN / IEC electrical standards'] },
+      { title: 'Cooling & airflow validation', detail: 'Capacity, failover, CFD vs measured.', standards: ['ASHRAE TC 9.9'] },
+      { title: 'Integrated systems testing', detail: 'Black-building tests, pull-the-plug scenarios.', standards: ['Uptime Tier'] },
+      { title: 'Evidence & handover', detail: 'Cx records that satisfy audit and certification.', standards: ['TIA-942'] },
+    ],
+  },
+  {
+    id: 'auditor',
+    title: 'Data Center Auditor Pathway',
+    role: 'Data center auditor',
+    level: 'Expert',
+    summary:
+      'Become the person who can assess a facility against TIA-942 and Uptime and report defensibly.',
+    targetCertification: 'TIA-942 / Uptime audit competence',
+    outcomes: [
+      'Run a structured facility assessment',
+      'Map findings to risk and remediation',
+      'Write audit-grade evidence and reports',
+    ],
+    steps: [
+      { title: 'Assessment methodology', detail: 'Scoping, sampling, evidence capture.', standards: ['TIA-942'] },
+      { title: 'Architectural & telecom', detail: 'Pathways, spaces, redundancy classes.', standards: ['TIA-942'] },
+      { title: 'Electrical & mechanical review', detail: 'Capacity, redundancy, single points of failure.', standards: ['Uptime Tier'] },
+      { title: 'Security & operations', detail: 'Access control, monitoring, procedures.', standards: ['ISO 27001', 'ISO 22301'] },
+      { title: 'Reporting & risk rating', detail: 'Findings → severity → remediation roadmap.' },
+    ],
+  },
+  {
+    id: 'electrical',
+    title: 'Critical Power Specialist',
+    role: 'Electrical engineer',
+    level: 'Specialist',
+    summary: 'MV/LV distribution, UPS, generators and earthing for resilient power.',
+    targetCertification: 'Critical power design & install competence',
+    outcomes: [
+      'Design a resilient power chain to a target Tier',
+      'Specify UPS, generator and switchgear correctly',
+      'Apply earthing and protection standards',
+    ],
+    steps: [
+      { title: 'MV/LV distribution', detail: 'Transformers, switchboards, selectivity.', standards: ['EN / IEC electrical standards'] },
+      { title: 'UPS & battery systems', detail: 'Topologies, autonomy, maintenance bypass.' },
+      { title: 'Generators & fuel', detail: 'Sizing, fuel autonomy, compliance.' },
+      { title: 'Earthing & protection', detail: 'Lightning, bonding, labelling.', standards: ['EN / IEC electrical standards'] },
+      { title: 'Energy efficiency', detail: 'Losses, PUE contribution, metering.', standards: ['ISO 50001'] },
+    ],
+  },
+  {
+    id: 'cooling',
+    title: 'Cooling & Thermal Specialist',
+    role: 'Mechanical engineer',
+    level: 'Specialist',
+    summary: 'Air, liquid and immersion cooling for conventional and AI/HPC density.',
+    targetCertification: 'Thermal management competence',
+    outcomes: [
+      'Select cooling for a given rack density',
+      'Apply ASHRAE envelopes and containment',
+      'Plan for AI/HPC liquid cooling',
+    ],
+    steps: [
+      { title: 'Heat & airflow basics', detail: 'Hot/cold aisle, containment, bypass.', standards: ['ASHRAE TC 9.9'] },
+      { title: 'Mechanical plant', detail: 'CRAC/CRAH, chillers, free cooling.' },
+      { title: 'Liquid & immersion', detail: 'Direct-to-chip, rear-door, immersion for AI.' },
+      { title: 'Water & efficiency', detail: 'WUE, PUE, resilience of cooling.', standards: ['ISO 50001'] },
+    ],
+  },
+  {
+    id: 'operations',
+    title: 'Operations & Energy Pathway',
+    role: 'Energy consultant',
+    level: 'Practitioner',
+    summary: 'Run a facility well — maintenance maturity, monitoring and energy performance.',
+    targetCertification: 'Operations & sustainability competence',
+    outcomes: [
+      'Build a maintenance and monitoring regime',
+      'Track and improve PUE / WUE',
+      'Manage compliance drift and SLAs',
+    ],
+    steps: [
+      { title: 'Maintenance maturity', detail: 'Planned, predictive, MOP/SOP/EOP.', standards: ['ISO 22301'] },
+      { title: 'Monitoring & DCIM', detail: 'Telemetry, alarms, capacity trending.' },
+      { title: 'Energy performance', detail: 'PUE, WUE, carbon reporting.', standards: ['ISO 50001'] },
+      { title: 'Compliance & SLAs', detail: 'Drift control, incident management.', standards: ['ISO 27001'] },
+    ],
+  },
+];
+
+export const LEARNING_LEVELS: LearningLevel[] = ['Foundation', 'Practitioner', 'Specialist', 'Expert'];
+
+export function pathwayProgressPercent(completed: number[], total: number): number {
+  if (!total) return 0;
+  const done = new Set(completed.filter((i) => i >= 0 && i < total)).size;
+  return Math.round((done / total) * 100);
+}
