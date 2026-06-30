@@ -257,6 +257,7 @@ export default function Marketplace() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const [activeTab, setActiveTab] = useState('insights');
 
   const { data: providers = [], isLoading } = useQuery({
     queryKey: ['dc_providers'],
