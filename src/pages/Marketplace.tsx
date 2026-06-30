@@ -1206,6 +1206,11 @@ export default function Marketplace() {
             <IntelligenceLayer providers={providers as unknown as IntelProviderInput[]} />
           </TabsContent>
 
+          <TabsContent value="capmap">
+            <CapabilityMap providers={providers as unknown as IntelProviderInput[]} />
+          </TabsContent>
+
+
           {/* ---------- FIND PARTNERS ---------- */}
           <TabsContent value="find" className="space-y-6">
             <DataCenterGlobe leaders={leaders} />
