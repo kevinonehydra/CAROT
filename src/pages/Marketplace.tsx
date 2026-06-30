@@ -83,6 +83,8 @@ interface Provider {
   availability?: string | null;
   verification_badges?: string[] | null;
   ownership_attributes?: string[] | null;
+  avg_rating?: number | null;
+  review_count?: number | null;
 }
 
 
