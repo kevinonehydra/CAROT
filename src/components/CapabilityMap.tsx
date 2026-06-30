@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Globe2, MapPin, Trophy, AlertTriangle } from 'lucide-react';
 import { computeCapabilityMap, type IntelProviderInput, type CoverageLevel } from '@/lib/dc-marketplace';
+import CapabilityGlobe from '@/components/CapabilityGlobe';
 
 interface CapabilityMapProps {
   providers: IntelProviderInput[];
