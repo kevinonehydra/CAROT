@@ -1783,6 +1783,17 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
           DCIM, civil, UPS, switchgear and more), or a <strong>data center operator</strong> (showing your operational and
           planned capacity). Your ranking is calculated automatically from the depth of detail you provide.
         </p>
+        <div className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-3 space-y-1.5">
+          <p className="text-[11px] font-mono text-emerald-500 flex items-center gap-1.5">
+            <MapPin className="w-3.5 h-3.5" /> Local supplier advantage
+          </p>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            <strong className="text-foreground">Are you a local supplier or specialist?</strong> Listing your company puts you
+            in front of turnkey builders sourcing on your continent. Local sourcing cuts shipping costs, import duties and lead
+            times — so your pricing becomes more competitive and you're far more likely to win the job. Buyers can filter for
+            in-region partners, giving nearby suppliers a real edge over distant competitors.
+          </p>
+        </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button className="gap-2 font-mono"><Plus className="w-4 h-4" /> Add your company</Button>
