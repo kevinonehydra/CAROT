@@ -1357,6 +1357,10 @@ export default function Marketplace() {
             <SupplierExchange userId={user?.id} providers={providers as unknown as Parameters<typeof SupplierExchange>[0]['providers']} isTurnkeyViewer={isTurnkeyViewer} />
           </TabsContent>
 
+          <TabsContent value="shipping">
+            <ShippingMarketplace userId={user?.id} providers={providers as unknown as Parameters<typeof ShippingMarketplace>[0]['providers']} />
+          </TabsContent>
+
 
           <TabsContent value="academy">
             <AcademyDirectory userId={user?.id} />
