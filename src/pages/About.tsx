@@ -84,19 +84,19 @@ const About = () => {
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background" />
         <div className="container relative py-20 md:py-32 max-w-4xl">
           <motion.div {...fadeUp} className="text-center space-y-6">
-            <SectionLabel>For Data Centre Auditors</SectionLabel>
+            <SectionLabel>Critical Infrastructure Intelligence</SectionLabel>
             <h1 className="text-3xl md:text-5xl font-mono font-bold text-foreground leading-[1.15] tracking-tight">
-              Audit More.{' '}
-              <span className="text-gradient-primary">Admin Less.</span>
+              Plan, Benchmark and Build{' '}
+              <span className="text-gradient-primary">Data Centers.</span>
             </h1>
             <p className="text-base md:text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto">
-              You receive the purchase order, mobilise to site, collect evidence, and deliver
-              an audit report. CARROTT structures every step of that process so you spend less
-              time on admin and more time on assessment.
+              CARROTT is the intelligence layer for data center infrastructure — model your
+              build cost and readiness, benchmark against TIA-942 and Uptime Tier standards,
+              and connect with the ranked builders, specialists and operators who deliver.
             </p>
             <div className="flex items-center justify-center gap-3 pt-4">
               <Button onClick={() => navigate('/auth')} size="sm" className="gap-2 font-mono text-xs h-10 px-6">
-                Start Your Free Trial <ArrowRight className="w-3.5 h-3.5" />
+                Get Started <ArrowRight className="w-3.5 h-3.5" />
               </Button>
             </div>
           </motion.div>
