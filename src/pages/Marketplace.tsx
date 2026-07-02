@@ -53,6 +53,7 @@ import NotificationBell from '@/components/NotificationBell';
 import InsightsDigest from '@/components/InsightsDigest';
 import { ProviderProfileDialog } from '@/components/ProviderProfileDialog';
 import HubOverview from '@/components/HubOverview';
+import { SAMPLE_PROVIDERS } from '@/lib/sample-providers';
 import ThemeToggle from '@/components/ThemeToggle';
 
 // Tabs grouped into the logical data-center journey: understand -> plan -> source & build -> verify -> intelligence -> grow -> manage.
