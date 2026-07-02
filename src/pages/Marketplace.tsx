@@ -130,6 +130,7 @@ interface Provider {
   total_project_value: number;
   capabilities: string[];
   freight_types?: string[] | null;
+  logo_url?: string | null;
   description: string | null;
   website: string | null;
   address: string | null;
