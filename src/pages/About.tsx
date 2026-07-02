@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, Target, Layers, BarChart3, Zap, Clock, FileOutput, TrendingUp } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Target, Layers, BarChart3, Zap, Clock, FileOutput, TrendingUp, Building2, Compass, Wrench, Snowflake, Cpu, Globe2, Truck, DollarSign } from 'lucide-react';
 
 
 
@@ -183,6 +183,163 @@ const About = () => {
           </motion.div>
         </div>
       </section>
+
+      {/* Who It's For */}
+      <section className="py-20 md:py-28 border-b border-border/30">
+        <div className="container max-w-4xl">
+          <motion.div {...fadeUp} className="mb-12">
+            <SectionLabel>Who It's For</SectionLabel>
+            <SectionHeading>
+              Built for Everyone Who Plans, Builds and Powers Data Centers
+            </SectionHeading>
+            <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
+              CARROTT serves the whole value chain — from the person sketching their first facility
+              on a napkin, to established operators expanding capacity, to the specialists who supply
+              and install the components inside. Here is exactly what the tool does for each of them.
+            </p>
+          </motion.div>
+
+          <motion.div {...staggerContainer} className="space-y-6">
+            {/* Future owners */}
+            <motion.div {...staggerItem} className="bg-card/50 border border-border/50 rounded-lg p-6 md:p-8 space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-center">
+                  <Compass className="w-4.5 h-4.5 text-primary" />
+                </div>
+                <h3 className="font-mono text-base font-semibold text-foreground">Future data center owners</h3>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                If you are thinking about building but don't yet know what it costs or where to start,
+                CARROTT turns a rough idea into a costed, benchmarked plan in minutes. Enter your
+                target IT load and the AI Site Advisor estimates rack counts, CAPEX ranges and a
+                readiness score against real <span className="text-foreground">$10M–$15M per MW</span> benchmarks —
+                so you walk into any boardroom or lender meeting with numbers you can defend.
+              </p>
+              <div className="grid sm:grid-cols-2 gap-3 pt-1">
+                {[
+                  { icon: DollarSign, title: 'Know the rough cost first', desc: 'Ballpark CAPEX before you spend a cent on consultants — grounded in per-MW benchmarks, not guesswork.' },
+                  { icon: Compass, title: 'Plan by client type', desc: 'Site selection guidance based on the clients you want to attract — hyperscale, enterprise colo, AI/HPC or edge — because each demands different power, connectivity and land.' },
+                ].map((x, i) => (
+                  <div key={i} className="flex items-start gap-3 bg-background/60 border border-border/40 rounded-lg p-4">
+                    <x.icon className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
+                    <div className="space-y-0.5">
+                      <p className="text-xs font-mono font-semibold text-foreground">{x.title}</p>
+                      <p className="text-xs text-muted-foreground leading-relaxed">{x.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 space-y-2">
+                <p className="text-xs font-mono font-semibold text-primary">Cost doesn't scale in a straight line</p>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  A 2 MW facility is not simply twice the price of a 1 MW one. Cost diverges based on the
+                  choices you make: <span className="text-foreground">cooling technology</span> alone can swing
+                  CAPEX by 35% — direct-expansion air cooling is cheap to install but hungry at scale, while
+                  chilled water, direct-to-chip and immersion cost far more up front but slash PUE and OPEX
+                  for dense AI/HPC loads. <span className="text-foreground">Smart, instrumented equipment</span>
+                  {' '}(intelligent PDUs, BMS-integrated CRAHs, sensor-rich switchgear) costs more than standard
+                  analog gear, but pays back through efficiency, uptime and lower operating risk. CARROTT models
+                  these trade-offs so you see how each decision reshapes the total — before you commit.
+                </p>
+              </div>
+            </motion.div>
+
+            {/* Existing owners / operators */}
+            <motion.div {...staggerItem} className="bg-card/50 border border-border/50 rounded-lg p-6 md:p-8 space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-center">
+                  <Building2 className="w-4.5 h-4.5 text-primary" />
+                </div>
+                <h3 className="font-mono text-base font-semibold text-foreground">Data center owners & operators</h3>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Already running a facility? Benchmark it against Uptime Tier Standards and TIA-942, with
+                gaps and risks flagged automatically. When you're ready to expand, publish your expansion
+                specifications — scope-gated so only the specialists who can actually deliver your components
+                see them — and choose exactly which turnkey builders you invite to bid through invite-only
+                RFPs, trust tiers and verification badges.
+              </p>
+              <div className="grid sm:grid-cols-2 gap-3">
+                {[
+                  { icon: Target, title: 'Benchmark & de-risk', desc: 'Measure readiness against Tier and TIA-942 standards; see gaps before they become expensive surprises.' },
+                  { icon: Layers, title: 'Expand on your terms', desc: 'Post expansion specs, gate document access behind verification, and pick who you trade with.' },
+                ].map((x, i) => (
+                  <div key={i} className="flex items-start gap-3 bg-background/60 border border-border/40 rounded-lg p-4">
+                    <x.icon className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
+                    <div className="space-y-0.5">
+                      <p className="text-xs font-mono font-semibold text-foreground">{x.title}</p>
+                      <p className="text-xs text-muted-foreground leading-relaxed">{x.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+
+            {/* Turnkey builders */}
+            <motion.div {...staggerItem} className="bg-card/50 border border-border/50 rounded-lg p-6 md:p-8 space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-center">
+                  <Wrench className="w-4.5 h-4.5 text-primary" />
+                </div>
+                <h3 className="font-mono text-base font-semibold text-foreground">Turnkey data center builders</h3>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Build a verified capability passport — Tier III/IV project references, commissioning records,
+                design personnel and evidence libraries — and get ranked on the global capability exchange.
+                Owners find and compare you by capability, capacity and trust tier, so your track record does
+                the selling. Invite-only RFPs mean the opportunities you see are ones you're actually qualified
+                to win.
+              </p>
+            </motion.div>
+
+            {/* Specialists / suppliers */}
+            <motion.div {...staggerItem} className="bg-card/50 border border-border/50 rounded-lg p-6 md:p-8 space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-center">
+                  <Globe2 className="w-4.5 h-4.5 text-primary" />
+                </div>
+                <h3 className="font-mono text-base font-semibold text-foreground">Specialists, suppliers & installers</h3>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Whether you supply cooling, power distribution, busbar, fire suppression, structured cabling,
+                fibre or any of the dozens of components inside a data center, listing on CARROTT puts you in
+                front of every builder and owner planning a project near you.
+              </p>
+              <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 space-y-2">
+                <div className="flex items-center gap-2">
+                  <Truck className="w-4 h-4 text-primary" />
+                  <p className="text-xs font-mono font-semibold text-primary">Proximity is your competitive edge</p>
+                </div>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Exposing your company to the global trade network makes you a favourite to be awarded work —
+                  because buyers strongly prefer specialists close to the build. When you're local, the builder
+                  avoids international shipping, import duties, long lead times and freight risk. That directly
+                  lowers their total cost and de-risks their schedule, which makes your bid more attractive even
+                  before price. Listing here turns your location into a decisive advantage instead of leaving it
+                  invisible. The more complete and verified your passport, the higher you rank — and the more
+                  jobs flow toward you.
+                </p>
+              </div>
+              <div className="grid sm:grid-cols-2 gap-3">
+                {[
+                  { icon: Snowflake, title: 'Every component, its own trade', desc: 'From cooling and power to cabling and fire — list precisely what you supply and install.' },
+                  { icon: Cpu, title: 'Ranked & discoverable', desc: 'Reviews, verification and reputation lift you up the rankings so the right buyers find you first.' },
+                ].map((x, i) => (
+                  <div key={i} className="flex items-start gap-3 bg-background/60 border border-border/40 rounded-lg p-4">
+                    <x.icon className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
+                    <div className="space-y-0.5">
+                      <p className="text-xs font-mono font-semibold text-foreground">{x.title}</p>
+                      <p className="text-xs text-muted-foreground leading-relaxed">{x.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
+
 
       {/* Speed */}
       <section className="py-20 md:py-28 border-b border-border/30">
