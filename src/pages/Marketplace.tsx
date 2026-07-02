@@ -1786,6 +1786,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
       specialist_category: type === 'specialist' ? (caps[0] ?? null) : null,
       capabilities: caps,
       freight_types: type === 'shipping' ? freightTypes : [],
+      logo_url: logoUrl.trim() || null,
       description: form.description.trim() || null,
       website: form.website.trim() || null,
       address: form.address.trim() || null,
