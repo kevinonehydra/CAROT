@@ -80,37 +80,85 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background bg-grid flex">
+    <div className="min-h-screen bg-background flex">
       {/* Left branding panel */}
-      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden items-center justify-center">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-background" />
+      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-slate-950 p-12 xl:p-16 flex-col justify-between">
+        {/* Decorative data-viz background */}
+        <div className="absolute inset-0">
+          <div className="absolute top-[-10%] left-[-10%] w-[60%] h-[60%] bg-primary/15 blur-[120px] rounded-full animate-pulse" />
+          <div className="absolute bottom-[-15%] right-[-10%] w-[55%] h-[55%] bg-primary/10 blur-[110px] rounded-full" />
+          <div
+            className="absolute inset-0 opacity-40"
+            style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.05) 1px, transparent 0)', backgroundSize: '40px 40px' }}
+          />
+        </div>
+
+        {/* Wordmark */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.6 }}
-          className="relative z-10 text-center px-12"
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="relative z-10 flex items-center gap-2.5"
         >
-          <h1 className="font-mono text-3xl font-bold text-foreground mb-3">CARROTT</h1>
-          <p className="text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
-            Critical Infrastructure Intelligence for data centers — assess readiness, rank opportunities, and connect with the builders, specialists and operators who deliver.
-          </p>
-          <p className="text-xs text-muted-foreground/70 max-w-md mx-auto leading-relaxed mt-3">
-            Capability intelligence, cost &amp; readiness planning, and a global capability exchange — benchmarked to TIA-942 and Uptime Institute Tier standards.
-          </p>
-          <div className="mt-8 grid grid-cols-3 gap-4">
-            {['TIA-942', 'Uptime Tier', 'ISO 27001'].map(std => (
-              <div key={std} className="bg-card/50 border border-border rounded-lg px-3 py-2">
-                <p className="text-[10px] font-mono text-primary">{std}</p>
-              </div>
-            ))}
+          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+            <div className="w-3.5 h-3.5 border-2 border-primary-foreground rounded-sm rotate-45" />
           </div>
-          <Button
-            variant="ghost"
+          <span className="text-2xl font-mono font-extrabold tracking-tight text-white uppercase">CARROTT</span>
+        </motion.div>
+
+        {/* Hero message */}
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.1 }}
+          className="relative z-10"
+        >
+          <span className="inline-flex items-center gap-2 px-3 py-1 mb-6 rounded-full bg-primary/10 border border-primary/25 text-primary text-[10px] font-mono font-semibold tracking-[0.2em] uppercase">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" /> Critical Infrastructure Intelligence
+          </span>
+          <h1 className="text-4xl xl:text-5xl font-bold text-white leading-[1.1] mb-5">
+            The intelligence layer for <span className="text-primary">data centers.</span>
+          </h1>
+          <p className="text-slate-400 text-base leading-relaxed max-w-md">
+            Assess readiness, benchmark cost, rank opportunities and route trusted trade — connecting owners with the builders, specialists and operators who deliver.
+          </p>
+
+          {/* Animated capability bars */}
+          <div className="mt-10 flex items-end gap-1.5 h-16">
+            {[40, 62, 88, 100, 72, 48, 24].map((h, i) => (
+              <motion.div
+                key={i}
+                initial={{ height: 0 }}
+                animate={{ height: `${h}%` }}
+                transition={{ duration: 0.7, delay: 0.3 + i * 0.06, ease: 'easeOut' }}
+                className={`w-2.5 rounded-t-sm bg-primary ${i % 2 === 0 ? 'opacity-60 animate-pulse' : 'opacity-90'}`}
+              />
+            ))}
+            <span className="ml-3 self-center text-[10px] font-mono text-primary/70 tracking-widest uppercase">
+              Live capability index
+            </span>
+          </div>
+        </motion.div>
+
+        {/* Standards pills */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.5 }}
+          className="relative z-10 flex flex-wrap items-center gap-3"
+        >
+          {['TIA-942', 'Uptime Tier', 'ISO 27001'].map(std => (
+            <div key={std} className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10">
+              <span className="w-2 h-2 rounded-full bg-success" />
+              <span className="text-[10px] font-mono font-bold text-slate-300 tracking-widest uppercase">{std}</span>
+            </div>
+          ))}
+          <button
             onClick={() => navigate('/about')}
-            className="mt-8 font-mono text-xs text-muted-foreground hover:text-primary"
+            className="ml-1 text-[11px] font-mono text-slate-400 hover:text-primary transition-colors"
           >
-            Learn more about CARROTT →
-          </Button>
+            Learn more →
+          </button>
         </motion.div>
       </div>
 
