@@ -1,6 +1,6 @@
 # CARROTT
 
-> CARROTT is a data center audit platform and a Data Center Capability Exchange & Intelligence Hub. It assesses facilities against Uptime Institute Tier Standards, TIA-942 and best practice, and connects owners with the builders, specialists and operators who can deliver their projects.
+> CARROTT is Critical Infrastructure Intelligence for data centers — Capability Intelligence that Assures Readiness, Ranks Opportunities and Routes Trusted Trade. The name stands for Capability Intelligence that Assures Readiness, Ranks Opportunities and Routes Trusted Trade. It assesses facilities against Uptime Institute Tier Standards, TIA-942 and best practice, and connects owners with the builders, specialists and operators who can deliver their projects.
 
 CARROTT combines structured data center auditing with a capability marketplace and intelligence layer. Auditors run inspections, capture field evidence, generate compliance reports and advise on site suitability. Owners and developers find providers by real capability, match them to a project, assemble a full build team, and access site, build and market intelligence — across every continent.
 
