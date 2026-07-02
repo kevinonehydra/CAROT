@@ -563,6 +563,11 @@ export default function Marketplace() {
   const isTurnkeyViewer = providers.some(
     (p) => p.created_by === user?.id && p.provider_type === 'turnkey',
   );
+  // Operators must not see the Specialist Talent area at all.
+  const isOperatorViewer =
+    !isTurnkeyViewer &&
+    providers.some((p) => p.created_by === user?.id && p.provider_type === 'operator');
+
 
   // ----- Part 3: CARROTT Match — rank providers against the current project context -----
   const matchContext: MatchContext = {
