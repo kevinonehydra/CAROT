@@ -102,7 +102,9 @@ const TAB_GROUPS = [
     items: [
       { value: 'talent', title: 'Specialist Talent', icon: UserRound },
       { value: 'supply', title: 'Supplier Pricing', icon: Package },
+      { value: 'shipping', title: 'Shipping & Logistics', icon: Ship },
       { value: 'academy', title: 'Academy', icon: GraduationCap },
+
 
     ],
   },
