@@ -1119,7 +1119,6 @@ export default function Marketplace() {
                       <SelectItem value="turnkey">Turnkey builders</SelectItem>
                       <SelectItem value="specialist">Specialist suppliers</SelectItem>
                       <SelectItem value="operator">Operators</SelectItem>
-                      <SelectItem value="shipping">Shipping / logistics</SelectItem>
                     </SelectContent>
                   </Select>
                   <label className="flex items-center gap-2 text-xs font-mono text-muted-foreground cursor-pointer">
