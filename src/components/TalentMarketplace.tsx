@@ -18,8 +18,8 @@ import {
 } from 'lucide-react';
 import {
   CONTINENTS, STANDARDS_FAMILIARITY, DC_EXPERIENCE, AVAILABILITY_OPTIONS,
-  TALENT_ROLES, TALENT_EXPERIENCE_LEVELS, TALENT_SKILLS, TALENT_LEVELS,
-  TALENT_DISCIPLINES, NON_DC_SECTORS, computeTalentScore, computeCompetence,
+  TALENT_ROLES, TALENT_SKILLS, TALENT_LEVELS,
+  TALENT_DISCIPLINES, NON_DC_SECTORS, computeCompetence,
 } from '@/lib/dc-marketplace';
 
 interface Talent {
