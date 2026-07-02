@@ -176,6 +176,7 @@ export const PROVIDER_TYPES = [
   { value: 'turnkey', label: 'Turnkey data center builder' },
   { value: 'specialist', label: 'Specialist supplier' },
   { value: 'operator', label: 'Data center operator' },
+  { value: 'shipping', label: 'Shipping / logistics agent' },
 ] as const;
 
 export type ProviderType = (typeof PROVIDER_TYPES)[number]['value'];
@@ -1917,3 +1918,103 @@ export function computeInsightDigest(ctx: DigestContext): InsightDigest {
   insights.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
   return { persona, insights, myProviderCount: myProviders.length };
 }
+
+// ============================================================
+// Shipping & logistics marketplace
+// ============================================================
+
+// Incoterms 2020 with plain-language meaning for who carries risk/cost.
+export const INCOTERMS = [
+  { value: 'EXW', label: 'EXW — Ex Works', desc: 'Buyer collects at seller premises; buyer bears everything after.' },
+  { value: 'FCA', label: 'FCA — Free Carrier', desc: 'Seller delivers to carrier named by buyer.' },
+  { value: 'FAS', label: 'FAS — Free Alongside Ship', desc: 'Seller delivers alongside the vessel at origin port.' },
+  { value: 'FOB', label: 'FOB — Free On Board', desc: 'Seller loads goods on vessel; risk passes on board.' },
+  { value: 'CFR', label: 'CFR — Cost & Freight', desc: 'Seller pays freight to destination port; risk passes at origin.' },
+  { value: 'CIF', label: 'CIF — Cost, Insurance & Freight', desc: 'CFR plus seller buys marine insurance.' },
+  { value: 'CPT', label: 'CPT — Carriage Paid To', desc: 'Seller pays carriage to named place; risk passes at first carrier.' },
+  { value: 'CIP', label: 'CIP — Carriage & Insurance Paid To', desc: 'CPT plus seller buys insurance.' },
+  { value: 'DAP', label: 'DAP — Delivered At Place', desc: 'Seller delivers ready for unloading at destination.' },
+  { value: 'DPU', label: 'DPU — Delivered At Place Unloaded', desc: 'Seller delivers and unloads at destination.' },
+  { value: 'DDP', label: 'DDP — Delivered Duty Paid', desc: 'Seller bears everything incl. import duties.' },
+] as const;
+export type Incoterm = (typeof INCOTERMS)[number]['value'];
+
+// Standard ISO container geometries (internal usable dimensions, metres).
+export const CONTAINER_TYPES = [
+  { value: '6m', label: "6 m (20' standard)", length: 5.9, width: 2.35, height: 2.39, maxPayloadKg: 28200 },
+  { value: '12m', label: "12 m (40' standard)", length: 12.03, width: 2.35, height: 2.39, maxPayloadKg: 26700 },
+  { value: '12m-hc', label: "12 m High Cube (40' HC)", length: 12.03, width: 2.35, height: 2.69, maxPayloadKg: 26600 },
+] as const;
+export type ContainerType = (typeof CONTAINER_TYPES)[number];
+
+export function getContainer(value: string): ContainerType {
+  return CONTAINER_TYPES.find((c) => c.value === value) ?? CONTAINER_TYPES[0];
+}
+export function containerVolume(value: string): number {
+  const c = getContainer(value);
+  return +(c.length * c.width * c.height).toFixed(2);
+}
+
+export const SHIPPING_PRICING_MODES = [
+  { value: 'bid', label: 'Open for bids (bid war)', desc: 'Logistics agents compete; you pick the winning quote.' },
+  { value: 'listed', label: 'List my target price', desc: 'Show a fixed price agents can accept as-is.' },
+] as const;
+
+export const SHIPPING_DESIGN_MODES = [
+  { value: 'rough', label: 'Rough estimate', desc: 'Just pick a container size for a ballpark price.' },
+  { value: 'detailed', label: 'Detailed design', desc: 'Enter real weights & dimensions; container fills live and HS codes auto-pull.' },
+] as const;
+
+// A single cargo line inside a shipment.
+export interface CargoLine {
+  id: string;
+  name: string;
+  qty: number;
+  lengthM: number;
+  widthM: number;
+  heightM: number;
+  weightKg: number; // per unit
+  category?: string;
+  hsCode?: string;
+}
+
+export function cargoVolume(line: CargoLine): number {
+  return +(line.lengthM * line.widthM * line.heightM * line.qty).toFixed(3);
+}
+export function cargoWeight(line: CargoLine): number {
+  return +(line.weightKg * line.qty).toFixed(1);
+}
+
+// HS (Harmonised System) codes auto-mapped from data-centre equipment keywords.
+// Detailed-design shipments auto-pull these so customs paperwork is pre-filled.
+export const HS_CODE_MAP: { keywords: string[]; hsCode: string; description: string }[] = [
+  { keywords: ['ups', 'battery', 'batteries', 'rectifier', 'inverter'], hsCode: '8504.40', description: 'Static converters (UPS / rectifiers)' },
+  { keywords: ['generator', 'genset', 'alternator'], hsCode: '8502.13', description: 'Generating sets, diesel, >375 kVA' },
+  { keywords: ['switchgear', 'switchboard', 'lv panel', 'mv panel', 'distribution board'], hsCode: '8537.20', description: 'Boards/panels for electric control ≥1000 V' },
+  { keywords: ['busbar', 'busway', 'bus duct'], hsCode: '8535.90', description: 'Electrical apparatus for switching (busbar)' },
+  { keywords: ['transformer'], hsCode: '8504.23', description: 'Liquid dielectric transformers >10,000 kVA' },
+  { keywords: ['crac', 'crah', 'air handler', 'air conditioning', 'hvac'], hsCode: '8415.82', description: 'Air-conditioning machines with refrigeration' },
+  { keywords: ['chiller'], hsCode: '8418.69', description: 'Refrigerating/chilling equipment' },
+  { keywords: ['immersion', 'liquid cooling', 'coolant', 'cdu'], hsCode: '8419.50', description: 'Heat exchange units (liquid cooling)' },
+  { keywords: ['rack', 'enclosure', 'cabinet'], hsCode: '9403.20', description: 'Other metal furniture (racks/enclosures)' },
+  { keywords: ['cable', 'fibre', 'fiber', 'patch', 'copper cabling'], hsCode: '8544.70', description: 'Optical fibre cables / insulated cable' },
+  { keywords: ['fire', 'suppression', 'fm200', 'novec', 'detection'], hsCode: '8424.10', description: 'Fire extinguishers / suppression' },
+  { keywords: ['cctv', 'camera', 'access control', 'security'], hsCode: '8525.80', description: 'Television cameras / security devices' },
+  { keywords: ['bms', 'dcim', 'controller', 'plc', 'sensor', 'metering', 'monitoring'], hsCode: '9032.89', description: 'Automatic control instruments' },
+  { keywords: ['pdu', 'power strip', 'socket'], hsCode: '8536.69', description: 'Plugs and sockets (PDU)' },
+  { keywords: ['server', 'compute', 'storage array', 'network switch', 'router'], hsCode: '8471.50', description: 'Automatic data-processing machines' },
+  { keywords: ['raised floor', 'flooring', 'containment', 'steel', 'civil'], hsCode: '7308.90', description: 'Structures of iron or steel' },
+];
+
+// Best-match HS code lookup from a cargo line name + category.
+export function lookupHsCode(text: string): { hsCode: string; description: string } | null {
+  const hay = (text || '').toLowerCase();
+  for (const entry of HS_CODE_MAP) {
+    if (entry.keywords.some((k) => hay.includes(k))) {
+      return { hsCode: entry.hsCode, description: entry.description };
+    }
+  }
+  return null;
+}
+
+export const SHIPPING_CURRENCIES = EQUIPMENT_CURRENCIES;

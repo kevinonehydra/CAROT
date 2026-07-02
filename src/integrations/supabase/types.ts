@@ -264,7 +264,10 @@ export type Database = {
           created_at: string
           created_by: string
           currency: string
+          datasheet_name: string | null
+          datasheet_path: string | null
           description: string | null
+          hs_code: string | null
           id: string
           lead_time_weeks: number | null
           list_price: number
@@ -280,7 +283,10 @@ export type Database = {
           created_at?: string
           created_by: string
           currency?: string
+          datasheet_name?: string | null
+          datasheet_path?: string | null
           description?: string | null
+          hs_code?: string | null
           id?: string
           lead_time_weeks?: number | null
           list_price?: number
@@ -296,7 +302,10 @@ export type Database = {
           created_at?: string
           created_by?: string
           currency?: string
+          datasheet_name?: string | null
+          datasheet_path?: string | null
           description?: string | null
+          hs_code?: string | null
           id?: string
           lead_time_weeks?: number | null
           list_price?: number
@@ -887,6 +896,146 @@ export type Database = {
         }
         Relationships: []
       }
+      dc_shipments: {
+        Row: {
+          cargo: Json
+          container_size: string
+          created_at: string
+          created_by: string
+          currency: string
+          design_mode: string
+          destination: string
+          fill_percent: number
+          id: string
+          incoterm: string
+          listed_price: number | null
+          notes: string | null
+          origin: string
+          pricing_mode: string
+          provider_id: string | null
+          ready_date: string | null
+          status: string
+          title: string
+          total_volume_m3: number
+          total_weight_kg: number
+          updated_at: string
+        }
+        Insert: {
+          cargo?: Json
+          container_size?: string
+          created_at?: string
+          created_by: string
+          currency?: string
+          design_mode?: string
+          destination: string
+          fill_percent?: number
+          id?: string
+          incoterm?: string
+          listed_price?: number | null
+          notes?: string | null
+          origin: string
+          pricing_mode?: string
+          provider_id?: string | null
+          ready_date?: string | null
+          status?: string
+          title: string
+          total_volume_m3?: number
+          total_weight_kg?: number
+          updated_at?: string
+        }
+        Update: {
+          cargo?: Json
+          container_size?: string
+          created_at?: string
+          created_by?: string
+          currency?: string
+          design_mode?: string
+          destination?: string
+          fill_percent?: number
+          id?: string
+          incoterm?: string
+          listed_price?: number | null
+          notes?: string | null
+          origin?: string
+          pricing_mode?: string
+          provider_id?: string | null
+          ready_date?: string | null
+          status?: string
+          title?: string
+          total_volume_m3?: number
+          total_weight_kg?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dc_shipments_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "dc_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dc_shipping_bids: {
+        Row: {
+          agent_name: string
+          created_at: string
+          created_by: string
+          currency: string
+          id: string
+          note: string | null
+          price: number
+          provider_id: string | null
+          shipment_id: string
+          status: string
+          transit_days: number | null
+          updated_at: string
+        }
+        Insert: {
+          agent_name: string
+          created_at?: string
+          created_by: string
+          currency?: string
+          id?: string
+          note?: string | null
+          price: number
+          provider_id?: string | null
+          shipment_id: string
+          status?: string
+          transit_days?: number | null
+          updated_at?: string
+        }
+        Update: {
+          agent_name?: string
+          created_at?: string
+          created_by?: string
+          currency?: string
+          id?: string
+          note?: string | null
+          price?: number
+          provider_id?: string | null
+          shipment_id?: string
+          status?: string
+          transit_days?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dc_shipping_bids_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "dc_providers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dc_shipping_bids_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "dc_shipments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dc_supplier_discounts: {
         Row: {
           created_at: string
@@ -1424,6 +1573,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_shipment_owner: {
+        Args: { _shipment_id: string; _user_id: string }
+        Returns: boolean
+      }
       is_turnkey_builder: { Args: { _user_id: string }; Returns: boolean }
       move_to_dlq: {
         Args: {
@@ -1445,7 +1598,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "member" | "viewer"
-      dc_provider_type: "turnkey" | "specialist" | "operator"
+      dc_provider_type: "turnkey" | "specialist" | "operator" | "shipping"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1574,7 +1727,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "member", "viewer"],
-      dc_provider_type: ["turnkey", "specialist", "operator"],
+      dc_provider_type: ["turnkey", "specialist", "operator", "shipping"],
     },
   },
 } as const

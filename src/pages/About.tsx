@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, Target, Layers, BarChart3, Zap, Clock, FileOutput, TrendingUp, Building2, Compass, Wrench, Snowflake, Cpu, Globe2, Truck, DollarSign, Package } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Target, Layers, BarChart3, Zap, Clock, FileOutput, TrendingUp, Building2, Compass, Wrench, Snowflake, Cpu, Globe2, Truck, DollarSign, Package, Ship, Anchor, Boxes, Gavel } from 'lucide-react';
 
 
 
@@ -327,11 +327,12 @@ const About = () => {
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   After you register, your profile gains a <strong>Developer section</strong> where you publish an
-                  equipment price list — added by hand or imported straight from an external CSV file or URL. These
-                  prices are visible <strong>only to turnkey data center builders</strong>, never to operators or rival
-                  suppliers, so builders can construct accurate project budgets from your live pricing. You also choose
-                  exactly <strong>which builders receive a discount</strong> and by how much — each builder sees only the
-                  preferential pricing you grant them.
+                  equipment price list — added by hand or imported straight from an external CSV file or URL. Each item
+                  can carry an <strong>uploaded datasheet</strong> and an <strong>HS customs code</strong> (auto-suggested
+                  from the item name). These prices and datasheets are visible <strong>only to turnkey data center
+                  builders</strong>, never to operators or rival suppliers, so builders can construct accurate project
+                  budgets from your live pricing. You also choose exactly <strong>which builders receive a discount</strong>
+                  and by how much — each builder sees only the preferential pricing you grant them.
                 </p>
               </div>
               <div className="grid sm:grid-cols-2 gap-3">
@@ -355,6 +356,84 @@ const About = () => {
 
         </div>
       </section>
+
+      {/* Shipping & logistics exchange */}
+      <section className="py-20 md:py-28 border-b border-border/30 bg-card/30">
+        <div className="max-w-5xl mx-auto px-6">
+          <motion.div {...fadeUp} className="mb-12">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-center">
+                <Ship className="w-5 h-5 text-primary" />
+              </div>
+              <h2 className="text-2xl md:text-3xl font-mono font-bold text-foreground tracking-tight">Shipping & logistics exchange</h2>
+            </div>
+            <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
+              Getting equipment to site is often the hardest part of a build. CARROTT gives freight and logistics
+              agents their own universe inside the platform, and lets turnkey builders and specialist suppliers post
+              exactly what they need to move — then either run a <strong>bid war</strong> or accept a <strong>listed
+              price</strong>. Every shipment is placed on a chosen <strong>Incoterm (2020)</strong> so responsibility
+              for cost, risk and duties is crystal clear from the start.
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-2 gap-6">
+            <motion.div {...fadeUp} className="bg-card/50 border border-border/50 rounded-lg p-6 md:p-8 space-y-4">
+              <div className="flex items-center gap-3">
+                <Boxes className="w-5 h-5 text-primary" />
+                <h3 className="font-mono text-base font-semibold text-foreground">For builders & suppliers</h3>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Post cargo with origin, destination and ready date, then design your load two ways:
+              </p>
+              <div className="space-y-3">
+                {[
+                  { icon: Boxes, title: 'Live 3D container', desc: "Pick a 6 m or 12 m container and rotate it like the globe. In detailed mode it fills transparently as you enter real weights and dimensions, so you see the load before it ships." },
+                  { icon: Package, title: 'Automatic HS codes', desc: 'As you load equipment, CARROTT auto-pulls the Harmonised System customs code for each line — customs paperwork is pre-filled.' },
+                  { icon: Gavel, title: 'Bid war or listed price', desc: 'Let agents compete and pick the winning quote, or list a fixed target price agents can accept as-is.' },
+                  { icon: Anchor, title: 'Incoterm-driven', desc: 'Ship on EXW, FOB, CIF, DAP, DDP and the full Incoterms 2020 set — every party knows who carries the risk.' },
+                ].map((x, i) => (
+                  <div key={i} className="flex items-start gap-3 bg-background/60 border border-border/40 rounded-lg p-4">
+                    <x.icon className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
+                    <div className="space-y-0.5">
+                      <p className="text-xs font-mono font-semibold text-foreground">{x.title}</p>
+                      <p className="text-xs text-muted-foreground leading-relaxed">{x.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+
+            <motion.div {...fadeUp} className="bg-card/50 border border-border/50 rounded-lg p-6 md:p-8 space-y-4">
+              <div className="flex items-center gap-3">
+                <Truck className="w-5 h-5 text-primary" />
+                <h3 className="font-mono text-base font-semibold text-foreground">For shipping & logistics agents</h3>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Register your company as a <strong>shipping / logistics agent</strong> and get your own space in the
+                exchange. Browse the live shipments board, see the container, cargo and Incoterm for each job, and
+                submit competitive quotes with your price and transit time.
+              </p>
+              <div className="space-y-3">
+                {[
+                  { icon: Anchor, title: 'Global shipments board', desc: 'Every open shipment posted by builders and suppliers, worldwide, in one place.' },
+                  { icon: Gavel, title: 'Compete to win cargo', desc: 'Place and update quotes; the shipper sees the lowest bid and awards the job to the agent they choose.' },
+                  { icon: Ship, title: 'Track your bids', desc: 'Follow every quote you place and see instantly when you win the work.' },
+                ].map((x, i) => (
+                  <div key={i} className="flex items-start gap-3 bg-background/60 border border-border/40 rounded-lg p-4">
+                    <x.icon className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
+                    <div className="space-y-0.5">
+                      <p className="text-xs font-mono font-semibold text-foreground">{x.title}</p>
+                      <p className="text-xs text-muted-foreground leading-relaxed">{x.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+
 
 
 

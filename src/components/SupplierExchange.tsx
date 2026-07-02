@@ -13,8 +13,9 @@ import {
   Loader2, Plus, Trash2, Package, Lock, Upload, Link2, Percent, Save, Tag, Building2, DollarSign,
 } from 'lucide-react';
 import {
-  EQUIPMENT_CATEGORIES, EQUIPMENT_UNITS, EQUIPMENT_CURRENCIES, parseEquipmentCsv,
+  EQUIPMENT_CATEGORIES, EQUIPMENT_UNITS, EQUIPMENT_CURRENCIES, parseEquipmentCsv, lookupHsCode,
 } from '@/lib/dc-marketplace';
+import { FileText, Download } from 'lucide-react';
 
 interface EquipmentItem {
   id: string;
@@ -29,6 +30,9 @@ interface EquipmentItem {
   lead_time_weeks: number | null;
   source_url: string | null;
   description: string | null;
+  datasheet_path: string | null;
+  datasheet_name: string | null;
+  hs_code: string | null;
 }
 
 interface Discount {
@@ -45,6 +49,14 @@ interface ProviderLite {
   created_by: string;
   company_name: string;
   provider_type: string;
+}
+
+// Generate a short-lived signed URL and open a datasheet in a new tab.
+async function openDatasheet(path: string | null) {
+  if (!path) return;
+  const { data, error } = await supabase.storage.from('datasheets').createSignedUrl(path, 120);
+  if (error || !data?.signedUrl) { toast.error('Could not open datasheet (access restricted)'); return; }
+  window.open(data.signedUrl, '_blank', 'noopener');
 }
 
 export default function SupplierExchange({
@@ -143,15 +155,38 @@ function SupplierEditor({
   loading: boolean;
   onChange: () => void;
 }) {
-  const blank = { name: '', category: '', sku: '', unit: 'each', currency: 'USD', list_price: '', lead_time_weeks: '', source_url: '', description: '' };
+  const blank = { name: '', category: '', sku: '', unit: 'each', currency: 'USD', list_price: '', lead_time_weeks: '', source_url: '', description: '', hs_code: '' };
   const [form, setForm] = useState({ ...blank });
   const [saving, setSaving] = useState(false);
   const [importUrl, setImportUrl] = useState('');
   const [importing, setImporting] = useState(false);
+  const [datasheet, setDatasheet] = useState<File | null>(null);
+
+  // Auto-suggest an HS (customs) code from the item name/category.
+  const onNameOrCat = (patch: Partial<typeof form>) => {
+    setForm((f) => {
+      const next = { ...f, ...patch };
+      if (!next.hs_code) {
+        const hit = lookupHsCode(`${next.name} ${next.category}`);
+        if (hit) next.hs_code = hit.hsCode;
+      }
+      return next;
+    });
+  };
 
   const addItem = async () => {
     if (!form.name.trim()) { toast.error('Give the item a name'); return; }
     setSaving(true);
+    let datasheet_path: string | null = null;
+    let datasheet_name: string | null = null;
+    if (datasheet) {
+      const safe = datasheet.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const path = `${userId}/${crypto.randomUUID()}-${safe}`;
+      const { error: upErr } = await supabase.storage.from('datasheets').upload(path, datasheet);
+      if (upErr) { setSaving(false); toast.error(`Datasheet upload failed: ${upErr.message}`); return; }
+      datasheet_path = path;
+      datasheet_name = datasheet.name;
+    }
     const { error } = await supabase.from('dc_equipment_items').insert({
       provider_id: supplier.id,
       created_by: userId,
@@ -164,13 +199,18 @@ function SupplierEditor({
       lead_time_weeks: form.lead_time_weeks ? parseInt(form.lead_time_weeks) : null,
       source_url: form.source_url || null,
       description: form.description || null,
+      hs_code: form.hs_code || null,
+      datasheet_path,
+      datasheet_name,
     });
     setSaving(false);
     if (error) { toast.error(error.message); return; }
     setForm({ ...blank });
+    setDatasheet(null);
     toast.success('Item added to your price list');
     onChange();
   };
+
 
   const removeItem = async (id: string) => {
     const { error } = await supabase.from('dc_equipment_items').delete().eq('id', id);
@@ -300,11 +340,11 @@ function SupplierEditor({
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div className="space-y-1">
               <Label className="font-mono text-xs text-muted-foreground">Item name *</Label>
-              <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="font-mono text-xs h-9" />
+              <Input value={form.name} onChange={(e) => onNameOrCat({ name: e.target.value })} className="font-mono text-xs h-9" />
             </div>
             <div className="space-y-1">
               <Label className="font-mono text-xs text-muted-foreground">Category</Label>
-              <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
+              <Select value={form.category} onValueChange={(v) => onNameOrCat({ category: v })}>
                 <SelectTrigger className="font-mono text-xs h-9"><SelectValue placeholder="Select" /></SelectTrigger>
                 <SelectContent>{EQUIPMENT_CATEGORIES.map((c) => <SelectItem key={c} value={c} className="text-xs">{c}</SelectItem>)}</SelectContent>
               </Select>
@@ -335,9 +375,20 @@ function SupplierEditor({
               <Label className="font-mono text-xs text-muted-foreground">Lead time (weeks)</Label>
               <Input type="number" value={form.lead_time_weeks} onChange={(e) => setForm({ ...form, lead_time_weeks: e.target.value })} className="font-mono text-xs h-9" />
             </div>
+            <div className="space-y-1">
+              <Label className="font-mono text-xs text-muted-foreground">HS code (auto)</Label>
+              <Input value={form.hs_code} onChange={(e) => setForm({ ...form, hs_code: e.target.value })} placeholder="e.g. 8504.40" className="font-mono text-xs h-9" />
+            </div>
             <div className="space-y-1 lg:col-span-2">
               <Label className="font-mono text-xs text-muted-foreground">Source URL (optional)</Label>
               <Input value={form.source_url} onChange={(e) => setForm({ ...form, source_url: e.target.value })} className="font-mono text-xs h-9" />
+            </div>
+            <div className="space-y-1 lg:col-span-3">
+              <Label className="font-mono text-xs text-muted-foreground flex items-center gap-1"><FileText className="w-3 h-3" /> Datasheet (PDF/doc — visible to turnkey builders only)</Label>
+              <Input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg"
+                onChange={(e) => setDatasheet(e.target.files?.[0] ?? null)}
+                className="font-mono text-xs h-9 file:text-xs file:mr-2" />
+              {datasheet && <p className="text-[10px] text-muted-foreground font-mono">Attached: {datasheet.name}</p>}
             </div>
             <div className="space-y-1 lg:col-span-3">
               <Label className="font-mono text-xs text-muted-foreground">Notes</Label>
@@ -369,6 +420,12 @@ function SupplierEditor({
                       <span className="font-mono text-xs font-semibold text-foreground truncate">{it.name}</span>
                       {it.category && <Badge variant="outline" className="text-[9px] font-mono">{it.category}</Badge>}
                       {it.sku && <span className="text-[10px] text-muted-foreground font-mono">#{it.sku}</span>}
+                      {it.hs_code && <Badge variant="secondary" className="text-[9px] font-mono">HS {it.hs_code}</Badge>}
+                      {it.datasheet_path && (
+                        <button onClick={() => openDatasheet(it.datasheet_path)} className="inline-flex items-center gap-1 text-[10px] font-mono text-primary hover:underline">
+                          <FileText className="w-3 h-3" /> datasheet
+                        </button>
+                      )}
                     </div>
                     {it.description && <p className="text-[11px] text-muted-foreground truncate mt-0.5">{it.description}</p>}
                   </div>
@@ -558,6 +615,12 @@ function BuyerView({
                             <span className="font-mono text-xs font-semibold text-foreground truncate">{it.name}</span>
                             {it.category && <Badge variant="outline" className="text-[9px] font-mono">{it.category}</Badge>}
                             {it.sku && <span className="text-[10px] text-muted-foreground font-mono">#{it.sku}</span>}
+                            {it.hs_code && <Badge variant="secondary" className="text-[9px] font-mono">HS {it.hs_code}</Badge>}
+                            {it.datasheet_path && (
+                              <button onClick={() => openDatasheet(it.datasheet_path)} className="inline-flex items-center gap-1 text-[10px] font-mono text-primary hover:underline">
+                                <Download className="w-3 h-3" /> {it.datasheet_name || 'datasheet'}
+                              </button>
+                            )}
                           </div>
                           {it.description && <p className="text-[11px] text-muted-foreground truncate mt-0.5">{it.description}</p>}
                         </div>
