@@ -1884,7 +1884,34 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                   <Input value={form.country} onChange={(e) => set('country', e.target.value)} />
                 </div>
               </div>
-              {type !== 'operator' && (
+              {type === 'shipping' && (
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Years of experience</Label>
+                    <Input type="number" value={form.years_experience} onChange={(e) => set('years_experience', e.target.value)} placeholder="e.g. 12" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Type of freight you handle *</Label>
+                    <div className="flex flex-wrap gap-2">
+                      {FREIGHT_TYPES.map((ft) => {
+                        const active = freightTypes.includes(ft);
+                        return (
+                          <button
+                            key={ft}
+                            type="button"
+                            onClick={() => setFreightTypes((prev) => prev.includes(ft) ? prev.filter((x) => x !== ft) : [...prev, ft])}
+                            className={`text-xs font-mono rounded-full border px-3 py-1.5 transition-colors ${active ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:border-primary/40'}`}
+                          >
+                            {ft}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p className="text-[10px] text-muted-foreground">Only your contact details, years of experience and freight modes are listed — nothing else is required.</p>
+                  </div>
+                </div>
+              )}
+              {type !== 'operator' && type !== 'shipping' && (
                 <div className="grid grid-cols-3 gap-3">
                   <div className="space-y-2">
                     <Label className="text-xs font-mono">Years exp.</Label>
