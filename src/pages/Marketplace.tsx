@@ -1140,7 +1140,7 @@ export default function Marketplace() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="font-mono font-semibold text-foreground">{p.company_name}</h3>
                         <Badge variant="outline" className="text-[9px] font-mono">
-                          {p.provider_type === 'turnkey' ? 'Turnkey builder' : p.provider_type === 'operator' ? 'Operator' : 'Specialist'}
+                          {p.provider_type === 'turnkey' ? 'Turnkey builder' : p.provider_type === 'operator' ? 'Operator' : p.provider_type === 'shipping' ? 'Shipping / logistics' : 'Specialist'}
                         </Badge>
                         <Badge variant="outline" className="text-[9px] font-mono text-muted-foreground">{p.continent}{p.country ? ` · ${p.country}` : ''}</Badge>
                       </div>
@@ -1224,7 +1224,7 @@ export default function Marketplace() {
                           <div className="flex items-center gap-2 flex-wrap mt-1">
                             <h3 className="font-mono font-semibold text-foreground">{p.company_name}</h3>
                             <Badge variant="outline" className="text-[9px] font-mono">
-                              {p.provider_type === 'turnkey' ? 'Turnkey builder' : p.provider_type === 'operator' ? 'Operator' : 'Specialist'}
+                              {p.provider_type === 'turnkey' ? 'Turnkey builder' : p.provider_type === 'operator' ? 'Operator' : p.provider_type === 'shipping' ? 'Shipping / logistics' : 'Specialist'}
                             </Badge>
                             <Badge variant="outline" className="text-[9px] font-mono text-muted-foreground">{p.continent}{p.country ? ` · ${p.country}` : ''}</Badge>
                           </div>
@@ -1487,7 +1487,7 @@ export default function Marketplace() {
                           <h3 className="font-mono font-semibold text-foreground">{p.company_name}</h3>
                           {p.is_leader && <Badge variant="outline" className="text-[9px] font-mono border-amber-500/40 text-amber-400"><Trophy className="w-2.5 h-2.5 mr-1" />Leader</Badge>}
                           <Badge variant="outline" className="text-[9px] font-mono">
-                            {p.provider_type === 'turnkey' ? 'Turnkey builder' : p.provider_type === 'operator' ? 'Operator' : 'Specialist'}
+                            {p.provider_type === 'turnkey' ? 'Turnkey builder' : p.provider_type === 'operator' ? 'Operator' : p.provider_type === 'shipping' ? 'Shipping / logistics' : 'Specialist'}
                           </Badge>
                           {p.provider_type === 'specialist' && p.specialist_category && (
                             <Badge variant="outline" className="text-[9px] font-mono text-primary border-primary/40">{p.specialist_category}</Badge>
