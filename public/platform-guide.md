@@ -6,7 +6,7 @@
 
 ## 1. What CARROTT Is (the 30-second pitch)
 
-CARROTT is two things in one platform:
+CARROTT stands for **Capability Intelligence that Assures Readiness, Ranks Opportunities and Routes Trusted Trade** — Critical Infrastructure Intelligence for data centers. It is two things in one platform:
 
 1. **A data center audit platform** — auditors inspect facilities against the Uptime Institute Tier Standards (Tier I–IV) and TIA-942 (Rated 1–4), capture field evidence (photos, video, GPS), and generate professional compliance reports.
 2. **A Data Center Capability Exchange & Intelligence Hub (the Marketplace / IDCMP)** — owners and developers who want to build or expand data centers find the builders, specialists and operators who can deliver, plan capacity and cost, assess sites, assemble full project teams, and access global supply/risk intelligence — across every continent.
