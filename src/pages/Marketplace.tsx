@@ -16,7 +16,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
-import { ArrowLeft, Globe2, Calculator, Building2, Trophy, Loader2, Plus, ExternalLink, Sparkles, MapPin, Snowflake, AlertTriangle, CheckCircle2, Layers, Lock, Trash2, Upload, Download, FileText, Eye, ShieldCheck, Users, Sprout, HeartHandshake, Megaphone, ClipboardCheck, BrainCircuit, UserRound, GraduationCap, MessageSquareQuote, Star, BarChart3, Package, Ship } from 'lucide-react';
+import { ArrowLeft, Globe2, Calculator, Building2, Trophy, Loader2, Plus, ExternalLink, Sparkles, MapPin, Snowflake, AlertTriangle, CheckCircle2, Layers, Lock, Trash2, Upload, Download, FileText, Eye, ShieldCheck, Users, Sprout, HeartHandshake, Megaphone, ClipboardCheck, BrainCircuit, UserRound, GraduationCap, MessageSquareQuote, Star, BarChart3, Package, Ship, X } from 'lucide-react';
 import {
   COOLING_OPTIONS, BUILD_OPTIONS, READINESS_ITEMS,
   estimateCost, computeReadiness, formatUsd, coolingAdvice,
@@ -130,6 +130,7 @@ interface Provider {
   total_project_value: number;
   capabilities: string[];
   freight_types?: string[] | null;
+  logo_url?: string | null;
   description: string | null;
   website: string | null;
   address: string | null;
@@ -1137,6 +1138,11 @@ export default function Marketplace() {
                       <span className={`text-2xl font-mono font-bold ${match.score >= 70 ? 'text-emerald-400' : match.score >= 45 ? 'text-amber-400' : 'text-muted-foreground'}`}>{match.score}</span>
                       <span className="text-[8px] font-mono text-muted-foreground">/ 100</span>
                     </div>
+                    {p.logo_url && (
+                      <div className="w-10 h-10 shrink-0 rounded-md border border-border bg-background flex items-center justify-center overflow-hidden">
+                        <img src={p.logo_url} alt={`${p.company_name} logo`} className="w-full h-full object-contain" loading="lazy" />
+                      </div>
+                    )}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="font-mono font-semibold text-foreground">{p.company_name}</h3>
@@ -1223,6 +1229,9 @@ export default function Marketplace() {
                       {p ? (
                         <>
                           <div className="flex items-center gap-2 flex-wrap mt-1">
+                            {p.logo_url && (
+                              <img src={p.logo_url} alt={`${p.company_name} logo`} className="w-6 h-6 rounded border border-border object-contain bg-background" loading="lazy" />
+                            )}
                             <h3 className="font-mono font-semibold text-foreground">{p.company_name}</h3>
                             <Badge variant="outline" className="text-[9px] font-mono">
                               {p.provider_type === 'turnkey' ? 'Turnkey builder' : p.provider_type === 'operator' ? 'Operator' : p.provider_type === 'shipping' ? 'Shipping / logistics' : 'Specialist'}
@@ -1484,6 +1493,11 @@ export default function Marketplace() {
                         <span className="text-[9px] font-mono text-muted-foreground uppercase">Rank</span>
                         <span className="text-lg font-mono font-bold text-primary">#{i + 1}</span>
                       </div>
+                      {p.logo_url && (
+                        <div className="w-12 h-12 shrink-0 rounded-md border border-border bg-background flex items-center justify-center overflow-hidden">
+                          <img src={p.logo_url} alt={`${p.company_name} logo`} className="w-full h-full object-contain" loading="lazy" />
+                        </div>
+                      )}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <h3 className="font-mono font-semibold text-foreground">{p.company_name}</h3>
@@ -1688,6 +1702,8 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
   });
   const [caps, setCaps] = useState<string[]>([]);
   const [freightTypes, setFreightTypes] = useState<string[]>([]);
+  const [logoUrl, setLogoUrl] = useState('');
+  const [logoUploading, setLogoUploading] = useState(false);
   const [capSearch, setCapSearch] = useState('');
   // Part 1 — capability passport multi-selects
   const [capabilityTags, setCapabilityTags] = useState<string[]>([]);
@@ -1724,6 +1740,22 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
   const toggleCap = (c: string) => setCaps((prev) => prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]);
   const toggleIn = (setter: Dispatch<SetStateAction<string[]>>, v: string) =>
     setter((prev) => prev.includes(v) ? prev.filter((x) => x !== v) : [...prev, v]);
+
+  const uploadLogo = async (file: File) => {
+    if (!userId) { toast.error('Please sign in first'); return; }
+    if (!file.type.startsWith('image/')) { toast.error('Please choose an image file'); return; }
+    if (file.size > 2 * 1024 * 1024) { toast.error('Logo must be under 2MB'); return; }
+    setLogoUploading(true);
+    const ext = file.name.split('.').pop() || 'png';
+    const path = `${userId}/${Date.now()}.${ext}`;
+    const { error } = await supabase.storage.from('logos').upload(path, file, { upsert: true });
+    if (error) { setLogoUploading(false); toast.error('Could not upload logo'); return; }
+    const { data } = supabase.storage.from('logos').getPublicUrl(path);
+    setLogoUrl(data.publicUrl);
+    setLogoUploading(false);
+    toast.success('Logo uploaded');
+  };
+
 
   const submit = async () => {
     if (!userId) { toast.error('Please sign in first'); return; }
@@ -1767,6 +1799,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
       specialist_category: type === 'specialist' ? (caps[0] ?? null) : null,
       capabilities: caps,
       freight_types: type === 'shipping' ? freightTypes : [],
+      logo_url: logoUrl.trim() || null,
       description: form.description.trim() || null,
       website: form.website.trim() || null,
       address: form.address.trim() || null,
@@ -1813,6 +1846,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
     setForm({ company_name: '', continent: '', country: '', years_experience: '', project_count: '', total_project_value: '', description: '', website: '', address: '', phone: '', email: '', specialist_category: '', operational_capacity_mw: '', planned_capacity_mw: '', established_year: '', company_size: '', ownership_type: '', contact_person: '', maturity_level: '', reach: '', availability: '' });
     setCaps([]);
     setFreightTypes([]);
+    setLogoUrl('');
     setCapSearch('');
     setTierDesignerRows([{ name: '', credential: '' }]); setTurnkeyBuildCount(''); setTurnkeyEvidence(''); setTurnkeyQuals([]); setReferenceContacts([{ name: '', phone: '', email: '', link: '' }]); setEvidenceLinks([{ label: '', url: '' }]); setContractedBy(''); setContractedProjectCount('');
     setCapabilityTags([]); setRegionsServed([]); setDcExperience([]); setSectorsServed([]);
@@ -1872,6 +1906,43 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                 <Label className="text-xs font-mono">Company name *</Label>
                 <Input value={form.company_name} onChange={(e) => set('company_name', e.target.value)} />
               </div>
+
+              <div className="space-y-2">
+                <Label className="text-xs font-mono">Company logo</Label>
+                <div className="flex items-center gap-3">
+                  <div className="w-14 h-14 shrink-0 rounded-md border border-border bg-muted/40 flex items-center justify-center overflow-hidden">
+                    {logoUrl ? (
+                      <img src={logoUrl} alt="Company logo preview" className="w-full h-full object-contain" />
+                    ) : (
+                      <Building2 className="w-5 h-5 text-muted-foreground" />
+                    )}
+                  </div>
+                  <div className="flex-1 space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Input
+                        type="file"
+                        accept="image/*"
+                        className="text-xs file:text-xs file:font-mono"
+                        disabled={logoUploading}
+                        onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadLogo(f); }}
+                      />
+                      {logoUploading && <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" />}
+                      {logoUrl && !logoUploading && (
+                        <Button type="button" size="icon" variant="ghost" className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive" onClick={() => setLogoUrl('')}>
+                          <X className="w-3.5 h-3.5" />
+                        </Button>
+                      )}
+                    </div>
+                    <Input
+                      value={logoUrl}
+                      onChange={(e) => setLogoUrl(e.target.value)}
+                      placeholder="…or paste a logo image URL"
+                      className="text-xs"
+                    />
+                  </div>
+                </div>
+              </div>
+
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
                   <Label className="text-xs font-mono">Continent *</Label>
