@@ -48,10 +48,10 @@ const About = () => {
     <div className="min-h-screen bg-background text-foreground">
       <Helmet>
         <title>About CARROTT — Critical Infrastructure Intelligence for Data Centers</title>
-        <meta name="description" content="CARROTT is Capability Intelligence that Assures Readiness, Ranks Opportunities and Routes Trusted Trade for data centers — audit against Uptime Tier and TIA-942, plus matching to builders, specialists and operators worldwide." />
+        <meta name="description" content="CARROTT is Critical Infrastructure Intelligence for data centers — plan builds and estimate cost, assess readiness against TIA-942 and Uptime Tier standards, and connect with ranked builders, specialists and operators worldwide." />
         <link rel="canonical" href="https://ahware.io/about" />
         <meta property="og:title" content="About CARROTT — Critical Infrastructure Intelligence for Data Centers" />
-        <meta property="og:description" content="Capability Intelligence that Assures Readiness, Ranks Opportunities and Routes Trusted Trade for data centers." />
+        <meta property="og:description" content="Plan, benchmark and connect the people who build the world's data centers — Capability Intelligence that Assures Readiness, Ranks Opportunities and Routes Trusted Trade." />
         <meta property="og:url" content="https://ahware.io/about" />
       </Helmet>
       {/* Nav */}
