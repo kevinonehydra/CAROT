@@ -1728,6 +1728,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
     if (!userId) { toast.error('Please sign in first'); return; }
     if (!form.company_name.trim() || !form.continent) { toast.error('Company name and continent are required'); return; }
     if (type === 'specialist' && caps.length === 0) { toast.error('Pick at least one specialist discipline'); return; }
+    if (type === 'shipping' && freightTypes.length === 0) { toast.error('Pick at least one freight type (road / air / sea / rail)'); return; }
     const evidenceList = turnkeyEvidence.split('\n').map((l) => l.trim()).filter(Boolean);
     const contractedList = contractedBy.split('\n').map((l) => l.trim()).filter(Boolean);
     const cleanTierDesigners = tierDesignerRows
