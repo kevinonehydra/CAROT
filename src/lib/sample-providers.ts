@@ -2,9 +2,9 @@
  * SAMPLE (illustrative) provider data — client-side only.
  *
  * This data NEVER touches the database. It exists solely to power the
- * "Sample Data (Demo)" tab, which shows how the CARROTT capability network
+ * "Sample Data (Demo)" tab, which shows how the CAROT capability network
  * looks once the platform has traction. No company listed here is a live,
- * verified CARROTT member — these are illustrative examples only.
+ * verified CAROT member — these are illustrative examples only.
  */
 
 export interface SampleProvider {

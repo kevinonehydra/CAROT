@@ -1,12 +1,12 @@
-# CARROTT — Complete Platform Guide & Narration Source
+# CAROT — Complete Platform Guide & Narration Source
 
-> Purpose of this document: a single, self-contained, plain-language description of everything the CARROTT platform does, tab by tab, written so that ChatGPT (or any AI tool) can read it and generate a narrative teaching video script, voiceover, tutorial, or walkthrough. It explains WHAT each area is, WHY it exists, WHO uses it, and HOW to use it step by step.
+> Purpose of this document: a single, self-contained, plain-language description of everything the CAROT platform does, tab by tab, written so that ChatGPT (or any AI tool) can read it and generate a narrative teaching video script, voiceover, tutorial, or walkthrough. It explains WHAT each area is, WHY it exists, WHO uses it, and HOW to use it step by step.
 
 ---
 
-## 1. What CARROTT Is (the 30-second pitch)
+## 1. What CAROT Is (the 30-second pitch)
 
-CARROTT stands for **Capability Intelligence that Assures Readiness, Ranks Opportunities and Routes Trusted Trade** — Critical Infrastructure Intelligence for data centers. It is two things in one platform:
+CAROT stands for **Capability Intelligence that Assures Readiness, Ranks Opportunities and Routes Trusted Trade** — Critical Infrastructure Intelligence for data centers. It is two things in one platform:
 
 1. **A readiness & assessment engine** — teams benchmark facilities and designs against the Uptime Institute Tier Standards (Tier I–IV) and TIA-942 (Rated 1–4), capture field evidence (photos, video, GPS), and generate professional standards-mapped reports.
 2. **A Data Center Capability Exchange & Intelligence Hub (the Marketplace / IDCMP)** — owners and developers who want to build or expand data centers find the builders, specialists and operators who can deliver, plan capacity and cost, assess sites, assemble full project teams, and access global supply/risk intelligence — across every continent.
@@ -68,7 +68,7 @@ The tabs follow the real-world data-center journey: understand → plan → sour
 
 ### 2 · SOURCE & BUILD
 
-**CARROTT Match**
+**CAROT Match**
 - What it is: matches a project (capacity, tier, region, disciplines) to the providers who can actually deliver it.
 - How to use: define your project parameters and review ranked matches.
 
@@ -119,7 +119,7 @@ The tabs follow the real-world data-center journey: understand → plan → sour
 **Specialist Talent**
 - What it is: a talent marketplace for individual specialists/skills.
 
-**Academy (CARROTT Academy)**
+**Academy (CAROT Academy)**
 - What it is: an institutional training & certification directory. Institutions and OEMs list programs (free or paid).
 - How to use: browse/search programs; institutions self-list their offerings.
 
@@ -142,7 +142,7 @@ The tabs follow the real-world data-center journey: understand → plan → sour
 
 ## 5. Suggested Narration Flow (for the teaching video)
 
-1. **Open on the problem:** building a data center costs hundreds of millions — and the knowledge is fragmented. CARROTT puts auditing, planning, sourcing and intelligence in one command center.
+1. **Open on the problem:** building a data center costs hundreds of millions — and the knowledge is fragmented. CAROT puts auditing, planning, sourcing and intelligence in one command center.
 2. **Sign in → Portal:** show the three portals.
 3. **Start at Insights:** "Here's the whole platform at a glance."
 4. **Walk the journey left-to-right down the sidebar:** Plan & Design → Source & Build → Verify & Trust → Intelligence → Grow & Learn → List Your Company.
@@ -160,7 +160,7 @@ The tabs follow the real-world data-center journey: understand → plan → sour
 | 1 | Site Selection | AI site suitability + risks (TIA-942-B) |
 | 2 | Plan & Cost | CAPEX + readiness estimator |
 | 3 | Expansion Specs | Operators post specs; specialists respond (gated downloads) |
-| 4 | CARROTT Match | Match project to capable providers |
+| 4 | CAROT Match | Match project to capable providers |
 | 5 | Build Team | Assemble a full multi-discipline team |
 | 6 | Find Partners | 3D globe of #1 providers per region |
 | 7 | Opportunities | Project/tender board |

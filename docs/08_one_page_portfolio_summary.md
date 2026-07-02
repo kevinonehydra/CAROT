@@ -1,8 +1,8 @@
-# CARROTT — One-Page Portfolio Summary
+# CAROT — One-Page Portfolio Summary
 
 ## Project
 
-CARROTT is an AI-assisted audit-readiness platform for data center certification preparation, evidence organisation, and technical compliance workflows.
+CAROT is an AI-assisted audit-readiness platform for data center certification preparation, evidence organisation, and technical compliance workflows.
 
 ## Problem
 
@@ -12,7 +12,7 @@ This creates delays, inconsistent evidence quality, weak readiness visibility, a
 
 ## Solution
 
-CARROTT is designed to provide a structured audit-readiness workspace where teams can organise evidence, manage organisation-level access, track readiness, and prepare compliance-aligned outputs before formal certification or audit review.
+CAROT is designed to provide a structured audit-readiness workspace where teams can organise evidence, manage organisation-level access, track readiness, and prepare compliance-aligned outputs before formal certification or audit review.
 
 ## Current Build
 
@@ -43,7 +43,7 @@ Data centers are critical infrastructure. As digital infrastructure grows across
 
 ## Why This Supports My MBA Goal
 
-CARROTT has moved me beyond technical engineering into product design, security thinking, workflow modelling, commercial validation, and enterprise software strategy. An MBA would help me develop the business capabilities needed to scale this type of product: enterprise sales, pricing, partnerships, venture financing, product strategy, and organisational leadership.
+CAROT has moved me beyond technical engineering into product design, security thinking, workflow modelling, commercial validation, and enterprise software strategy. An MBA would help me develop the business capabilities needed to scale this type of product: enterprise sales, pricing, partnerships, venture financing, product strategy, and organisational leadership.
 
 ## Long-Term Vision
 

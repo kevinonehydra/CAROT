@@ -1,4 +1,4 @@
-# CARROTT Roadmap
+# CAROT Roadmap
 
 ## Phase 1 — Foundation
 

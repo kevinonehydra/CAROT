@@ -108,7 +108,7 @@ const Auth = () => {
           <div className="w-8 h-8 bg-primary rounded-md flex items-center justify-center">
             <div className="w-3.5 h-3.5 border-2 border-primary-foreground rounded-sm rotate-45" />
           </div>
-          <span className="text-xl font-mono font-extrabold tracking-tight text-white uppercase">CARROTT</span>
+          <span className="text-xl font-mono font-extrabold tracking-tight text-white uppercase">CAROT</span>
         </motion.div>
 
         {/* Hero message */}
@@ -176,7 +176,7 @@ const Auth = () => {
           <div className="mb-10 flex items-center justify-between lg:hidden">
             <div className="flex items-center gap-2">
               <div className="h-7 w-7 rounded-md bg-primary" />
-              <span className="font-mono text-lg font-bold tracking-tight text-white uppercase">CARROTT</span>
+              <span className="font-mono text-lg font-bold tracking-tight text-white uppercase">CAROT</span>
             </div>
             <button onClick={() => navigate('/about')} className="font-mono text-[11px] text-slate-400 hover:text-primary transition-colors">
               About

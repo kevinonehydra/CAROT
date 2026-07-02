@@ -36,7 +36,7 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
 }
 
 // Configuration
-const SITE_NAME = "CARROTT"
+const SITE_NAME = "CAROT"
 const SENDER_DOMAIN = "notify.one-hydra.com"
 const ROOT_DOMAIN = "one-hydra.com"
 const FROM_DOMAIN = "one-hydra.com" // Domain shown in From address (may be root or sender subdomain)

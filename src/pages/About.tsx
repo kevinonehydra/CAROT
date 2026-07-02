@@ -47,10 +47,10 @@ const About = () => {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Helmet>
-        <title>About CARROTT — Critical Infrastructure Intelligence for Data Centers</title>
-        <meta name="description" content="CARROTT is Critical Infrastructure Intelligence for data centers — plan builds and estimate cost, assess readiness against TIA-942 and Uptime Tier standards, and connect with ranked builders, specialists and operators worldwide." />
+        <title>About CAROT — Critical Infrastructure Intelligence for Data Centers</title>
+        <meta name="description" content="CAROT is Critical Infrastructure Intelligence for data centers — plan builds and estimate cost, assess readiness against TIA-942 and Uptime Tier standards, and connect with ranked builders, specialists and operators worldwide." />
         <link rel="canonical" href="https://ahware.io/about" />
-        <meta property="og:title" content="About CARROTT — Critical Infrastructure Intelligence for Data Centers" />
+        <meta property="og:title" content="About CAROT — Critical Infrastructure Intelligence for Data Centers" />
         <meta property="og:description" content="Plan, benchmark and connect the people who build the world's data centers — Capability Intelligence that Assures Readiness, Ranks Opportunities and Routes Trusted Trade." />
         <meta property="og:url" content="https://ahware.io/about" />
       </Helmet>
@@ -58,7 +58,7 @@ const About = () => {
       <header className="border-b border-border/50 bg-background/80 backdrop-blur-xl sticky top-0 z-50">
         <div className="container flex items-center justify-between h-14">
           <button onClick={() => navigate('/')} className="flex items-center gap-2">
-            <span className="text-xs font-mono font-semibold tracking-wider text-foreground">CARROTT</span>
+            <span className="text-xs font-mono font-semibold tracking-wider text-foreground">CAROT</span>
             <span className="text-[9px] font-mono text-muted-foreground tracking-[0.15em] uppercase hidden sm:inline">
               Infrastructure Intelligence
             </span>
@@ -93,7 +93,7 @@ const About = () => {
               <span className="text-gradient-primary">Data Centers.</span>
             </h1>
             <p className="text-base md:text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto">
-              CARROTT is the intelligence layer for data center infrastructure — model your
+              CAROT is the intelligence layer for data center infrastructure — model your
               build cost and readiness, benchmark against TIA-942 and Uptime Tier standards,
               and connect with the ranked builders, specialists and operators who deliver.
             </p>
@@ -156,12 +156,12 @@ const About = () => {
       <section className="py-20 md:py-28 border-b border-border/30 bg-card/30">
         <div className="container max-w-4xl">
           <motion.div {...fadeUp} className="mb-12">
-            <SectionLabel>What CARROTT Does</SectionLabel>
+            <SectionLabel>What CAROT Does</SectionLabel>
             <SectionHeading>
               One Platform — Plan, Assess, Connect and Decide
             </SectionHeading>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-              CARROTT brings capability intelligence, readiness assessment and a global
+              CAROT brings capability intelligence, readiness assessment and a global
               capability exchange into a single command center for data center infrastructure.
             </p>
           </motion.div>
@@ -196,7 +196,7 @@ const About = () => {
               Built for Everyone Who Plans, Builds and Powers Data Centers
             </SectionHeading>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-              CARROTT serves the whole value chain — from the person sketching their first facility
+              CAROT serves the whole value chain — from the person sketching their first facility
               on a napkin, to established operators expanding capacity, to the specialists who supply
               and install the components inside. Here is exactly what the tool does for each of them.
             </p>
@@ -213,7 +213,7 @@ const About = () => {
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 If you are thinking about building but don't yet know what it costs or where to start,
-                CARROTT turns a rough idea into a costed, benchmarked plan in minutes. Enter your
+                CAROT turns a rough idea into a costed, benchmarked plan in minutes. Enter your
                 target IT load and the AI Site Advisor estimates rack counts, CAPEX ranges and a
                 readiness score against real <span className="text-foreground">$10M–$15M per MW</span> benchmarks —
                 so you walk into any boardroom or lender meeting with numbers you can defend.
@@ -241,7 +241,7 @@ const About = () => {
                   chilled water, direct-to-chip and immersion cost far more up front but slash PUE and OPEX
                   for dense AI/HPC loads. <span className="text-foreground">Smart, instrumented equipment</span>
                   {' '}(intelligent PDUs, BMS-integrated CRAHs, sensor-rich switchgear) costs more than standard
-                  analog gear, but pays back through efficiency, uptime and lower operating risk. CARROTT models
+                  analog gear, but pays back through efficiency, uptime and lower operating risk. CAROT models
                   these trade-offs so you see how each decision reshapes the total — before you commit.
                 </p>
               </div>
@@ -305,7 +305,7 @@ const About = () => {
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 Whether you supply cooling, power distribution, busbar, fire suppression, structured cabling,
-                fibre or any of the dozens of components inside a data center, listing on CARROTT as a
+                fibre or any of the dozens of components inside a data center, listing on CAROT as a
                 <strong> specialist supplier</strong> puts you in front of every builder and owner planning a project near you.
               </p>
               <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 space-y-2">
@@ -371,7 +371,7 @@ const About = () => {
               <h2 className="text-2xl md:text-3xl font-mono font-bold text-foreground tracking-tight">Shipping & logistics exchange</h2>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
-              Getting equipment to site is often the hardest part of a build. CARROTT gives freight and logistics
+              Getting equipment to site is often the hardest part of a build. CAROT gives freight and logistics
               agents their own universe inside the platform, and lets turnkey builders and specialist suppliers post
               exactly what they need to move — then either run a <strong>bid war</strong> or accept a <strong>listed
               price</strong>. Every shipment is placed on a chosen <strong>Incoterm (2020)</strong> so responsibility
@@ -391,7 +391,7 @@ const About = () => {
               <div className="space-y-3">
                 {[
                   { icon: Boxes, title: 'Live 3D container', desc: "Pick a 6 m or 12 m container and rotate it like the globe. In detailed mode it fills transparently as you enter real weights and dimensions, so you see the load before it ships." },
-                  { icon: Package, title: 'Automatic HS codes', desc: 'As you load equipment, CARROTT auto-pulls the Harmonised System customs code for each line — customs paperwork is pre-filled.' },
+                  { icon: Package, title: 'Automatic HS codes', desc: 'As you load equipment, CAROT auto-pulls the Harmonised System customs code for each line — customs paperwork is pre-filled.' },
                   { icon: Gavel, title: 'Bid war or listed price', desc: 'Let agents compete and pick the winning quote, or list a fixed target price agents can accept as-is.' },
                   { icon: Anchor, title: 'Incoterm-driven', desc: 'Ship on EXW, FOB, CIF, DAP, DDP and the full Incoterms 2020 set — every party knows who carries the risk.' },
                 ].map((x, i) => (
@@ -449,7 +449,7 @@ const About = () => {
               Better Decisions. Lower Risk. Faster Builds.
             </SectionHeading>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-              From first cost estimate to selecting a builder, CARROTT replaces guesswork with
+              From first cost estimate to selecting a builder, CAROT replaces guesswork with
               benchmarked intelligence — so every decision moves your project forward with confidence.
             </p>
           </motion.div>
@@ -498,7 +498,7 @@ const About = () => {
           </motion.div>
           <motion.div {...staggerContainer} className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
-              { step: '01', title: 'Plan & Cost', desc: 'Enter your IT load and targets. CARROTT estimates rack counts, CAPEX and readiness against real $/MW benchmarks.' },
+              { step: '01', title: 'Plan & Cost', desc: 'Enter your IT load and targets. CAROT estimates rack counts, CAPEX and readiness against real $/MW benchmarks.' },
               { step: '02', title: 'Assess Readiness', desc: 'Benchmark your facility or design against Uptime Tier Standards and TIA-942. Gaps and risks are flagged automatically.' },
               { step: '03', title: 'Explore the Exchange', desc: 'Browse a live 3D capability exchange of ranked builders, specialists and operators — filtered by capability and region.' },
               { step: '04', title: 'Route Trusted Trade', desc: 'Send invite-only RFPs, review trust tiers and verification, and connect with the partners best matched to your build.' },
@@ -562,7 +562,7 @@ const About = () => {
             </h2>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-xl mx-auto">
               Whether you're planning a new build, benchmarking an existing facility, or looking
-              for the right partners to deliver it — CARROTT gives you the intelligence to
+              for the right partners to deliver it — CAROT gives you the intelligence to
               decide, connect and build with confidence.
             </p>
             <div className="flex items-center justify-center gap-3 pt-4">

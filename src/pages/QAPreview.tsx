@@ -508,7 +508,7 @@ export default function QAPreview() {
       zip.file('qa_mock_data.json', mockDataJson());
       zip.file(
         'README.md',
-        '# CARROTT QA Review Package\n\nGenerated from /qa-preview (read-only, mock data).\n' +
+        '# CAROT QA Review Package\n\nGenerated from /qa-preview (read-only, mock data).\n' +
           'Contains NO secrets, keys, tokens, or real customer data.\n\n' +
           '- qa_screen_inventory.md — every screen, route, action, form, role, status\n' +
           '- qa_workflow_map.md — key end-to-end workflows\n' +
@@ -530,7 +530,7 @@ export default function QAPreview() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'carrott_qa_review_package.zip';
+      a.download = 'carot_qa_review_package.zip';
       a.click();
       URL.revokeObjectURL(url);
     } finally {
@@ -550,7 +550,7 @@ export default function QAPreview() {
         {/* QA navigation panel */}
         <aside className="w-60 shrink-0 border-r border-border bg-card/50 min-h-[calc(100vh-33px)] p-3">
           <div className="px-2 py-3 mb-2">
-            <p className="text-sm font-bold">CARROTT · QA Preview</p>
+            <p className="text-sm font-bold">CAROT · QA Preview</p>
             <p className="text-xs text-muted-foreground">{mock.qaUser.full_name}</p>
           </div>
 

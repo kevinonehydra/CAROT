@@ -233,7 +233,7 @@ export default function ReviewsCenter({
               <MessageSquareQuote className="w-5 h-5 text-primary" /> Reviews &amp; Reputation
             </CardTitle>
             <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
-              Proof-based reviews build trust on CARROTT. Rate providers you have actually engaged with,
+              Proof-based reviews build trust on CAROT. Rate providers you have actually engaged with,
               link the related opportunity as proof, and add evidence where possible.
             </p>
           </div>

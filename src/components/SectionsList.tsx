@@ -120,7 +120,7 @@ export function SectionsList({ sections, mediaFiles, onSelect, onCapture, onTogg
   return (
     <div className="space-y-4">
       <h3 className="text-xs font-semibold text-muted-foreground tracking-widest uppercase mb-3">
-        CARROTT Audit Sections
+        CAROT Audit Sections
       </h3>
 
       {categories.map((category) => {

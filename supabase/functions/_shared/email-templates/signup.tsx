@@ -35,7 +35,7 @@ export const SignupEmail = ({
     <Body style={main}>
       <Container style={container}>
         <Section style={brandRow}>
-          <Text style={brand}>CARROTT</Text>
+          <Text style={brand}>CAROT</Text>
           <Text style={brandTag}>Critical Infrastructure Intelligence for Data Centers</Text>
         </Section>
 

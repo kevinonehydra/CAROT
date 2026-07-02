@@ -98,7 +98,7 @@ export default function LearningPathways({ userId }: { userId?: string }) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <CardTitle className="flex items-center gap-2 text-xl">
-                <GraduationCap className="w-5 h-5 text-primary" /> CARROTT Academy — Learning & Certification Pathways
+                <GraduationCap className="w-5 h-5 text-primary" /> CAROT Academy — Learning & Certification Pathways
               </CardTitle>
               <p className="text-sm text-muted-foreground mt-1">
                 Structured, role-based routes that build the competence the sector is short of.
