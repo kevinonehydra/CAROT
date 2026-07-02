@@ -181,6 +181,15 @@ export const PROVIDER_TYPES = [
 
 export type ProviderType = (typeof PROVIDER_TYPES)[number]['value'];
 
+// Freight modes a shipping / logistics agent handles.
+export const FREIGHT_TYPES = [
+  'Road freight',
+  'Air freight',
+  'Sea freight',
+  'Rail freight',
+] as const;
+export type FreightType = (typeof FREIGHT_TYPES)[number];
+
 // Specialist disciplines double as the filterable categories (no grouping).
 export const SPECIALIST_CATEGORIES = SPECIALIST_CAPABILITIES;
 
