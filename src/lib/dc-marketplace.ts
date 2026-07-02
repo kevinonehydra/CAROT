@@ -174,7 +174,7 @@ export const OPERATOR_CAPABILITIES = [
 // Provider classes.
 export const PROVIDER_TYPES = [
   { value: 'turnkey', label: 'Turnkey data center builder' },
-  { value: 'specialist', label: 'Specialist provider' },
+  { value: 'specialist', label: 'Specialist supplier' },
   { value: 'operator', label: 'Data center operator' },
 ] as const;
 
