@@ -456,7 +456,7 @@ export const TIER_META: Record<TrustTier, { label: string; tone: string; blurb: 
 
 
 // ---------------------------------------------------------------------------
-// PART 3 — CARROTT MATCH (matchmaking engine)
+// PART 3 — CAROT MATCH (matchmaking engine)
 // ---------------------------------------------------------------------------
 // Maps a kW IT load to the capacity band a provider must be able to handle.
 export function loadToCapacityBand(totalKw: number): string | null {
@@ -728,7 +728,7 @@ export function buildInclusiveEconomy(providers: InclusiveProviderInput[]): Incl
 // ---------------------------------------------------------------------------
 // PART 6 — EVIDENCE-BASED VERIFICATION
 // ---------------------------------------------------------------------------
-// Trust on CARROTT is earned through proof, not stars. Each verification badge is
+// Trust on CAROT is earned through proof, not stars. Each verification badge is
 // tied to a concrete piece of evidence a provider can supply. This module maps
 // the evidence a provider declares to the badges they are eligible for, then
 // computes a verification tier + readiness so buyers see exactly how a
@@ -1149,7 +1149,7 @@ export function computeBuildIntelligence(providers: IntelProviderInput[]): Build
   };
 }
 
-// Interpretive intelligence dimensions — frameworks CARROTT applies to every
+// Interpretive intelligence dimensions — frameworks CAROT applies to every
 // project so owners see what drives risk even before data is captured. These
 // are static decision frameworks (not live counts), surfaced in the UI.
 export interface IntelDimension {
@@ -1535,7 +1535,7 @@ export function computeTalentScore(t: TalentScoreInput): number {
 
 
 // ---------------------------------------------------------------------------
-// PART 13 — LEARNING + CERTIFICATION PATHWAYS (CARROTT Academy)
+// PART 13 — LEARNING + CERTIFICATION PATHWAYS (CAROT Academy)
 // ---------------------------------------------------------------------------
 // Structured, role-based learning routes so emerging specialists can build the
 // competence the data-center sector is short of — not just connect those who

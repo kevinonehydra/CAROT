@@ -1,14 +1,14 @@
-# Fellowship Case Study: CARROTT
+# Fellowship Case Study: CAROT
 
 ## Summary
 
-CARROTT is an AI-assisted audit-readiness platform for data center certification preparation. It is being developed to help infrastructure teams organise technical evidence, detect documentation gaps, and prepare more effectively for compliance and certification reviews.
+CAROT is an AI-assisted audit-readiness platform for data center certification preparation. It is being developed to help infrastructure teams organise technical evidence, detect documentation gaps, and prepare more effectively for compliance and certification reviews.
 
 ## Why I Built It
 
 My background in data center design engineering exposed me to the operational cost of fragmented technical documentation and manual audit preparation. In mission-critical environments, weak evidence management can create delays, rework, and risk.
 
-I started CARROTT to explore how AI and structured workflow automation can support better decision-making in infrastructure compliance.
+I started CAROT to explore how AI and structured workflow automation can support better decision-making in infrastructure compliance.
 
 ## What I Built
 
@@ -26,7 +26,7 @@ The project helped me understand that technical products in infrastructure marke
 
 ## Why This Supports My MBA Goal
 
-CARROTT has shown me the gap between building a technical system and building a scalable company. I am pursuing an MBA to strengthen my ability to commercialise enterprise AI products, raise capital, build partnerships, price software for technical markets, and lead teams across product, engineering, and sales.
+CAROT has shown me the gap between building a technical system and building a scalable company. I am pursuing an MBA to strengthen my ability to commercialise enterprise AI products, raise capital, build partnerships, price software for technical markets, and lead teams across product, engineering, and sales.
 
 ## Long-Term Goal
 

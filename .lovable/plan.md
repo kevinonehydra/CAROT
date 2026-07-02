@@ -23,7 +23,7 @@ After this, all live tabs show authentic empty states, and the sidebar counter r
   - The existing `HubOverview` component (KPI strip, coverage globe, verification ring) fed the sample providers.
   - A read-only provider directory grid using the same card styling as Find Partners.
 - A prominent banner at the top of the tab:
-  > "Illustrative preview — this is how CARROTT looks with an active network. No live company here is real; this shows the product at scale."
+  > "Illustrative preview — this is how CAROT looks with an active network. No live company here is real; this shows the product at scale."
 - All actions in this tab are display-only (no register/contact writes).
 
 ## Step 3 — Remove lingering placeholder wording

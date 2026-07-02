@@ -1,5 +1,5 @@
 /**
- * Structured, human-readable map of the CARROTT app for QA review.
+ * Structured, human-readable map of the CAROT app for QA review.
  * Contains NO secrets, keys, tokens, or real customer data — descriptive only.
  * Used by both the QA Review Package export and the /qa-preview/app-map page.
  */

@@ -1,23 +1,23 @@
-# CARROTT
+# CAROT
 
-> CARROTT is Critical Infrastructure Intelligence for data centers — Capability Intelligence that Assures Readiness, Ranks Opportunities and Routes Trusted Trade. The name stands for Capability Intelligence that Assures Readiness, Ranks Opportunities and Routes Trusted Trade. It assesses facilities against Uptime Institute Tier Standards, TIA-942 and best practice, and connects owners with the builders, specialists and operators who can deliver their projects.
+> CAROT is Critical Infrastructure Intelligence for data centers — Capability Intelligence that Assures Readiness, Ranks Opportunities and Routes Trusted Trade. The name stands for Capability Intelligence that Assures Readiness, Ranks Opportunities and Routes Trusted Trade. It assesses facilities against Uptime Institute Tier Standards, TIA-942 and best practice, and connects owners with the builders, specialists and operators who can deliver their projects.
 
-CARROTT combines structured data center auditing with a capability marketplace and intelligence layer. Auditors run inspections, capture field evidence, generate compliance reports and advise on site suitability. Owners and developers find providers by real capability, match them to a project, assemble a full build team, and access site, build and market intelligence — across every continent.
+CAROT combines structured data center auditing with a capability marketplace and intelligence layer. Auditors run inspections, capture field evidence, generate compliance reports and advise on site suitability. Owners and developers find providers by real capability, match them to a project, assemble a full build team, and access site, build and market intelligence — across every continent.
 
-## What CARROTT does
+## What CAROT does
 
 - Data center audits against Uptime Tier Standards and TIA-942, with evidence capture and compliance reporting.
 - Capability Exchange: builders, specialists and operators mapped by what they do, where they work, the standards they know and the project sizes they handle.
-- CARROTT Match: match a project (capacity, tier, region, disciplines) to providers who can deliver it.
+- CAROT Match: match a project (capacity, tier, region, disciplines) to providers who can deliver it.
 - Build Team Assembly: generate a complete project team across every discipline, with options and gaps.
 - Inclusive Economy: surface capable emerging, local and SME specialists alongside established global partners.
 - Intelligence Layer: site, build, audit and market intelligence including supply risks and scarce-skill signals.
-- Verification, reviews, provider analytics and a training & certification directory (CARROTT Academy).
+- Verification, reviews, provider analytics and a training & certification directory (CAROT Academy).
 
 ## Pages
 
-- [Home](/): Overview of the CARROTT data center platform.
-- [About](/about): What CARROTT does and how the platform works.
+- [Home](/): Overview of the CAROT data center platform.
+- [About](/about): What CAROT does and how the platform works.
 - [Site Advisor](/site-advisor): Public TIA-942 site suitability assessment tool.
 
 ## Optional

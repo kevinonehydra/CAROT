@@ -17,7 +17,7 @@ const PortalSelect = () => {
         className="w-full max-w-2xl space-y-8"
       >
         <div className="text-center space-y-2">
-          <h1 className="font-mono text-2xl font-bold text-foreground">CARROTT — Critical Infrastructure Intelligence</h1>
+          <h1 className="font-mono text-2xl font-bold text-foreground">CAROT — Critical Infrastructure Intelligence</h1>
           <p className="text-sm text-muted-foreground font-mono">
             Welcome{profile?.full_name ? `, ${profile.full_name}` : ''}. Select your portal.
           </p>

@@ -57,7 +57,7 @@ const THESIS = [
   {
     icon: Layers,
     title: 'The connective layer',
-    body: 'CARROTT maps every builder, supplier and operator by real capability, region and standards — then matches them to projects and assembles complete build teams with gaps flagged.',
+    body: 'CAROT maps every builder, supplier and operator by real capability, region and standards — then matches them to projects and assembles complete build teams with gaps flagged.',
   },
   {
     icon: ShieldCheck,
@@ -96,10 +96,10 @@ const Investors = () => {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Helmet>
-        <title>Invest in CARROTT — The Capability Layer for Data Center Delivery</title>
-        <meta name="description" content="CARROTT is the trusted capability, verification and intelligence layer for the global data center buildout. See the market thesis, why now, current traction and the funding roadmap." />
+        <title>Invest in CAROT — The Capability Layer for Data Center Delivery</title>
+        <meta name="description" content="CAROT is the trusted capability, verification and intelligence layer for the global data center buildout. See the market thesis, why now, current traction and the funding roadmap." />
         <link rel="canonical" href="https://ahware.io/investors" />
-        <meta property="og:title" content="Invest in CARROTT — The Capability Layer for Data Center Delivery" />
+        <meta property="og:title" content="Invest in CAROT — The Capability Layer for Data Center Delivery" />
         <meta property="og:description" content="The trusted capability, verification and intelligence layer for the global data center buildout." />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://ahware.io/investors" />
@@ -110,7 +110,7 @@ const Investors = () => {
       <header className="border-b border-border/50 bg-background/80 backdrop-blur-xl sticky top-0 z-50">
         <div className="container flex items-center justify-between h-14">
           <button onClick={() => navigate('/')} className="flex items-center gap-2">
-            <span className="text-xs font-mono font-semibold tracking-wider text-foreground">CARROTT</span>
+            <span className="text-xs font-mono font-semibold tracking-wider text-foreground">CAROT</span>
             <span className="text-[9px] font-mono text-muted-foreground tracking-[0.15em] uppercase hidden sm:inline">
               Infrastructure Intelligence
             </span>
@@ -139,7 +139,7 @@ const Investors = () => {
               <span className="text-gradient-primary">global data center buildout</span>.
             </h1>
             <p className="text-sm md:text-base text-muted-foreground leading-relaxed max-w-2xl">
-              CARROTT maps who can deliver critical infrastructure, verifies that they can, matches
+              CAROT maps who can deliver critical infrastructure, verifies that they can, matches
               them to projects, and layers the intelligence to build it right — turning a fragmented,
               offline market into a trusted, structured network.
             </p>
@@ -213,7 +213,7 @@ const Investors = () => {
             <SectionLabel>Where We Are</SectionLabel>
             <SectionHeading>A real, working product — ready to scale</SectionHeading>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-              CARROTT is not a concept deck. The full workflow is built and functional on a secure,
+              CAROT is not a concept deck. The full workflow is built and functional on a secure,
               production-grade backend. What comes next is distribution and network liquidity.
             </p>
           </motion.div>
@@ -268,7 +268,7 @@ const Investors = () => {
             </h2>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-xl mx-auto">
               See the working product, review the thesis, and explore where network effects compound.
-              The best way to understand CARROTT is to use it.
+              The best way to understand CAROT is to use it.
             </p>
             <div className="flex items-center justify-center gap-3 pt-4">
               <Button onClick={() => navigate('/marketplace')} size="sm" className="gap-2 font-mono text-xs h-10 px-6">

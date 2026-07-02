@@ -1,6 +1,6 @@
-# CARROTT Documentation
+# CAROT Documentation
 
-This folder contains supporting documentation for the CARROTT audit-readiness platform.
+This folder contains supporting documentation for the CAROT audit-readiness platform.
 
 ## Documents
 
@@ -9,4 +9,4 @@ This folder contains supporting documentation for the CARROTT audit-readiness pl
 - `06_fellowship_case_study.md` — fellowship-facing case study
 - `07_mit_application_positioning.md` — MBA and fellowship application positioning
 
-These documents show the product rationale, technical direction, commercial learning, and long-term leadership case behind CARROTT.
+These documents show the product rationale, technical direction, commercial learning, and long-term leadership case behind CAROT.

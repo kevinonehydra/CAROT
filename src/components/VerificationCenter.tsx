@@ -161,7 +161,7 @@ export default function VerificationCenter({
             <ShieldCheck className="w-5 h-5 text-emerald-400" /> Verification Centre
           </h3>
           <p className="text-sm text-muted-foreground max-w-2xl mt-1">
-            Trust on CARROTT is earned through proof, not stars. Submit evidence for each badge — our
+            Trust on CAROT is earned through proof, not stars. Submit evidence for each badge — our
             reviewers assess it and award badges that appear on your public capability passport.
           </p>
         </div>

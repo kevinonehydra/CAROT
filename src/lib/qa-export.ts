@@ -16,7 +16,7 @@ export function screenInventoryMd(): string {
       `- **Roles:** ${s.roles}\n` +
       `- **Status:** ${s.status}\n`,
   );
-  return `# QA Screen Inventory\n\nEvery screen/page/tab/module in the CARROTT app.\n\n${rows.join('\n')}`;
+  return `# QA Screen Inventory\n\nEvery screen/page/tab/module in the CAROT app.\n\n${rows.join('\n')}`;
 }
 
 export function workflowMapMd(): string {

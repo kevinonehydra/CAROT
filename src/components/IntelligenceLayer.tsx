@@ -49,7 +49,7 @@ const complexityStyle: Record<string, string> = {
   high: 'bg-destructive/15 text-destructive border-destructive/30',
 };
 
-// Interpretive frameworks CARROTT applies to audit readiness.
+// Interpretive frameworks CAROT applies to audit readiness.
 const AUDIT_DIMENSIONS = [
   { label: 'Readiness score', detail: 'Overall audit-readiness against TIA-942 / Uptime evidence requirements.' },
   { label: 'Certification gap map', detail: 'Which controls are missing for the target rating or tier.' },
@@ -69,7 +69,7 @@ export function IntelligenceLayer({ providers }: IntelligenceLayerProps) {
           <BrainCircuit className="w-5 h-5" /> Data Center Intelligence Layer
         </h2>
         <p className="text-sm text-muted-foreground mt-1">
-          CARROTT doesn't just list providers — it interprets the market. Five intelligence lenses:
+          CAROT doesn't just list providers — it interprets the market. Five intelligence lenses:
           site, build, audit, marketplace and operations.
         </p>
       </div>
