@@ -59,6 +59,12 @@ import ThemeToggle from '@/components/ThemeToggle';
 // Tabs grouped into the logical data-center journey: understand -> plan -> source & build -> verify -> intelligence -> grow -> manage.
 const TAB_GROUPS = [
   {
+    label: 'Preview',
+    items: [
+      { value: 'sample', title: 'Sample Data (Demo)', icon: FlaskConical },
+    ],
+  },
+  {
     label: 'Overview',
     items: [
       { value: 'insights', title: 'Insights', icon: Sparkles },
