@@ -36,7 +36,7 @@ export const SignupEmail = ({
       <Container style={container}>
         <Section style={brandRow}>
           <Text style={brand}>CARROTT</Text>
-          <Text style={brandTag}>Data Center Audit Platform - Uptime/TIA 942 Certification Preparation</Text>
+          <Text style={brandTag}>Critical Infrastructure Intelligence for Data Centers</Text>
         </Section>
 
         <Section style={card}>
