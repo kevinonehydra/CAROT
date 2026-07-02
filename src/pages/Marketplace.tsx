@@ -1559,6 +1559,17 @@ export default function Marketplace() {
                             <span className="text-emerald-400">{p.operational_capacity_mw} MW operational</span>
                             <span className="text-amber-400">{p.planned_capacity_mw} MW planned</span>
                           </div>
+                        ) : p.provider_type === 'shipping' ? (
+                          <div className="mt-2 space-y-1.5">
+                            <div className="text-[10px] font-mono text-muted-foreground">{p.years_experience} yrs experience</div>
+                            {(p.freight_types?.length ?? 0) > 0 && (
+                              <div className="flex flex-wrap gap-1">
+                                {p.freight_types!.map((ft) => (
+                                  <Badge key={ft} variant="outline" className="text-[9px] font-mono border-primary/40 text-primary">{ft}</Badge>
+                                ))}
+                              </div>
+                            )}
+                          </div>
                         ) : (
                           <div className="flex gap-4 mt-2 text-[10px] font-mono text-muted-foreground">
                             <span>{p.years_experience} yrs exp</span>
