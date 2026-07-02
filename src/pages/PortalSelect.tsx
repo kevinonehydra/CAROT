@@ -80,7 +80,7 @@ const PortalSelect = () => {
               Marketplace
             </h2>
             <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
-              Plan your data center build, estimate cost &amp; readiness, and connect with ranked builders and specialists worldwide.
+              Plan your data center build, estimate cost &amp; readiness, and connect with ranked builders and specialist suppliers worldwide.
             </p>
             <span className="inline-block mt-4 text-[10px] font-mono text-primary/60 uppercase tracking-wider">
               Enter IDCMP →

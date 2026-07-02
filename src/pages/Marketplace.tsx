@@ -619,7 +619,7 @@ export default function Marketplace() {
     <div className="min-h-screen bg-background bg-grid">
       <Helmet>
         <title>Data Center Capability Exchange & Intelligence Hub | CARROTT</title>
-        <meta name="description" content="Find data center builders, specialists and operators by real capability, match them to your project, assemble your build team, and get site, build and market intelligence — across every continent." />
+        <meta name="description" content="Find data center builders, specialist suppliers and operators by real capability, match them to your project, assemble your build team, and get site, build and market intelligence — across every continent." />
       </Helmet>
 
       <header className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
