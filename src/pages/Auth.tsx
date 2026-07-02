@@ -131,7 +131,7 @@ const Auth = () => {
             <span className="text-slate-500">for data centers.</span>
           </h1>
           <p className="mt-6 text-lg text-slate-400 leading-relaxed">
-            Assess readiness, benchmark cost, rank opportunities and route trusted trade — connecting owners with the builders, specialists and operators who deliver.
+            Assess readiness, benchmark cost, rank opportunities and route trusted trade — connecting owners with the builders, specialist suppliers and operators who deliver.
           </p>
         </motion.div>
 

@@ -93,8 +93,9 @@ function EarthMesh({
 
 const TYPE_LABEL: Record<string, string> = {
   turnkey: 'Turnkey builder',
-  specialist: 'Specialist',
+  specialist: 'Specialist supplier',
   operator: 'Operator',
+  shipping: 'Shipping / logistics',
 };
 
 function ContinentMarker({

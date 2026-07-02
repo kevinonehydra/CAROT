@@ -390,7 +390,7 @@ function PostOpportunityDialog({ userId, userEmail }: { userId?: string; userEma
           <div className="space-y-1.5 rounded-md border border-amber-500/30 bg-amber-500/5 p-3">
             <Label className="text-amber-500">Share with turnkey builders *</Label>
             <p className="text-xs text-muted-foreground">
-              Only qualified turnkey data center builders you tick will be able to see and respond to this request. Specialists never see RFI/RFP/RFQ requests.
+              Only qualified turnkey data center builders you tick will be able to see and respond to this request. Specialist suppliers never see RFI/RFP/RFQ requests.
             </p>
             <Input
               value={builderSearch}

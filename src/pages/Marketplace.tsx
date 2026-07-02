@@ -619,7 +619,7 @@ export default function Marketplace() {
     <div className="min-h-screen bg-background bg-grid">
       <Helmet>
         <title>Data Center Capability Exchange & Intelligence Hub | CARROTT</title>
-        <meta name="description" content="Find data center builders, specialists and operators by real capability, match them to your project, assemble your build team, and get site, build and market intelligence — across every continent." />
+        <meta name="description" content="Find data center builders, specialist suppliers and operators by real capability, match them to your project, assemble your build team, and get site, build and market intelligence — across every continent." />
       </Helmet>
 
       <header className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-50">
@@ -1117,7 +1117,7 @@ export default function Marketplace() {
                     <SelectContent>
                       <SelectItem value="all">All partner types</SelectItem>
                       <SelectItem value="turnkey">Turnkey builders</SelectItem>
-                      <SelectItem value="specialist">Specialists</SelectItem>
+                      <SelectItem value="specialist">Specialist suppliers</SelectItem>
                       <SelectItem value="operator">Operators</SelectItem>
                     </SelectContent>
                   </Select>
@@ -1147,7 +1147,7 @@ export default function Marketplace() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="font-mono font-semibold text-foreground">{p.company_name}</h3>
                         <Badge variant="outline" className="text-[9px] font-mono">
-                          {p.provider_type === 'turnkey' ? 'Turnkey builder' : p.provider_type === 'operator' ? 'Operator' : p.provider_type === 'shipping' ? 'Shipping / logistics' : 'Specialist'}
+                          {p.provider_type === 'turnkey' ? 'Turnkey builder' : p.provider_type === 'operator' ? 'Operator' : p.provider_type === 'shipping' ? 'Shipping / logistics' : 'Specialist supplier'}
                         </Badge>
                         <Badge variant="outline" className="text-[9px] font-mono text-muted-foreground">{p.continent}{p.country ? ` · ${p.country}` : ''}</Badge>
                       </div>
@@ -1234,7 +1234,7 @@ export default function Marketplace() {
                             )}
                             <h3 className="font-mono font-semibold text-foreground">{p.company_name}</h3>
                             <Badge variant="outline" className="text-[9px] font-mono">
-                              {p.provider_type === 'turnkey' ? 'Turnkey builder' : p.provider_type === 'operator' ? 'Operator' : p.provider_type === 'shipping' ? 'Shipping / logistics' : 'Specialist'}
+                              {p.provider_type === 'turnkey' ? 'Turnkey builder' : p.provider_type === 'operator' ? 'Operator' : p.provider_type === 'shipping' ? 'Shipping / logistics' : 'Specialist supplier'}
                             </Badge>
                             <Badge variant="outline" className="text-[9px] font-mono text-muted-foreground">{p.continent}{p.country ? ` · ${p.country}` : ''}</Badge>
                           </div>
@@ -1356,7 +1356,7 @@ export default function Marketplace() {
           <TabsContent value="talent">
             {isOperatorViewer ? (
               <div className="text-center py-16 text-muted-foreground text-sm">
-                The Specialist Talent area is reserved for turnkey builders and specialists.
+                The Specialist Talent area is reserved for turnkey builders and specialist suppliers.
               </div>
             ) : (
               <TalentMarketplace userId={user?.id} userEmail={user?.email} isTurnkeyViewer={isTurnkeyViewer} />
@@ -1410,7 +1410,7 @@ export default function Marketplace() {
                 <SelectContent>
                   <SelectItem value="all">All providers</SelectItem>
                   <SelectItem value="turnkey">Turnkey data center builders</SelectItem>
-                  <SelectItem value="specialist">Specialists</SelectItem>
+                  <SelectItem value="specialist">Specialist suppliers</SelectItem>
                   <SelectItem value="operator">Data center operators</SelectItem>
                   <SelectItem value="shipping">Shipping / logistics</SelectItem>
                 </SelectContent>
@@ -1503,7 +1503,7 @@ export default function Marketplace() {
                           <h3 className="font-mono font-semibold text-foreground">{p.company_name}</h3>
                           {p.is_leader && <Badge variant="outline" className="text-[9px] font-mono border-amber-500/40 text-amber-400"><Trophy className="w-2.5 h-2.5 mr-1" />Leader</Badge>}
                           <Badge variant="outline" className="text-[9px] font-mono">
-                            {p.provider_type === 'turnkey' ? 'Turnkey builder' : p.provider_type === 'operator' ? 'Operator' : p.provider_type === 'shipping' ? 'Shipping / logistics' : 'Specialist'}
+                            {p.provider_type === 'turnkey' ? 'Turnkey builder' : p.provider_type === 'operator' ? 'Operator' : p.provider_type === 'shipping' ? 'Shipping / logistics' : 'Specialist supplier'}
                           </Badge>
                           {p.provider_type === 'specialist' && p.specialist_category && (
                             <Badge variant="outline" className="text-[9px] font-mono text-primary border-primary/40">{p.specialist_category}</Badge>
