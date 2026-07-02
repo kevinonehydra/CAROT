@@ -1338,7 +1338,13 @@ export default function Marketplace() {
           </TabsContent>
 
           <TabsContent value="talent">
-            <TalentMarketplace userId={user?.id} userEmail={user?.email} isTurnkeyViewer={isTurnkeyViewer} />
+            {isOperatorViewer ? (
+              <div className="text-center py-16 text-muted-foreground text-sm">
+                The Specialist Talent area is reserved for turnkey builders and specialists.
+              </div>
+            ) : (
+              <TalentMarketplace userId={user?.id} userEmail={user?.email} isTurnkeyViewer={isTurnkeyViewer} />
+            )}
           </TabsContent>
 
           <TabsContent value="academy">
