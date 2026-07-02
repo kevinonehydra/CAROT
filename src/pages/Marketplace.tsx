@@ -43,6 +43,7 @@ import { IntelligenceLayer } from '@/components/IntelligenceLayer';
 import { CapabilityMap } from '@/components/CapabilityMap';
 import TalentMarketplace from '@/components/TalentMarketplace';
 import SupplierExchange from '@/components/SupplierExchange';
+import ShippingMarketplace from '@/components/ShippingMarketplace';
 import AcademyDirectory from '@/components/AcademyDirectory';
 import VerificationCenter from '@/components/VerificationCenter';
 import ReviewsCenter from '@/components/ReviewsCenter';
