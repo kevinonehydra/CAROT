@@ -17,7 +17,7 @@ const PortalSelect = () => {
         className="w-full max-w-2xl space-y-8"
       >
         <div className="text-center space-y-2">
-          <h1 className="font-mono text-2xl font-bold text-foreground">CARROTT — Data Centre Audit Portal</h1>
+          <h1 className="font-mono text-2xl font-bold text-foreground">CARROTT — Critical Infrastructure Intelligence</h1>
           <p className="text-sm text-muted-foreground font-mono">
             Welcome{profile?.full_name ? `, ${profile.full_name}` : ''}. Select your portal.
           </p>
@@ -38,7 +38,7 @@ const PortalSelect = () => {
               Auditor
             </h2>
             <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
-              Access audit tools, manage inspections, generate reports, and review evidence.
+              Assess facility readiness, capture evidence, and generate standards-mapped reports.
             </p>
             <span className="inline-block mt-4 text-[10px] font-mono text-primary/60 uppercase tracking-wider">
               Access Code Required →
@@ -59,7 +59,7 @@ const PortalSelect = () => {
               Auditee
             </h2>
             <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
-              Upload requirements, submit documentation, and prepare for your facility audit.
+              Upload requirements, submit documentation, and prepare your facility for assessment.
             </p>
             <span className="inline-block mt-4 text-[10px] font-mono text-accent/60 uppercase tracking-wider">
               Enter Portal →

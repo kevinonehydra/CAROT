@@ -48,10 +48,10 @@ const About = () => {
     <div className="min-h-screen bg-background text-foreground">
       <Helmet>
         <title>About CARROTT — Critical Infrastructure Intelligence for Data Centers</title>
-        <meta name="description" content="CARROTT is Capability Intelligence that Assures Readiness, Ranks Opportunities and Routes Trusted Trade for data centers — audit against Uptime Tier and TIA-942, plus matching to builders, specialists and operators worldwide." />
+        <meta name="description" content="CARROTT is Critical Infrastructure Intelligence for data centers — plan builds and estimate cost, assess readiness against TIA-942 and Uptime Tier standards, and connect with ranked builders, specialists and operators worldwide." />
         <link rel="canonical" href="https://ahware.io/about" />
         <meta property="og:title" content="About CARROTT — Critical Infrastructure Intelligence for Data Centers" />
-        <meta property="og:description" content="Capability Intelligence that Assures Readiness, Ranks Opportunities and Routes Trusted Trade for data centers." />
+        <meta property="og:description" content="Plan, benchmark and connect the people who build the world's data centers — Capability Intelligence that Assures Readiness, Ranks Opportunities and Routes Trusted Trade." />
         <meta property="og:url" content="https://ahware.io/about" />
       </Helmet>
       {/* Nav */}
@@ -84,19 +84,19 @@ const About = () => {
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background" />
         <div className="container relative py-20 md:py-32 max-w-4xl">
           <motion.div {...fadeUp} className="text-center space-y-6">
-            <SectionLabel>For Data Centre Auditors</SectionLabel>
+            <SectionLabel>Critical Infrastructure Intelligence</SectionLabel>
             <h1 className="text-3xl md:text-5xl font-mono font-bold text-foreground leading-[1.15] tracking-tight">
-              Audit More.{' '}
-              <span className="text-gradient-primary">Admin Less.</span>
+              Plan, Benchmark and Build{' '}
+              <span className="text-gradient-primary">Data Centers.</span>
             </h1>
             <p className="text-base md:text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto">
-              You receive the purchase order, mobilise to site, collect evidence, and deliver
-              an audit report. CARROTT structures every step of that process so you spend less
-              time on admin and more time on assessment.
+              CARROTT is the intelligence layer for data center infrastructure — model your
+              build cost and readiness, benchmark against TIA-942 and Uptime Tier standards,
+              and connect with the ranked builders, specialists and operators who deliver.
             </p>
             <div className="flex items-center justify-center gap-3 pt-4">
               <Button onClick={() => navigate('/auth')} size="sm" className="gap-2 font-mono text-xs h-10 px-6">
-                Start Your Free Trial <ArrowRight className="w-3.5 h-3.5" />
+                Get Started <ArrowRight className="w-3.5 h-3.5" />
               </Button>
             </div>
           </motion.div>
@@ -109,31 +109,31 @@ const About = () => {
           <motion.div {...fadeUp} className="mb-12">
             <SectionLabel>The Problem</SectionLabel>
             <SectionHeading>
-              You Know the Audit. The Process Around It Is What Slows You Down.
+              Building Data Centers Is Complex, Fragmented and Opaque.
             </SectionHeading>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-              The assessment itself isn't the bottleneck. It's everything around it — assembling
-              evidence, structuring documentation, chasing compliance gaps, and manually compiling
-              reports from scratch every time.
+              Owners struggle to estimate real cost and readiness. Builders and specialists are
+              scattered and hard to compare. Compliance standards are dense. The intelligence
+              needed to make confident decisions is spread across spreadsheets, inboxes and heads.
             </p>
           </motion.div>
           <motion.div {...staggerContainer} className="grid md:grid-cols-2 gap-4">
             {[
               {
-                title: 'Hours Lost to Document Assembly',
-                desc: 'Every engagement starts with blank templates, scattered evidence files, and manual formatting. The same setup work, repeated every time.',
+                title: 'Cost & Readiness Are Guesswork',
+                desc: 'Without reliable benchmarks, teams under- or over-scope builds, misjudge CAPEX, and discover risks far too late.',
               },
               {
-                title: 'Inconsistent Report Quality',
-                desc: 'When reports are built from scratch, quality varies between engagements — and between auditors on the same team.',
+                title: 'The Supply Side Is Fragmented',
+                desc: 'Finding and vetting turnkey builders, specialists and operators across regions is slow, manual and full of blind spots.',
               },
               {
                 title: 'Standards Are Complex to Track',
-                desc: 'Uptime Tier Standards, TIA-942, and related frameworks impose detailed, interconnected requirements that are easy to miss under time pressure.',
+                desc: 'Uptime Tier Standards, TIA-942, and related frameworks impose detailed, interconnected requirements that are easy to miss.',
               },
               {
-                title: 'Gaps Found Too Late',
-                desc: 'Without structured pre-audit validation, compliance gaps surface during formal assessments — causing rework, delays, and difficult conversations with clients.',
+                title: 'No Single Source of Intelligence',
+                desc: 'Capability, capacity, pricing and trust signals live everywhere except one place — so decisions get made with partial information.',
               },
             ].map((item, i) => (
               <motion.div
@@ -155,19 +155,19 @@ const About = () => {
           <motion.div {...fadeUp} className="mb-12">
             <SectionLabel>What CARROTT Does</SectionLabel>
             <SectionHeading>
-              Your Audit Workflow — Structured, Accelerated, Consistent
+              One Platform — Plan, Assess, Connect and Decide
             </SectionHeading>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-              CARROTT gives you the structure to move from evidence collection to delivered report
-              with speed and precision — every engagement, every time.
+              CARROTT brings capability intelligence, readiness assessment and a global
+              capability exchange into a single command center for data center infrastructure.
             </p>
           </motion.div>
           <motion.div {...staggerContainer} className="space-y-3">
             {[
-              { icon: Layers, text: 'Capture and organise evidence into a structured, auditable workspace as you work on site' },
-              { icon: Target, text: 'Map your findings against Uptime Tier Standards, TIA-942, and applicable compliance frameworks automatically' },
-              { icon: BarChart3, text: 'Identify compliance gaps and missing documentation before your client discovers them' },
-              { icon: FileOutput, text: 'Generate consistent, audit-ready reports directly from your captured evidence — no more starting from blank documents' },
+              { icon: BarChart3, text: 'Plan & cost your build — estimate CAPEX, rack counts and readiness against real $/MW benchmarks with the AI Site Advisor' },
+              { icon: Target, text: 'Assess facilities against Uptime Tier Standards, TIA-942 and applicable compliance frameworks, with gaps flagged automatically' },
+              { icon: Layers, text: 'Explore a live 3D capability exchange of ranked turnkey builders, specialists and operators across every continent' },
+              { icon: FileOutput, text: 'Route trusted trade — invite-only RFPs, trust tiers, verification badges and reputation to connect with the right partners' },
             ].map((item, i) => (
               <motion.div
                 key={i}
@@ -188,31 +188,31 @@ const About = () => {
       <section className="py-20 md:py-28 border-b border-border/30">
         <div className="container max-w-4xl">
           <motion.div {...fadeUp} className="mb-12">
-            <SectionLabel>Speed</SectionLabel>
+            <SectionLabel>Confidence</SectionLabel>
             <SectionHeading>
-              More Audits. Same Team. Less Overhead.
+              Better Decisions. Lower Risk. Faster Builds.
             </SectionHeading>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-              The biggest constraint on your practice isn't finding clients — it's the time each
-              engagement takes from PO to delivered report. CARROTT compresses that timeline.
+              From first cost estimate to selecting a builder, CARROTT replaces guesswork with
+              benchmarked intelligence — so every decision moves your project forward with confidence.
             </p>
           </motion.div>
           <motion.div {...staggerContainer} className="grid sm:grid-cols-3 gap-4">
             {[
               {
                 icon: Clock,
-                title: 'Cut Preparation Time',
-                desc: 'Pre-built audit frameworks and standards-mapped templates replace weeks of manual document assembly.',
+                title: 'De-Risk Early',
+                desc: 'Model cost, capacity and readiness up front so scope and CAPEX are grounded in real $/MW benchmarks — not guesswork.',
               },
               {
                 icon: FileOutput,
-                title: 'Accelerate Report Delivery',
-                desc: 'Generate structured reports directly from captured evidence. Stop rebuilding deliverables from scratch on every engagement.',
+                title: 'Find the Right Partners',
+                desc: 'Compare ranked builders and specialists by capability, capacity and trust tier instead of chasing scattered referrals.',
               },
               {
                 icon: TrendingUp,
-                title: 'Take On More Work',
-                desc: 'When each audit takes less time, you can deliver more engagements without adding headcount or burning out your team.',
+                title: 'Move Faster with Trust',
+                desc: 'Verification badges, reviews and invite-only RFPs route trusted trade, so engagements start on solid ground.',
               },
             ].map((item, i) => (
               <motion.div
@@ -235,17 +235,17 @@ const About = () => {
       <section className="py-20 md:py-28 border-b border-border/30 bg-card/30">
         <div className="container max-w-4xl">
           <motion.div {...fadeUp} className="mb-12">
-            <SectionLabel>Your Workflow</SectionLabel>
+            <SectionLabel>How It Works</SectionLabel>
             <SectionHeading>
-              PO Received → Evidence Collected → Report Delivered
+              Plan → Assess → Connect → Build
             </SectionHeading>
           </motion.div>
           <motion.div {...staggerContainer} className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
-              { step: '01', title: 'Set Up the Engagement', desc: 'Create a new audit workspace from your PO details — facility name, tier target, scope. The framework loads automatically.' },
-              { step: '02', title: 'Capture Evidence on Site', desc: 'Upload documents, photos, specifications, and design records into a structured workspace as you work through the facility.' },
-              { step: '03', title: 'Map Against Standards', desc: 'Your evidence is evaluated against Uptime Tier Standards and TIA-942 requirements. Gaps and risks are flagged automatically.' },
-              { step: '04', title: 'Generate & Deliver', desc: 'Produce a structured, audit-ready report from your captured evidence and submit to your client.' },
+              { step: '01', title: 'Plan & Cost', desc: 'Enter your IT load and targets. CARROTT estimates rack counts, CAPEX and readiness against real $/MW benchmarks.' },
+              { step: '02', title: 'Assess Readiness', desc: 'Benchmark your facility or design against Uptime Tier Standards and TIA-942. Gaps and risks are flagged automatically.' },
+              { step: '03', title: 'Explore the Exchange', desc: 'Browse a live 3D capability exchange of ranked builders, specialists and operators — filtered by capability and region.' },
+              { step: '04', title: 'Route Trusted Trade', desc: 'Send invite-only RFPs, review trust tiers and verification, and connect with the partners best matched to your build.' },
             ].map((item, i) => (
               <motion.div
                 key={i}
@@ -267,15 +267,15 @@ const About = () => {
           <motion.div {...fadeUp} className="mb-12">
             <SectionLabel>The Result</SectionLabel>
             <SectionHeading>
-              Better Audits. Faster Delivery. More Revenue.
+              Clearer Plans. Stronger Partners. Smarter Infrastructure.
             </SectionHeading>
           </motion.div>
           <motion.div {...staggerContainer} className="grid sm:grid-cols-2 gap-4">
             {[
-              { icon: Zap, title: 'Faster Turnaround', desc: 'Compress the time from site visit to delivered report. Spend your time on assessment, not administration.' },
-              { icon: CheckCircle2, title: 'Consistent Quality', desc: 'Every engagement follows the same structured methodology. No more variance between auditors or between projects.' },
-              { icon: BarChart3, title: 'Fewer Surprises', desc: 'Catch compliance gaps before your client\u2019s formal certification assessment \u2014 not during it.' },
-              { icon: TrendingUp, title: 'Scale Your Practice', desc: 'Deliver more audits with the same team. Each engagement takes less time, so you can take on more work.' },
+              { icon: Zap, title: 'Faster from Idea to Build', desc: 'Move from concept to costed, benchmarked plan in minutes instead of weeks of scattered analysis.' },
+              { icon: CheckCircle2, title: 'Standards-Backed Confidence', desc: 'Every plan and assessment is grounded in Uptime Tier Standards and TIA-942 — not opinion.' },
+              { icon: BarChart3, title: 'Market Intelligence', desc: 'See supply, demand and capability across regions to make sourcing and expansion decisions with real data.' },
+              { icon: TrendingUp, title: 'Trusted Connections', desc: 'Ranked, verified builders and specialists mean you build with partners you can actually trust.' },
             ].map((item, i) => (
               <motion.div
                 key={i}
@@ -301,17 +301,17 @@ const About = () => {
           <motion.div {...fadeUp} className="space-y-6">
             <SectionLabel>Get Started</SectionLabel>
             <h2 className="text-2xl md:text-4xl font-mono font-bold text-foreground leading-tight tracking-tight">
-              The Tool That Makes Your{' '}
-              <span className="text-gradient-primary">Audit Practice Faster</span>
+              The Intelligence Layer for{' '}
+              <span className="text-gradient-primary">Data Center Infrastructure</span>
             </h2>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-xl mx-auto">
-              You already know how to audit a data centre. CARROTT gives you the structure to
-              do it faster, more consistently, and at scale — so you can take on more
-              engagements and deliver better results.
+              Whether you're planning a new build, benchmarking an existing facility, or looking
+              for the right partners to deliver it — CARROTT gives you the intelligence to
+              decide, connect and build with confidence.
             </p>
             <div className="flex items-center justify-center gap-3 pt-4">
               <Button onClick={() => navigate('/auth')} size="sm" className="gap-2 font-mono text-xs h-10 px-6">
-                Start Your Free Trial <ArrowRight className="w-3.5 h-3.5" />
+                Get Started <ArrowRight className="w-3.5 h-3.5" />
               </Button>
             </div>
           </motion.div>

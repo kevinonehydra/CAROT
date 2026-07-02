@@ -8,7 +8,7 @@
 
 CARROTT stands for **Capability Intelligence that Assures Readiness, Ranks Opportunities and Routes Trusted Trade** — Critical Infrastructure Intelligence for data centers. It is two things in one platform:
 
-1. **A data center audit platform** — auditors inspect facilities against the Uptime Institute Tier Standards (Tier I–IV) and TIA-942 (Rated 1–4), capture field evidence (photos, video, GPS), and generate professional compliance reports.
+1. **A readiness & assessment engine** — teams benchmark facilities and designs against the Uptime Institute Tier Standards (Tier I–IV) and TIA-942 (Rated 1–4), capture field evidence (photos, video, GPS), and generate professional standards-mapped reports.
 2. **A Data Center Capability Exchange & Intelligence Hub (the Marketplace / IDCMP)** — owners and developers who want to build or expand data centers find the builders, specialists and operators who can deliver, plan capacity and cost, assess sites, assemble full project teams, and access global supply/risk intelligence — across every continent.
 
 The platform deals with hundred-million-dollar infrastructure, so it is designed to feel like an institutional "command center," not a simple directory.
