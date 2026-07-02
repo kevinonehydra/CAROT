@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Loader2, Plus, Trash2, Ship, Package, Gavel, MapPin, Anchor, Check, X, Truck, Boxes,
+  Globe2, Route, Container, ShieldCheck,
 } from 'lucide-react';
 import ContainerVisualizer from '@/components/ContainerVisualizer';
 import {
