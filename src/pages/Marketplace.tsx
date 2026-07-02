@@ -558,6 +558,12 @@ export default function Marketplace() {
       return acc;
     }, {} as Partial<Record<Continent, ContinentLeader>>);
 
+  // The signed-in user is a turnkey builder if they own a listed turnkey
+  // provider profile — only they may see talent rates & full CVs.
+  const isTurnkeyViewer = providers.some(
+    (p) => p.created_by === user?.id && p.provider_type === 'turnkey',
+  );
+
   // ----- Part 3: CARROTT Match — rank providers against the current project context -----
   const matchContext: MatchContext = {
     continent: matchContinent !== 'all' ? matchContinent : null,
