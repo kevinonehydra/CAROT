@@ -1893,6 +1893,43 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                 <Label className="text-xs font-mono">Company name *</Label>
                 <Input value={form.company_name} onChange={(e) => set('company_name', e.target.value)} />
               </div>
+
+              <div className="space-y-2">
+                <Label className="text-xs font-mono">Company logo</Label>
+                <div className="flex items-center gap-3">
+                  <div className="w-14 h-14 shrink-0 rounded-md border border-border bg-muted/40 flex items-center justify-center overflow-hidden">
+                    {logoUrl ? (
+                      <img src={logoUrl} alt="Company logo preview" className="w-full h-full object-contain" />
+                    ) : (
+                      <Building2 className="w-5 h-5 text-muted-foreground" />
+                    )}
+                  </div>
+                  <div className="flex-1 space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Input
+                        type="file"
+                        accept="image/*"
+                        className="text-xs file:text-xs file:font-mono"
+                        disabled={logoUploading}
+                        onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadLogo(f); }}
+                      />
+                      {logoUploading && <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" />}
+                      {logoUrl && !logoUploading && (
+                        <Button type="button" size="icon" variant="ghost" className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive" onClick={() => setLogoUrl('')}>
+                          <X className="w-3.5 h-3.5" />
+                        </Button>
+                      )}
+                    </div>
+                    <Input
+                      value={logoUrl}
+                      onChange={(e) => setLogoUrl(e.target.value)}
+                      placeholder="…or paste a logo image URL"
+                      className="text-xs"
+                    />
+                  </div>
+                </div>
+              </div>
+
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
                   <Label className="text-xs font-mono">Continent *</Label>
