@@ -167,6 +167,18 @@ export default function ShippingMarketplace({
   );
 }
 
+function NetStat({ icon: Icon, label, value }: { icon: React.ElementType; label: string; value: number }) {
+  return (
+    <div className="rounded-lg border border-border bg-background/60 backdrop-blur px-3 py-2.5">
+      <div className="flex items-center gap-1.5 text-muted-foreground">
+        <Icon className="w-3.5 h-3.5 text-primary" />
+        <span className="font-mono text-[10px] uppercase tracking-wider">{label}</span>
+      </div>
+      <div className="font-mono text-xl font-bold text-foreground mt-1">{value}</div>
+    </div>
+  );
+}
+
 // ============================ Post shipment ============================
 function PostShipment({
   userId, shipperProvider, isAgent, onDone,
