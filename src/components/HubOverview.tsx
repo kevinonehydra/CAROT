@@ -26,7 +26,7 @@ interface HubOverviewProps {
 
 const PILLARS = [
   { icon: Globe2, title: 'Capability Exchange', body: 'Builders, specialists and operators mapped by real capability, region and standards.', cta: 'Find partners', tab: 'find' },
-  { icon: Sparkles, title: 'TIVA Match', body: 'Describe your project and get matched to providers who can actually deliver it.', cta: 'Run a match', tab: 'match' },
+  { icon: Sparkles, title: 'CARROTT Match', body: 'Describe your project and get matched to providers who can actually deliver it.', cta: 'Run a match', tab: 'match' },
   { icon: Users, title: 'Build Team', body: 'Assemble a complete project team across every discipline, with gaps flagged.', cta: 'Assemble a team', tab: 'team' },
   { icon: Sprout, title: 'Inclusive Economy', body: 'Surface capable emerging, local and SME specialists alongside global partners.', cta: 'Explore', tab: 'inclusive' },
   { icon: BrainCircuit, title: 'Intelligence', body: 'Site, build, audit and market signals turned into confident decisions.', cta: 'Open intelligence', tab: 'intel' },
@@ -109,7 +109,7 @@ export default function HubOverview({ providers, onNavigate }: HubOverviewProps)
               Find who can deliver your data center — and the intelligence to build it right.
             </h1>
             <p className="text-muted-foreground text-sm leading-relaxed mt-3">
-              TIVA maps every builder, specialist and operator by real capability, matches them to your project,
+              CARROTT maps every builder, specialist and operator by real capability, matches them to your project,
               assembles your build team, and layers site, build and market intelligence on top — across every continent.
             </p>
           </div>
@@ -224,7 +224,7 @@ export default function HubOverview({ providers, onNavigate }: HubOverviewProps)
 
         {/* How it works */}
         <div>
-          <h2 className="text-base font-semibold text-foreground mb-3">How TIVA works</h2>
+          <h2 className="text-base font-semibold text-foreground mb-3">How CARROTT works</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             {STEPS.map((s, i) => (
               <button

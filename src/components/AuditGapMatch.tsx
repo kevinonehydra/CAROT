@@ -90,7 +90,7 @@ export function AuditGapMatch({ providers }: AuditGapMatchProps) {
           <ClipboardCheck className="w-5 h-5" /> Audit-to-Marketplace Gap Matching
         </h2>
         <p className="text-sm text-muted-foreground mt-1">
-          Turn your audit findings into a remediation shortlist. Pick an audit and TIVA maps each
+          Turn your audit findings into a remediation shortlist. Pick an audit and CARROTT maps each
           open risk and recommendation to partners who can close it.
         </p>
       </div>

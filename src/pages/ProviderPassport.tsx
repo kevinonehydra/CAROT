@@ -50,14 +50,14 @@ export default function ProviderPassport() {
     <div className="min-h-screen bg-background">
       <Helmet>
         <title>
-          {provider ? `${provider.company_name} — Data Center Capability Passport | TIVA` : 'Provider Passport | TIVA'}
+          {provider ? `${provider.company_name} — Data Center Capability Passport | CARROTT` : 'Provider Passport | CARROTT'}
         </title>
         <meta
           name="description"
           content={
             provider
-              ? `${provider.company_name} is a ${provider.continent} data center ${provider.provider_type} on TIVA. View verified capabilities, standards, capacity and reputation.`
-              : 'Verified data center provider capability passport on TIVA.'
+              ? `${provider.company_name} is a ${provider.continent} data center ${provider.provider_type} on CARROTT. View verified capabilities, standards, capacity and reputation.`
+              : 'Verified data center provider capability passport on CARROTT.'
           }
         />
         <link rel="canonical" href={`${window.location.origin}/provider/${id}`} />
@@ -66,7 +66,7 @@ export default function ProviderPassport() {
       <header className="border-b border-border">
         <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
           <Button asChild variant="ghost" size="sm" className="h-8 text-xs font-mono">
-            <Link to="/marketplace"><ArrowLeft className="w-3.5 h-3.5 mr-1" />TIVA Marketplace</Link>
+            <Link to="/marketplace"><ArrowLeft className="w-3.5 h-3.5 mr-1" />CARROTT Marketplace</Link>
           </Button>
           {provider && (
             <Button variant="outline" size="sm" className="h-8 text-xs font-mono" onClick={share}>

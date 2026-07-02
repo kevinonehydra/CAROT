@@ -5,7 +5,7 @@
 @tailwind utilities;
 
 /*
-  TIVA design tokens — institutional, instrument-grade.
+  CARROTT design tokens — institutional, instrument-grade.
   One disciplined accent (teal). Light + true dark. HSL throughout.
 */
 
@@ -21,7 +21,7 @@
     --popover: 0 0% 100%;
     --popover-foreground: 206 28% 12%;
 
-    /* Single disciplined accent — TIVA teal, deepened for AA on white */
+    /* Single disciplined accent — CARROTT teal, deepened for AA on white */
     --primary: 174 78% 33%;
     --primary-foreground: 174 60% 97%;
 

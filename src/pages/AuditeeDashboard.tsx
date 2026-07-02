@@ -19,7 +19,7 @@ const AuditeeDashboard = () => {
             </div>
             <div>
               <h1 className="text-xs font-mono font-semibold tracking-wider text-foreground">
-                TIVA · Auditee Portal
+                CARROTT · Auditee Portal
               </h1>
               <p className="text-[9px] font-mono text-muted-foreground">
                 {profile?.full_name || 'Welcome'}

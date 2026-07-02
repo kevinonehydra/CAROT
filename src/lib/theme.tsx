@@ -10,7 +10,7 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
-const STORAGE_KEY = 'tiva-theme';
+const STORAGE_KEY = 'carrott-theme';
 
 function applyTheme(theme: Theme) {
   const root = document.documentElement;

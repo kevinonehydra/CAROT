@@ -1,6 +1,6 @@
-# TIVA — AI Audit Intelligence for Data Center Certification Readiness
+# CARROTT — AI Audit Intelligence for Data Center Certification Readiness
 
-TIVA is an enterprise-grade audit-readiness platform for data center teams preparing for technical certification and compliance reviews.
+CARROTT is an enterprise-grade audit-readiness platform for data center teams preparing for technical certification and compliance reviews.
 
 The platform is designed to help engineering and operations teams structure audit evidence, identify documentation gaps, manage organisation-level access, and generate readiness outputs aligned with data center standards and industry best practice.
 
@@ -12,7 +12,7 @@ This creates delays, inconsistent evidence quality, and weak visibility before f
 
 ## Solution
 
-TIVA provides a structured workspace for:
+CARROTT provides a structured workspace for:
 
 - Evidence capture and document organisation
 - Audit-readiness workflows
@@ -53,4 +53,4 @@ This project is being developed by Kevin Chabangu, a South African data center d
 
 ## Disclaimer
 
-TIVA is an independent audit-readiness and decision-support platform. It is not affiliated with, endorsed by, or authorised by TIA, Uptime Institute, ISO, or any formal certification body.
+CARROTT is an independent audit-readiness and decision-support platform. It is not affiliated with, endorsed by, or authorised by TIA, Uptime Institute, ISO, or any formal certification body.

@@ -213,11 +213,11 @@ export default function AcademyDirectory({ userId }: { userId?: string }) {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="max-w-2xl">
               <CardTitle className="flex items-center gap-2 text-xl">
-                <GraduationCap className="w-5 h-5 text-primary" /> TIVA Academy — Training & Certification Directory
+                <GraduationCap className="w-5 h-5 text-primary" /> CARROTT Academy — Training & Certification Directory
               </CardTitle>
               <p className="text-sm text-muted-foreground mt-1">
                 The home of data center education. Certification bodies (like EPI), training academies,
-                universities and OEMs partner with TIVA and list their programs <span className="text-foreground font-medium">free of charge</span> —
+                universities and OEMs partner with CARROTT and list their programs <span className="text-foreground font-medium">free of charge</span> —
                 there is no listing or partnership fee. Learners enrol directly with the provider; most courses
                 are paid, and genuinely free courses are highlighted below.
               </p>
@@ -316,7 +316,7 @@ export default function AcademyDirectory({ userId }: { userId?: string }) {
             <DialogTitle>{editingId ? 'Edit your listing' : 'List your academy — free partnership'}</DialogTitle>
             {!editingId && (
               <p className="text-sm text-muted-foreground">
-                Listing on TIVA is free for academy houses — no listing or partnership fee. Set each course price
+                Listing on CARROTT is free for academy houses — no listing or partnership fee. Set each course price
                 below (use “Free” for no-cost courses); learners enrol and pay you directly.
               </p>
             )}

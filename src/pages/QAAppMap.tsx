@@ -8,7 +8,7 @@ function buildText(): string {
   const hr = () => L.push('='.repeat(72));
   const h = (t: string) => { L.push(''); hr(); L.push(t.toUpperCase()); hr(); };
 
-  L.push('TIVA — COMPLETE APP MAP (QA PLAIN-TEXT DUMP)');
+  L.push('CARROTT — COMPLETE APP MAP (QA PLAIN-TEXT DUMP)');
   L.push('Read-only · Mock data · No secrets, keys, tokens, or real customer data.');
 
   h('1. Routes');
