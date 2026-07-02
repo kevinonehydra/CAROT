@@ -214,7 +214,7 @@ function PostShipment({
       total_weight_kg: totalWeight,
       total_volume_m3: totalVolume,
       fill_percent: fill,
-      cargo: designMode === 'detailed' ? (cargo as unknown as object) : [],
+      cargo: JSON.parse(JSON.stringify(designMode === 'detailed' ? cargo : [])),
       ready_date: readyDate || null,
       notes: notes || null,
     });
