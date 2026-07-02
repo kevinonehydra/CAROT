@@ -68,6 +68,9 @@ const About = () => {
             <Button onClick={() => navigate('/about')} variant="ghost" size="sm" className="font-mono text-[11px] h-8 text-muted-foreground">
               About
             </Button>
+            <Button onClick={() => navigate('/investors')} variant="ghost" size="sm" className="font-mono text-[11px] h-8 text-muted-foreground">
+              Investors
+            </Button>
             <Button onClick={() => navigate('/auth')} variant="outline" size="sm" className="font-mono text-[11px] h-8">
               Sign In
             </Button>

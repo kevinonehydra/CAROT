@@ -23,6 +23,7 @@ import AuditorGate from "./pages/AuditorGate";
 import AuditeeDashboard from "./pages/AuditeeDashboard";
 import NotFound from "./pages/NotFound";
 import About from "./pages/About";
+import Investors from "./pages/Investors";
 import Marketplace from "./pages/Marketplace";
 import ProviderPassport from "./pages/ProviderPassport";
 import QAPreview from "./pages/QAPreview";
@@ -41,6 +42,7 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             <Route path="/about" element={<About />} />
+            <Route path="/investors" element={<Investors />} />
             {QA_PREVIEW_ENABLED && <Route path="/qa-preview" element={<QAPreview />} />}
             {QA_PREVIEW_ENABLED && <Route path="/qa-preview/app-map" element={<QAAppMap />} />}
             <Route path="/auth" element={<Auth />} />
