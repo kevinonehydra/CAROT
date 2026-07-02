@@ -1229,6 +1229,9 @@ export default function Marketplace() {
                       {p ? (
                         <>
                           <div className="flex items-center gap-2 flex-wrap mt-1">
+                            {p.logo_url && (
+                              <img src={p.logo_url} alt={`${p.company_name} logo`} className="w-6 h-6 rounded border border-border object-contain bg-background" loading="lazy" />
+                            )}
                             <h3 className="font-mono font-semibold text-foreground">{p.company_name}</h3>
                             <Badge variant="outline" className="text-[9px] font-mono">
                               {p.provider_type === 'turnkey' ? 'Turnkey builder' : p.provider_type === 'operator' ? 'Operator' : p.provider_type === 'shipping' ? 'Shipping / logistics' : 'Specialist'}
