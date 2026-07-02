@@ -134,7 +134,9 @@ export function ProviderPassportContent({ provider }: { provider: PassportProvid
       ? 'Turnkey builder'
       : provider.provider_type === 'operator'
         ? 'Operator'
-        : 'Specialist';
+        : provider.provider_type === 'shipping'
+          ? 'Shipping / logistics'
+          : 'Specialist supplier';
 
   return (
     <div className="space-y-4">
