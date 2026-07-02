@@ -1350,6 +1350,11 @@ export default function Marketplace() {
             )}
           </TabsContent>
 
+          <TabsContent value="supply">
+            <SupplierExchange userId={user?.id} providers={providers as unknown as Parameters<typeof SupplierExchange>[0]['providers']} isTurnkeyViewer={isTurnkeyViewer} />
+          </TabsContent>
+
+
           <TabsContent value="academy">
             <AcademyDirectory userId={user?.id} />
           </TabsContent>
