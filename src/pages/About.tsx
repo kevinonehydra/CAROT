@@ -327,11 +327,12 @@ const About = () => {
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   After you register, your profile gains a <strong>Developer section</strong> where you publish an
-                  equipment price list — added by hand or imported straight from an external CSV file or URL. These
-                  prices are visible <strong>only to turnkey data center builders</strong>, never to operators or rival
-                  suppliers, so builders can construct accurate project budgets from your live pricing. You also choose
-                  exactly <strong>which builders receive a discount</strong> and by how much — each builder sees only the
-                  preferential pricing you grant them.
+                  equipment price list — added by hand or imported straight from an external CSV file or URL. Each item
+                  can carry an <strong>uploaded datasheet</strong> and an <strong>HS customs code</strong> (auto-suggested
+                  from the item name). These prices and datasheets are visible <strong>only to turnkey data center
+                  builders</strong>, never to operators or rival suppliers, so builders can construct accurate project
+                  budgets from your live pricing. You also choose exactly <strong>which builders receive a discount</strong>
+                  and by how much — each builder sees only the preferential pricing you grant them.
                 </p>
               </div>
               <div className="grid sm:grid-cols-2 gap-3">
