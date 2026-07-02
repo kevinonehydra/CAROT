@@ -38,7 +38,7 @@ const PortalSelect = () => {
               Auditor
             </h2>
             <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
-              Access audit tools, manage inspections, generate reports, and review evidence.
+              Assess facility readiness, capture evidence, and generate standards-mapped reports.
             </p>
             <span className="inline-block mt-4 text-[10px] font-mono text-primary/60 uppercase tracking-wider">
               Access Code Required →
