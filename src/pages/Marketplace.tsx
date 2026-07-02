@@ -1485,6 +1485,11 @@ export default function Marketplace() {
                         <span className="text-[9px] font-mono text-muted-foreground uppercase">Rank</span>
                         <span className="text-lg font-mono font-bold text-primary">#{i + 1}</span>
                       </div>
+                      {p.logo_url && (
+                        <div className="w-12 h-12 shrink-0 rounded-md border border-border bg-background flex items-center justify-center overflow-hidden">
+                          <img src={p.logo_url} alt={`${p.company_name} logo`} className="w-full h-full object-contain" loading="lazy" />
+                        </div>
+                      )}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <h3 className="font-mono font-semibold text-foreground">{p.company_name}</h3>
