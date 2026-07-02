@@ -24,7 +24,7 @@ import {
 } from '@/lib/dc-planner';
 import {
   CONTINENTS, SPECIALIST_CAPABILITIES, SPECIALIST_GROUPS, TURNKEY_CAPABILITIES, OPERATOR_CAPABILITIES,
-  PROVIDER_TYPES, SPECIALIST_CATEGORIES, isFullMepScope, type Continent, type ProviderType,
+  PROVIDER_TYPES, SPECIALIST_CATEGORIES, FREIGHT_TYPES, isFullMepScope, type Continent, type ProviderType,
   CAPABILITY_TAGS, DC_EXPERIENCE, SECTORS_SERVED, STANDARDS_FAMILIARITY, CAPACITY_BANDS,
   DELIVERY_MODES, EVIDENCE_TYPES, MATURITY_LEVELS, REACH_LEVELS, AVAILABILITY_OPTIONS,
   COMPANY_SIZES, OWNERSHIP_TYPES, OWNERSHIP_ATTRIBUTES, VERIFICATION_BADGES,
@@ -129,6 +129,7 @@ interface Provider {
   project_count: number;
   total_project_value: number;
   capabilities: string[];
+  freight_types?: string[] | null;
   description: string | null;
   website: string | null;
   address: string | null;
@@ -1140,7 +1141,7 @@ export default function Marketplace() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="font-mono font-semibold text-foreground">{p.company_name}</h3>
                         <Badge variant="outline" className="text-[9px] font-mono">
-                          {p.provider_type === 'turnkey' ? 'Turnkey builder' : p.provider_type === 'operator' ? 'Operator' : 'Specialist'}
+                          {p.provider_type === 'turnkey' ? 'Turnkey builder' : p.provider_type === 'operator' ? 'Operator' : p.provider_type === 'shipping' ? 'Shipping / logistics' : 'Specialist'}
                         </Badge>
                         <Badge variant="outline" className="text-[9px] font-mono text-muted-foreground">{p.continent}{p.country ? ` · ${p.country}` : ''}</Badge>
                       </div>
@@ -1224,7 +1225,7 @@ export default function Marketplace() {
                           <div className="flex items-center gap-2 flex-wrap mt-1">
                             <h3 className="font-mono font-semibold text-foreground">{p.company_name}</h3>
                             <Badge variant="outline" className="text-[9px] font-mono">
-                              {p.provider_type === 'turnkey' ? 'Turnkey builder' : p.provider_type === 'operator' ? 'Operator' : 'Specialist'}
+                              {p.provider_type === 'turnkey' ? 'Turnkey builder' : p.provider_type === 'operator' ? 'Operator' : p.provider_type === 'shipping' ? 'Shipping / logistics' : 'Specialist'}
                             </Badge>
                             <Badge variant="outline" className="text-[9px] font-mono text-muted-foreground">{p.continent}{p.country ? ` · ${p.country}` : ''}</Badge>
                           </div>
@@ -1402,6 +1403,7 @@ export default function Marketplace() {
                   <SelectItem value="turnkey">Turnkey data center builders</SelectItem>
                   <SelectItem value="specialist">Specialists</SelectItem>
                   <SelectItem value="operator">Data center operators</SelectItem>
+                  <SelectItem value="shipping">Shipping / logistics</SelectItem>
                 </SelectContent>
               </Select>
               {filterType === 'specialist' && (
@@ -1487,7 +1489,7 @@ export default function Marketplace() {
                           <h3 className="font-mono font-semibold text-foreground">{p.company_name}</h3>
                           {p.is_leader && <Badge variant="outline" className="text-[9px] font-mono border-amber-500/40 text-amber-400"><Trophy className="w-2.5 h-2.5 mr-1" />Leader</Badge>}
                           <Badge variant="outline" className="text-[9px] font-mono">
-                            {p.provider_type === 'turnkey' ? 'Turnkey builder' : p.provider_type === 'operator' ? 'Operator' : 'Specialist'}
+                            {p.provider_type === 'turnkey' ? 'Turnkey builder' : p.provider_type === 'operator' ? 'Operator' : p.provider_type === 'shipping' ? 'Shipping / logistics' : 'Specialist'}
                           </Badge>
                           {p.provider_type === 'specialist' && p.specialist_category && (
                             <Badge variant="outline" className="text-[9px] font-mono text-primary border-primary/40">{p.specialist_category}</Badge>
@@ -1558,6 +1560,17 @@ export default function Marketplace() {
                           <div className="flex gap-4 mt-2 text-[10px] font-mono text-muted-foreground">
                             <span className="text-emerald-400">{p.operational_capacity_mw} MW operational</span>
                             <span className="text-amber-400">{p.planned_capacity_mw} MW planned</span>
+                          </div>
+                        ) : p.provider_type === 'shipping' ? (
+                          <div className="mt-2 space-y-1.5">
+                            <div className="text-[10px] font-mono text-muted-foreground">{p.years_experience} yrs experience</div>
+                            {(p.freight_types?.length ?? 0) > 0 && (
+                              <div className="flex flex-wrap gap-1">
+                                {p.freight_types!.map((ft) => (
+                                  <Badge key={ft} variant="outline" className="text-[9px] font-mono border-primary/40 text-primary">{ft}</Badge>
+                                ))}
+                              </div>
+                            )}
                           </div>
                         ) : (
                           <div className="flex gap-4 mt-2 text-[10px] font-mono text-muted-foreground">
@@ -1674,6 +1687,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
     maturity_level: '', reach: '', availability: '',
   });
   const [caps, setCaps] = useState<string[]>([]);
+  const [freightTypes, setFreightTypes] = useState<string[]>([]);
   const [capSearch, setCapSearch] = useState('');
   // Part 1 — capability passport multi-selects
   const [capabilityTags, setCapabilityTags] = useState<string[]>([]);
@@ -1715,6 +1729,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
     if (!userId) { toast.error('Please sign in first'); return; }
     if (!form.company_name.trim() || !form.continent) { toast.error('Company name and continent are required'); return; }
     if (type === 'specialist' && caps.length === 0) { toast.error('Pick at least one specialist discipline'); return; }
+    if (type === 'shipping' && freightTypes.length === 0) { toast.error('Pick at least one freight type (road / air / sea / rail)'); return; }
     const evidenceList = turnkeyEvidence.split('\n').map((l) => l.trim()).filter(Boolean);
     const contractedList = contractedBy.split('\n').map((l) => l.trim()).filter(Boolean);
     const cleanTierDesigners = tierDesignerRows
@@ -1751,6 +1766,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
       planned_capacity_mw: parseFloat(form.planned_capacity_mw) || 0,
       specialist_category: type === 'specialist' ? (caps[0] ?? null) : null,
       capabilities: caps,
+      freight_types: type === 'shipping' ? freightTypes : [],
       description: form.description.trim() || null,
       website: form.website.trim() || null,
       address: form.address.trim() || null,
@@ -1796,6 +1812,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
     setOpen(false);
     setForm({ company_name: '', continent: '', country: '', years_experience: '', project_count: '', total_project_value: '', description: '', website: '', address: '', phone: '', email: '', specialist_category: '', operational_capacity_mw: '', planned_capacity_mw: '', established_year: '', company_size: '', ownership_type: '', contact_person: '', maturity_level: '', reach: '', availability: '' });
     setCaps([]);
+    setFreightTypes([]);
     setCapSearch('');
     setTierDesignerRows([{ name: '', credential: '' }]); setTurnkeyBuildCount(''); setTurnkeyEvidence(''); setTurnkeyQuals([]); setReferenceContacts([{ name: '', phone: '', email: '', link: '' }]); setEvidenceLinks([{ label: '', url: '' }]); setContractedBy(''); setContractedProjectCount('');
     setCapabilityTags([]); setRegionsServed([]); setDcExperience([]); setSectorsServed([]);
@@ -1868,7 +1885,34 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                   <Input value={form.country} onChange={(e) => set('country', e.target.value)} />
                 </div>
               </div>
-              {type !== 'operator' && (
+              {type === 'shipping' && (
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Years of experience</Label>
+                    <Input type="number" value={form.years_experience} onChange={(e) => set('years_experience', e.target.value)} placeholder="e.g. 12" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-mono">Type of freight you handle *</Label>
+                    <div className="flex flex-wrap gap-2">
+                      {FREIGHT_TYPES.map((ft) => {
+                        const active = freightTypes.includes(ft);
+                        return (
+                          <button
+                            key={ft}
+                            type="button"
+                            onClick={() => setFreightTypes((prev) => prev.includes(ft) ? prev.filter((x) => x !== ft) : [...prev, ft])}
+                            className={`text-xs font-mono rounded-full border px-3 py-1.5 transition-colors ${active ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:border-primary/40'}`}
+                          >
+                            {ft}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p className="text-[10px] text-muted-foreground">Only your contact details, years of experience and freight modes are listed — nothing else is required.</p>
+                  </div>
+                </div>
+              )}
+              {type !== 'operator' && type !== 'shipping' && (
                 <div className="grid grid-cols-3 gap-3">
                   <div className="space-y-2">
                     <Label className="text-xs font-mono">Years exp.</Label>
@@ -2120,7 +2164,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                   <Input type="email" value={form.email} onChange={(e) => set('email', e.target.value)} placeholder="sales@company.com" />
                 </div>
               </div>
-              {type !== 'operator' && (
+              {type !== 'operator' && type !== 'shipping' && (
               <div className="space-y-2">
                 <Label className="text-xs font-mono">
                   What you specialise in {type === 'specialist' && '— tick every component you provide'}
@@ -2187,7 +2231,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
 
 
               {/* Part 1 — Capability Passport (not for operators) */}
-              {type !== 'operator' && (
+              {type !== 'operator' && type !== 'shipping' && (
               <div className="pt-2 border-t border-border space-y-4">
 
                 <p className="text-xs font-mono uppercase tracking-wider text-primary">Capability passport</p>

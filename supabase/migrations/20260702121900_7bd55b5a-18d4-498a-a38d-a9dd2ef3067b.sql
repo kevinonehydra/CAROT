@@ -1,0 +1,1 @@
+ALTER TABLE public.dc_providers ADD COLUMN IF NOT EXISTS freight_types text[] NOT NULL DEFAULT '{}';

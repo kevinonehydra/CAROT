@@ -753,6 +753,7 @@ export type Database = {
           evidence_library_links: Json
           evidence_links: string[]
           evidence_types: string[]
+          freight_types: string[]
           id: string
           is_leader: boolean
           maturity_level: string | null
@@ -808,6 +809,7 @@ export type Database = {
           evidence_library_links?: Json
           evidence_links?: string[]
           evidence_types?: string[]
+          freight_types?: string[]
           id?: string
           is_leader?: boolean
           maturity_level?: string | null
@@ -863,6 +865,7 @@ export type Database = {
           evidence_library_links?: Json
           evidence_links?: string[]
           evidence_types?: string[]
+          freight_types?: string[]
           id?: string
           is_leader?: boolean
           maturity_level?: string | null
