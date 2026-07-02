@@ -59,7 +59,7 @@ const PortalSelect = () => {
               Auditee
             </h2>
             <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
-              Upload requirements, submit documentation, and prepare for your facility audit.
+              Upload requirements, submit documentation, and prepare your facility for assessment.
             </p>
             <span className="inline-block mt-4 text-[10px] font-mono text-accent/60 uppercase tracking-wider">
               Enter Portal →
