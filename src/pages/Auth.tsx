@@ -125,7 +125,7 @@ const Auth = () => {
           <div className="lg:hidden flex items-center justify-between mb-4">
             <div>
               <h1 className="font-mono text-lg font-bold text-foreground">CARROTT</h1>
-              <p className="text-[10px] font-mono text-muted-foreground">Enterprise Auditing Platform</p>
+              <p className="text-[10px] font-mono text-muted-foreground">Critical Infrastructure Intelligence</p>
             </div>
             <Button
               variant="ghost"
