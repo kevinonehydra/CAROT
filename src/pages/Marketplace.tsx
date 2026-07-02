@@ -2163,7 +2163,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                   <Input type="email" value={form.email} onChange={(e) => set('email', e.target.value)} placeholder="sales@company.com" />
                 </div>
               </div>
-              {type !== 'operator' && (
+              {type !== 'operator' && type !== 'shipping' && (
               <div className="space-y-2">
                 <Label className="text-xs font-mono">
                   What you specialise in {type === 'specialist' && '— tick every component you provide'}
