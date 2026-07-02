@@ -167,12 +167,13 @@ const Dashboard = () => {
             className="text-center space-y-3"
           >
             <h1 className="text-3xl md:text-4xl font-mono font-bold text-foreground leading-tight tracking-tight">
-              Data Center <span className="text-gradient-primary">Audit Platform</span>
+              Critical Infrastructure <span className="text-gradient-primary">Intelligence</span>
             </h1>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-lg mx-auto">
-              Comprehensive facility assessments against Uptime Institute Tier Standards, 
-              TIA-942, and industry best practices.
+              Capability Intelligence that Assures Readiness, Ranks Opportunities and
+              Routes Trusted Trade for data centers — audited against Uptime Tier and TIA-942.
             </p>
+
             <div className="flex items-center justify-center gap-3 pt-4">
               <Button onClick={() => navigate('/audit/new')} size="sm" className="gap-2 font-mono text-xs h-9">
                 <Plus className="w-3.5 h-3.5" />
