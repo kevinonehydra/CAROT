@@ -686,6 +686,82 @@ export default function Marketplace() {
           <div className="flex-1 min-w-0 w-full space-y-6">
 
 
+          {/* ---------- SAMPLE DATA (illustrative demo) ---------- */}
+          <TabsContent value="sample" className="space-y-6">
+            <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 flex items-start gap-3">
+              <FlaskConical className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+              <div className="text-sm">
+                <p className="font-semibold text-foreground">Illustrative preview — sample data, not a live network.</p>
+                <p className="text-muted-foreground mt-0.5">
+                  This is how CARROTT looks once the platform has traction. None of the companies shown here are
+                  real, verified CARROTT members — they are examples to demonstrate the product at scale. Your live
+                  tabs only ever show companies that have genuinely registered.
+                </p>
+              </div>
+            </div>
+            <HubOverview
+              providers={SAMPLE_PROVIDERS as unknown as Parameters<typeof HubOverview>[0]['providers']}
+              onNavigate={() => goToTab('sample')}
+            />
+            <Card className="border-border">
+              <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Building2 className="w-4 h-4 text-primary" /> Sample provider directory
+                </CardTitle>
+                <p className="text-xs text-muted-foreground">
+                  {SAMPLE_PROVIDERS.length} example companies across every provider type and continent.
+                </p>
+              </CardHeader>
+              <CardContent className="grid gap-3">
+                {SAMPLE_PROVIDERS.map((p, i) => (
+                  <div key={p.id} className="rounded-lg border border-border bg-card/40 py-4 px-4 flex items-start gap-4">
+                    <div className="flex flex-col items-center justify-center w-10 shrink-0">
+                      <span className="text-[9px] font-mono text-muted-foreground uppercase">Rank</span>
+                      <span className="text-lg font-mono font-bold text-primary">#{i + 1}</span>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="font-mono font-semibold text-foreground">{p.company_name}</h3>
+                        {p.is_leader && <Badge variant="outline" className="text-[9px] font-mono border-amber-500/40 text-amber-400"><Trophy className="w-2.5 h-2.5 mr-1" />Leader</Badge>}
+                        <Badge variant="outline" className="text-[9px] font-mono">
+                          {p.provider_type === 'turnkey' ? 'Turnkey builder' : p.provider_type === 'operator' ? 'Operator' : p.provider_type === 'shipping' ? 'Shipping / logistics' : 'Specialist supplier'}
+                        </Badge>
+                        {p.provider_type === 'specialist' && p.specialist_category && (
+                          <Badge variant="outline" className="text-[9px] font-mono text-primary border-primary/40">{p.specialist_category}</Badge>
+                        )}
+                        <Badge variant="outline" className="text-[9px] font-mono text-muted-foreground">{p.continent}{p.country ? ` · ${p.country}` : ''}</Badge>
+                        {p.maturity_level && (
+                          <Badge variant="outline" className="text-[9px] font-mono border-sky-500/40 text-sky-400">{p.maturity_level}</Badge>
+                        )}
+                        {p.availability && (
+                          <Badge variant="outline" className="text-[9px] font-mono border-emerald-500/30 text-emerald-400">{p.availability}</Badge>
+                        )}
+                        {p.verified && (
+                          <Badge className="text-[9px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"><ShieldCheck className="w-2.5 h-2.5 mr-1" />Verified</Badge>
+                        )}
+                        {p.review_count > 0 && (
+                          <Badge variant="outline" className="text-[9px] font-mono border-amber-500/40 text-amber-400">
+                            <Star className="w-2.5 h-2.5 mr-1 fill-amber-400" />{p.avg_rating.toFixed(1)} ({p.review_count})
+                          </Badge>
+                        )}
+                      </div>
+                      {p.description && <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">{p.description}</p>}
+                      <div className="flex flex-wrap gap-1.5 mt-2">
+                        {p.capabilities.slice(0, 5).map((c) => (
+                          <span key={c} className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-muted/50 text-muted-foreground border border-border">{c}</span>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="hidden sm:flex flex-col items-end shrink-0 gap-1">
+                      <span className="text-[9px] font-mono text-muted-foreground uppercase">Score</span>
+                      <span className="text-lg font-mono font-bold text-foreground">{p.score}</span>
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
           {/* ---------- SITE SELECTION ---------- */}
           <TabsContent value="insights" className="space-y-6">
             <HubOverview
