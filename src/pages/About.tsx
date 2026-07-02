@@ -267,15 +267,15 @@ const About = () => {
           <motion.div {...fadeUp} className="mb-12">
             <SectionLabel>The Result</SectionLabel>
             <SectionHeading>
-              Better Audits. Faster Delivery. More Revenue.
+              Clearer Plans. Stronger Partners. Smarter Infrastructure.
             </SectionHeading>
           </motion.div>
           <motion.div {...staggerContainer} className="grid sm:grid-cols-2 gap-4">
             {[
-              { icon: Zap, title: 'Faster Turnaround', desc: 'Compress the time from site visit to delivered report. Spend your time on assessment, not administration.' },
-              { icon: CheckCircle2, title: 'Consistent Quality', desc: 'Every engagement follows the same structured methodology. No more variance between auditors or between projects.' },
-              { icon: BarChart3, title: 'Fewer Surprises', desc: 'Catch compliance gaps before your client\u2019s formal certification assessment \u2014 not during it.' },
-              { icon: TrendingUp, title: 'Scale Your Practice', desc: 'Deliver more audits with the same team. Each engagement takes less time, so you can take on more work.' },
+              { icon: Zap, title: 'Faster from Idea to Build', desc: 'Move from concept to costed, benchmarked plan in minutes instead of weeks of scattered analysis.' },
+              { icon: CheckCircle2, title: 'Standards-Backed Confidence', desc: 'Every plan and assessment is grounded in Uptime Tier Standards and TIA-942 — not opinion.' },
+              { icon: BarChart3, title: 'Market Intelligence', desc: 'See supply, demand and capability across regions to make sourcing and expansion decisions with real data.' },
+              { icon: TrendingUp, title: 'Trusted Connections', desc: 'Ranked, verified builders and specialists mean you build with partners you can actually trust.' },
             ].map((item, i) => (
               <motion.div
                 key={i}
