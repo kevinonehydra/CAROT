@@ -1686,6 +1686,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
     maturity_level: '', reach: '', availability: '',
   });
   const [caps, setCaps] = useState<string[]>([]);
+  const [freightTypes, setFreightTypes] = useState<string[]>([]);
   const [capSearch, setCapSearch] = useState('');
   // Part 1 — capability passport multi-selects
   const [capabilityTags, setCapabilityTags] = useState<string[]>([]);
