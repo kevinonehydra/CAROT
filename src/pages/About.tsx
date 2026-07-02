@@ -188,31 +188,31 @@ const About = () => {
       <section className="py-20 md:py-28 border-b border-border/30">
         <div className="container max-w-4xl">
           <motion.div {...fadeUp} className="mb-12">
-            <SectionLabel>Speed</SectionLabel>
+            <SectionLabel>Confidence</SectionLabel>
             <SectionHeading>
-              More Audits. Same Team. Less Overhead.
+              Better Decisions. Lower Risk. Faster Builds.
             </SectionHeading>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-              The biggest constraint on your practice isn't finding clients — it's the time each
-              engagement takes from PO to delivered report. CARROTT compresses that timeline.
+              From first cost estimate to selecting a builder, CARROTT replaces guesswork with
+              benchmarked intelligence — so every decision moves your project forward with confidence.
             </p>
           </motion.div>
           <motion.div {...staggerContainer} className="grid sm:grid-cols-3 gap-4">
             {[
               {
                 icon: Clock,
-                title: 'Cut Preparation Time',
-                desc: 'Pre-built audit frameworks and standards-mapped templates replace weeks of manual document assembly.',
+                title: 'De-Risk Early',
+                desc: 'Model cost, capacity and readiness up front so scope and CAPEX are grounded in real $/MW benchmarks — not guesswork.',
               },
               {
                 icon: FileOutput,
-                title: 'Accelerate Report Delivery',
-                desc: 'Generate structured reports directly from captured evidence. Stop rebuilding deliverables from scratch on every engagement.',
+                title: 'Find the Right Partners',
+                desc: 'Compare ranked builders and specialists by capability, capacity and trust tier instead of chasing scattered referrals.',
               },
               {
                 icon: TrendingUp,
-                title: 'Take On More Work',
-                desc: 'When each audit takes less time, you can deliver more engagements without adding headcount or burning out your team.',
+                title: 'Move Faster with Trust',
+                desc: 'Verification badges, reviews and invite-only RFPs route trusted trade, so engagements start on solid ground.',
               },
             ].map((item, i) => (
               <motion.div
