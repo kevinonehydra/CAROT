@@ -174,7 +174,7 @@ export const OPERATOR_CAPABILITIES = [
 // Provider classes.
 export const PROVIDER_TYPES = [
   { value: 'turnkey', label: 'Turnkey data center builder' },
-  { value: 'specialist', label: 'Specialist provider' },
+  { value: 'specialist', label: 'Specialist supplier' },
   { value: 'operator', label: 'Data center operator' },
 ] as const;
 
@@ -1372,6 +1372,104 @@ export function computeCompetence(t: {
   const dcDepth = (t.dc_experience_text ?? '').length > 120 ? 5 : (t.dc_experience_text ?? '').length > 0 ? 2 : 0;
   return Math.round(Math.min(years + levelBoost + skills + certs + dcSectors + dcDepth, 100));
 }
+
+// ---- Supplier equipment price list (visible to turnkey builders only) ----
+
+// Categories a specialist supplier can file equipment under.
+export const EQUIPMENT_CATEGORIES = [
+  'Power — UPS & batteries',
+  'Power — Generators',
+  'Power — Switchgear (MV/LV)',
+  'Power — Busbar & distribution',
+  'Cooling — CRAC/CRAH',
+  'Cooling — Chillers',
+  'Cooling — Liquid / immersion',
+  'Racks & enclosures',
+  'Structured cabling & fibre',
+  'Fire detection & suppression',
+  'Security & access control',
+  'BMS / DCIM / controls',
+  'Civil & structural',
+  'Monitoring & metering',
+  'Other',
+] as const;
+export type EquipmentCategory = (typeof EQUIPMENT_CATEGORIES)[number];
+
+export const EQUIPMENT_UNITS = ['each', 'per kW', 'per MW', 'per metre', 'per rack', 'per m²', 'lot'] as const;
+
+export const EQUIPMENT_CURRENCIES = ['USD', 'EUR', 'GBP', 'ZAR', 'AED', 'SGD', 'INR'] as const;
+
+export interface ParsedEquipmentRow {
+  name: string;
+  category?: string;
+  sku?: string;
+  unit?: string;
+  currency?: string;
+  list_price: number;
+  lead_time_weeks?: number;
+  source_url?: string;
+  description?: string;
+}
+
+// Lightweight CSV parser (handles quoted fields and commas). Maps common
+// header names to equipment fields so suppliers can import external price lists.
+export function parseEquipmentCsv(text: string): ParsedEquipmentRow[] {
+  const rows: string[][] = [];
+  let field = '';
+  let row: string[] = [];
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQuotes) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; } else { inQuotes = false; }
+      } else { field += c; }
+    } else if (c === '"') { inQuotes = true; }
+    else if (c === ',') { row.push(field); field = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); field = '';
+      if (row.some((f) => f.trim() !== '')) rows.push(row);
+      row = [];
+    } else { field += c; }
+  }
+  if (field !== '' || row.length) { row.push(field); if (row.some((f) => f.trim() !== '')) rows.push(row); }
+  if (rows.length < 2) return [];
+
+  const headers = rows[0].map((h) => h.trim().toLowerCase());
+  const find = (...names: string[]) => headers.findIndex((h) => names.some((n) => h === n || h.includes(n)));
+  const iName = find('name', 'item', 'product', 'description');
+  const iCat = find('category', 'type');
+  const iSku = find('sku', 'code', 'part');
+  const iUnit = find('unit', 'uom');
+  const iCur = find('currency', 'ccy');
+  const iPrice = find('price', 'unit price', 'list price', 'cost', 'amount');
+  const iLead = find('lead', 'lead time', 'weeks');
+  const iUrl = find('url', 'link', 'source');
+  const iDesc = find('notes', 'detail', 'spec');
+
+  const out: ParsedEquipmentRow[] = [];
+  for (let r = 1; r < rows.length; r++) {
+    const cells = rows[r];
+    const name = (iName >= 0 ? cells[iName] : cells[0] || '').trim();
+    if (!name) continue;
+    const priceRaw = iPrice >= 0 ? cells[iPrice] : '';
+    const price = parseFloat((priceRaw || '').replace(/[^0-9.\-]/g, '')) || 0;
+    out.push({
+      name,
+      category: iCat >= 0 ? cells[iCat]?.trim() : undefined,
+      sku: iSku >= 0 ? cells[iSku]?.trim() : undefined,
+      unit: iUnit >= 0 ? cells[iUnit]?.trim() : undefined,
+      currency: iCur >= 0 ? cells[iCur]?.trim().toUpperCase() : undefined,
+      list_price: price,
+      lead_time_weeks: iLead >= 0 ? parseInt((cells[iLead] || '').replace(/[^0-9]/g, '')) || undefined : undefined,
+      source_url: iUrl >= 0 ? cells[iUrl]?.trim() : undefined,
+      description: iDesc >= 0 ? cells[iDesc]?.trim() : undefined,
+    });
+  }
+  return out;
+}
+
 
 export const TALENT_SKILLS = [
   'Power distribution (MV/LV)',

@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, Target, Layers, BarChart3, Zap, Clock, FileOutput, TrendingUp, Building2, Compass, Wrench, Snowflake, Cpu, Globe2, Truck, DollarSign } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Target, Layers, BarChart3, Zap, Clock, FileOutput, TrendingUp, Building2, Compass, Wrench, Snowflake, Cpu, Globe2, Truck, DollarSign, Package } from 'lucide-react';
 
 
 
@@ -292,18 +292,18 @@ const About = () => {
               </p>
             </motion.div>
 
-            {/* Specialists / suppliers */}
+            {/* Specialist suppliers */}
             <motion.div {...staggerItem} className="bg-card/50 border border-border/50 rounded-lg p-6 md:p-8 space-y-4">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-center">
                   <Globe2 className="w-4.5 h-4.5 text-primary" />
                 </div>
-                <h3 className="font-mono text-base font-semibold text-foreground">Specialists, suppliers & installers</h3>
+                <h3 className="font-mono text-base font-semibold text-foreground">Specialist suppliers & installers</h3>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 Whether you supply cooling, power distribution, busbar, fire suppression, structured cabling,
-                fibre or any of the dozens of components inside a data center, listing on CARROTT puts you in
-                front of every builder and owner planning a project near you.
+                fibre or any of the dozens of components inside a data center, listing on CARROTT as a
+                <strong> specialist supplier</strong> puts you in front of every builder and owner planning a project near you.
               </p>
               <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 space-y-2">
                 <div className="flex items-center gap-2">
@@ -312,7 +312,7 @@ const About = () => {
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   Exposing your company to the global trade network makes you a favourite to be awarded work —
-                  because buyers strongly prefer specialists close to the build. When you're local, the builder
+                  because buyers strongly prefer specialist suppliers close to the build. When you're local, the builder
                   avoids international shipping, import duties, long lead times and freight risk. That directly
                   lowers their total cost and de-risks their schedule, which makes your bid more attractive even
                   before price. Listing here turns your location into a decisive advantage instead of leaving it
@@ -320,10 +320,26 @@ const About = () => {
                   jobs flow toward you.
                 </p>
               </div>
+              <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 space-y-2">
+                <div className="flex items-center gap-2">
+                  <Package className="w-4 h-4 text-primary" />
+                  <p className="text-xs font-mono font-semibold text-primary">Private equipment price lists — builders only</p>
+                </div>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  After you register, your profile gains a <strong>Developer section</strong> where you publish an
+                  equipment price list — added by hand or imported straight from an external CSV file or URL. These
+                  prices are visible <strong>only to turnkey data center builders</strong>, never to operators or rival
+                  suppliers, so builders can construct accurate project budgets from your live pricing. You also choose
+                  exactly <strong>which builders receive a discount</strong> and by how much — each builder sees only the
+                  preferential pricing you grant them.
+                </p>
+              </div>
               <div className="grid sm:grid-cols-2 gap-3">
                 {[
                   { icon: Snowflake, title: 'Every component, its own trade', desc: 'From cooling and power to cabling and fire — list precisely what you supply and install.' },
+                  { icon: Package, title: 'Price lists from any source', desc: 'Import your catalogue from CSV or an external URL — visible only to turnkey builders.' },
                   { icon: Cpu, title: 'Ranked & discoverable', desc: 'Reviews, verification and reputation lift you up the rankings so the right buyers find you first.' },
+                  { icon: Truck, title: 'Targeted discounts', desc: 'Grant preferential pricing to the specific turnkey builders you want to win work with.' },
                 ].map((x, i) => (
                   <div key={i} className="flex items-start gap-3 bg-background/60 border border-border/40 rounded-lg p-4">
                     <x.icon className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
@@ -336,6 +352,7 @@ const About = () => {
               </div>
             </motion.div>
           </motion.div>
+
         </div>
       </section>
 

@@ -258,6 +258,65 @@ export type Database = {
         }
         Relationships: []
       }
+      dc_equipment_items: {
+        Row: {
+          category: string | null
+          created_at: string
+          created_by: string
+          currency: string
+          description: string | null
+          id: string
+          lead_time_weeks: number | null
+          list_price: number
+          name: string
+          provider_id: string | null
+          sku: string | null
+          source_url: string | null
+          unit: string | null
+          updated_at: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          created_by: string
+          currency?: string
+          description?: string | null
+          id?: string
+          lead_time_weeks?: number | null
+          list_price?: number
+          name: string
+          provider_id?: string | null
+          sku?: string | null
+          source_url?: string | null
+          unit?: string | null
+          updated_at?: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          created_by?: string
+          currency?: string
+          description?: string | null
+          id?: string
+          lead_time_weeks?: number | null
+          list_price?: number
+          name?: string
+          provider_id?: string | null
+          sku?: string | null
+          source_url?: string | null
+          unit?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dc_equipment_items_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "dc_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dc_expansion_specs: {
         Row: {
           budget_usd: number | null
@@ -827,6 +886,54 @@ export type Database = {
           years_experience?: number
         }
         Relationships: []
+      }
+      dc_supplier_discounts: {
+        Row: {
+          created_at: string
+          created_by: string
+          discount_percent: number
+          id: string
+          note: string | null
+          supplier_provider_id: string | null
+          turnkey_provider_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          discount_percent?: number
+          id?: string
+          note?: string | null
+          supplier_provider_id?: string | null
+          turnkey_provider_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          discount_percent?: number
+          id?: string
+          note?: string | null
+          supplier_provider_id?: string | null
+          turnkey_provider_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dc_supplier_discounts_supplier_provider_id_fkey"
+            columns: ["supplier_provider_id"]
+            isOneToOne: false
+            referencedRelation: "dc_providers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dc_supplier_discounts_turnkey_provider_id_fkey"
+            columns: ["turnkey_provider_id"]
+            isOneToOne: false
+            referencedRelation: "dc_providers"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       dc_talent: {
         Row: {

@@ -16,7 +16,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
-import { ArrowLeft, Globe2, Calculator, Building2, Trophy, Loader2, Plus, ExternalLink, Sparkles, MapPin, Snowflake, AlertTriangle, CheckCircle2, Layers, Lock, Trash2, Upload, Download, FileText, Eye, ShieldCheck, Users, Sprout, HeartHandshake, Megaphone, ClipboardCheck, BrainCircuit, UserRound, GraduationCap, MessageSquareQuote, Star, BarChart3 } from 'lucide-react';
+import { ArrowLeft, Globe2, Calculator, Building2, Trophy, Loader2, Plus, ExternalLink, Sparkles, MapPin, Snowflake, AlertTriangle, CheckCircle2, Layers, Lock, Trash2, Upload, Download, FileText, Eye, ShieldCheck, Users, Sprout, HeartHandshake, Megaphone, ClipboardCheck, BrainCircuit, UserRound, GraduationCap, MessageSquareQuote, Star, BarChart3, Package } from 'lucide-react';
 import {
   COOLING_OPTIONS, BUILD_OPTIONS, READINESS_ITEMS,
   estimateCost, computeReadiness, formatUsd, coolingAdvice,
@@ -42,6 +42,7 @@ import { AuditGapMatch } from '@/components/AuditGapMatch';
 import { IntelligenceLayer } from '@/components/IntelligenceLayer';
 import { CapabilityMap } from '@/components/CapabilityMap';
 import TalentMarketplace from '@/components/TalentMarketplace';
+import SupplierExchange from '@/components/SupplierExchange';
 import AcademyDirectory from '@/components/AcademyDirectory';
 import VerificationCenter from '@/components/VerificationCenter';
 import ReviewsCenter from '@/components/ReviewsCenter';
@@ -99,7 +100,9 @@ const TAB_GROUPS = [
     label: '5 · Grow & Learn',
     items: [
       { value: 'talent', title: 'Specialist Talent', icon: UserRound },
+      { value: 'supply', title: 'Supplier Pricing', icon: Package },
       { value: 'academy', title: 'Academy', icon: GraduationCap },
+
     ],
   },
   {
@@ -1346,6 +1349,11 @@ export default function Marketplace() {
               <TalentMarketplace userId={user?.id} userEmail={user?.email} isTurnkeyViewer={isTurnkeyViewer} />
             )}
           </TabsContent>
+
+          <TabsContent value="supply">
+            <SupplierExchange userId={user?.id} providers={providers as unknown as Parameters<typeof SupplierExchange>[0]['providers']} isTurnkeyViewer={isTurnkeyViewer} />
+          </TabsContent>
+
 
           <TabsContent value="academy">
             <AcademyDirectory userId={user?.id} />
