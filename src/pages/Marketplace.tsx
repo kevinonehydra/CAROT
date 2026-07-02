@@ -645,7 +645,9 @@ export default function Marketplace() {
                   </span>
                 </div>
                 <div className="pl-3 ml-[9px] border-l border-border space-y-0.5">
-                  {group.items.map((item) => (
+                  {group.items
+                    .filter((item) => !(item.value === 'talent' && isOperatorViewer))
+                    .map((item) => (
                     <TabsTrigger
                       key={item.value}
                       value={item.value}
