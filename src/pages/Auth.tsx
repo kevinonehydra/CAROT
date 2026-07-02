@@ -90,7 +90,7 @@ const Auth = () => {
           transition={{ duration: 0.6 }}
           className="relative z-10 text-center px-12"
         >
-          <h1 className="font-mono text-3xl font-bold text-foreground mb-3">TIVA</h1>
+          <h1 className="font-mono text-3xl font-bold text-foreground mb-3">CARROTT</h1>
           <p className="text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
             AI-assisted audit-readiness platform for data center certification preparation, evidence organisation, and technical compliance workflows.
           </p>
@@ -109,7 +109,7 @@ const Auth = () => {
             onClick={() => navigate('/about')}
             className="mt-8 font-mono text-xs text-muted-foreground hover:text-primary"
           >
-            Learn more about TIVA →
+            Learn more about CARROTT →
           </Button>
         </motion.div>
       </div>
@@ -124,7 +124,7 @@ const Auth = () => {
           {/* Mobile logo */}
           <div className="lg:hidden flex items-center justify-between mb-4">
             <div>
-              <h1 className="font-mono text-lg font-bold text-foreground">TIVA</h1>
+              <h1 className="font-mono text-lg font-bold text-foreground">CARROTT</h1>
               <p className="text-[10px] font-mono text-muted-foreground">Enterprise Auditing Platform</p>
             </div>
             <Button

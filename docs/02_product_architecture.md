@@ -1,8 +1,8 @@
-# TIVA Product Architecture
+# CARROTT Product Architecture
 
 ## Overview
 
-TIVA is designed as a secure audit-readiness workspace for data center certification preparation and technical compliance review.
+CARROTT is designed as a secure audit-readiness workspace for data center certification preparation and technical compliance review.
 
 The platform helps users organise audit evidence, manage workspace access, and prepare structured readiness outputs for data center compliance workflows.
 

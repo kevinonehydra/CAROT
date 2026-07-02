@@ -72,7 +72,7 @@ const TAB_GROUPS = [
   {
     label: '2 · Source & Build',
     items: [
-      { value: 'match', title: 'TIVA Match', icon: Sparkles },
+      { value: 'match', title: 'CARROTT Match', icon: Sparkles },
       { value: 'team', title: 'Build Team', icon: Users },
       { value: 'find', title: 'Find Partners', icon: Globe2 },
       { value: 'opportunities', title: 'Opportunities', icon: Megaphone },
@@ -364,7 +364,7 @@ export default function Marketplace() {
   const [siteLoading, setSiteLoading] = useState(false);
   const [siteResult, setSiteResult] = useState<SiteResult | null>(null);
 
-  // ----- Part 3: TIVA Match state -----
+  // ----- Part 3: CARROTT Match state -----
   const [matchContinent, setMatchContinent] = useState<string>('all');
   const [matchType, setMatchType] = useState<string>('all');
   const [matchInclusive, setMatchInclusive] = useState(false);
@@ -558,7 +558,7 @@ export default function Marketplace() {
       return acc;
     }, {} as Partial<Record<Continent, ContinentLeader>>);
 
-  // ----- Part 3: TIVA Match — rank providers against the current project context -----
+  // ----- Part 3: CARROTT Match — rank providers against the current project context -----
   const matchContext: MatchContext = {
     continent: matchContinent !== 'all' ? matchContinent : null,
     totalKw: totalLoad ? Number(totalLoad) : null,
@@ -599,7 +599,7 @@ export default function Marketplace() {
   return (
     <div className="min-h-screen bg-background bg-grid">
       <Helmet>
-        <title>Data Center Capability Exchange & Intelligence Hub | TIVA</title>
+        <title>Data Center Capability Exchange & Intelligence Hub | CARROTT</title>
         <meta name="description" content="Find data center builders, specialists and operators by real capability, match them to your project, assemble your build team, and get site, build and market intelligence — across every continent." />
       </Helmet>
 
@@ -1057,12 +1057,12 @@ export default function Marketplace() {
             <ExpansionSpecs userId={user?.id} />
           </TabsContent>
 
-          {/* ---------- TIVA MATCH ---------- */}
+          {/* ---------- CARROTT MATCH ---------- */}
           <TabsContent value="match" className="space-y-6">
             <Card className="border-border">
               <CardHeader>
                 <CardTitle className="font-mono text-base flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-primary" /> TIVA Match
+                  <Sparkles className="w-4 h-4 text-primary" /> CARROTT Match
                 </CardTitle>
                 <p className="text-xs text-muted-foreground font-mono">
                   Ranks providers against your project. Match improves as you fill in Site Selection &amp; Plan &amp; Cost.
@@ -1927,7 +1927,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                     </Label>
                     <p className="text-[10px] text-muted-foreground leading-relaxed">
                       Link to where your structured evidence lives (SharePoint / Google Drive / data room).
-                      TIVA only aggregates the links — nothing is stored here. Share folders as
+                      CARROTT only aggregates the links — nothing is stored here. Share folders as
                       <strong> view-only, download disabled</strong> so your evidence stays protected.
                     </p>
                     <div className="space-y-2">
@@ -1992,7 +1992,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
                     <Label className="text-xs font-mono">Client references (mission-critical environments)</Label>
                     <p className="text-[10px] text-muted-foreground leading-relaxed">
                       Give the client contact so operators can verify you. For the reference letter, paste a
-                      <strong> view-only link</strong> (download disabled). Documents are never stored on TIVA —
+                      <strong> view-only link</strong> (download disabled). Documents are never stored on CARROTT —
                       they're only kept once a tender is awarded, in the operator's own folder.
                     </p>
                     <div className="space-y-3">

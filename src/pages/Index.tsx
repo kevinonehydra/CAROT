@@ -103,7 +103,7 @@ const Dashboard = () => {
             )}
             <div>
               <p className="text-xs font-mono font-semibold tracking-wider text-foreground">
-                {org?.name || 'TIVA'}
+                {org?.name || 'CARROTT'}
               </p>
               <p className="text-[9px] font-mono text-muted-foreground tracking-[0.2em] uppercase">
                 MPT · Uptime · TIA-942

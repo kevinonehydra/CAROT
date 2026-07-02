@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { driver } from 'driver.js';
 import 'driver.js/dist/driver.css';
 
-const TOUR_STORAGE_KEY = 'tiva-onboarding-complete';
+const TOUR_STORAGE_KEY = 'carrott-onboarding-complete';
 
 export function useOnboardingTour() {
   const tourStarted = useRef(false);
@@ -19,13 +19,13 @@ export function useOnboardingTour() {
         showProgress: true,
         animate: true,
         overlayColor: 'hsl(var(--background) / 0.85)',
-        popoverClass: 'tiva-tour-popover',
+        popoverClass: 'carrott-tour-popover',
         stagePadding: 8,
         stageRadius: 12,
         steps: [
           {
             popover: {
-              title: '👋 Welcome to TIVA',
+              title: '👋 Welcome to CARROTT',
               description: 'Let\'s take a quick tour of the platform so you can start auditing right away.',
               side: 'bottom' as const,
               align: 'center' as const,

@@ -93,10 +93,10 @@ export default function SiteAdvisor() {
   return (
     <div className="min-h-screen bg-background bg-grid">
       <Helmet>
-        <title>Data Centre Site Advisor — TIA-942 Suitability | TIVA</title>
+        <title>Data Centre Site Advisor — TIA-942 Suitability | CARROTT</title>
         <meta name="description" content="Free TIA-942 site selection tool. Score a candidate data centre site for tenant fit, flag disqualifiers, and find the Rated level it can realistically support." />
         <link rel="canonical" href="https://mobile-audit-wiz.lovable.app/site-advisor" />
-        <meta property="og:title" content="Data Centre Site Advisor — TIA-942 Suitability | TIVA" />
+        <meta property="og:title" content="Data Centre Site Advisor — TIA-942 Suitability | CARROTT" />
         <meta property="og:description" content="Free TIA-942 site selection tool to score data centre site suitability and tenant fit." />
         <meta property="og:url" content="https://mobile-audit-wiz.lovable.app/site-advisor" />
       </Helmet>

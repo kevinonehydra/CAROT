@@ -47,18 +47,18 @@ const About = () => {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Helmet>
-        <title>About TIVA — Data Centre Audit Platform</title>
-        <meta name="description" content="TIVA is a data center audit platform and Capability Exchange & Intelligence Hub — evidence capture, compliance against Uptime Tier and TIA-942, plus matching to builders, specialists and operators worldwide." />
+        <title>About CARROTT — Data Centre Audit Platform</title>
+        <meta name="description" content="CARROTT is a data center audit platform and Capability Exchange & Intelligence Hub — evidence capture, compliance against Uptime Tier and TIA-942, plus matching to builders, specialists and operators worldwide." />
         <link rel="canonical" href="https://mobile-audit-wiz.lovable.app/about" />
-        <meta property="og:title" content="About TIVA — Data Centre Audit Platform" />
-        <meta property="og:description" content="TIVA structures every step of the data centre audit process — evidence capture, compliance tracking, and report generation." />
+        <meta property="og:title" content="About CARROTT — Data Centre Audit Platform" />
+        <meta property="og:description" content="CARROTT structures every step of the data centre audit process — evidence capture, compliance tracking, and report generation." />
         <meta property="og:url" content="https://mobile-audit-wiz.lovable.app/about" />
       </Helmet>
       {/* Nav */}
       <header className="border-b border-border/50 bg-background/80 backdrop-blur-xl sticky top-0 z-50">
         <div className="container flex items-center justify-between h-14">
           <button onClick={() => navigate('/')} className="flex items-center gap-2">
-            <span className="text-xs font-mono font-semibold tracking-wider text-foreground">TIVA</span>
+            <span className="text-xs font-mono font-semibold tracking-wider text-foreground">CARROTT</span>
             <span className="text-[9px] font-mono text-muted-foreground tracking-[0.15em] uppercase hidden sm:inline">
               Audit Platform
             </span>
@@ -90,7 +90,7 @@ const About = () => {
             </h1>
             <p className="text-base md:text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto">
               You receive the purchase order, mobilise to site, collect evidence, and deliver
-              an audit report. TIVA structures every step of that process so you spend less
+              an audit report. CARROTT structures every step of that process so you spend less
               time on admin and more time on assessment.
             </p>
             <div className="flex items-center justify-center gap-3 pt-4">
@@ -152,12 +152,12 @@ const About = () => {
       <section className="py-20 md:py-28 border-b border-border/30 bg-card/30">
         <div className="container max-w-4xl">
           <motion.div {...fadeUp} className="mb-12">
-            <SectionLabel>What TIVA Does</SectionLabel>
+            <SectionLabel>What CARROTT Does</SectionLabel>
             <SectionHeading>
               Your Audit Workflow — Structured, Accelerated, Consistent
             </SectionHeading>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-              TIVA gives you the structure to move from evidence collection to delivered report
+              CARROTT gives you the structure to move from evidence collection to delivered report
               with speed and precision — every engagement, every time.
             </p>
           </motion.div>
@@ -193,7 +193,7 @@ const About = () => {
             </SectionHeading>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
               The biggest constraint on your practice isn't finding clients — it's the time each
-              engagement takes from PO to delivered report. TIVA compresses that timeline.
+              engagement takes from PO to delivered report. CARROTT compresses that timeline.
             </p>
           </motion.div>
           <motion.div {...staggerContainer} className="grid sm:grid-cols-3 gap-4">
@@ -304,7 +304,7 @@ const About = () => {
               <span className="text-gradient-primary">Audit Practice Faster</span>
             </h2>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-xl mx-auto">
-              You already know how to audit a data centre. TIVA gives you the structure to
+              You already know how to audit a data centre. CARROTT gives you the structure to
               do it faster, more consistently, and at scale — so you can take on more
               engagements and deliver better results.
             </p>
