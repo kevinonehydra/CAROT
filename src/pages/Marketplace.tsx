@@ -1331,7 +1331,7 @@ export default function Marketplace() {
           </TabsContent>
 
           <TabsContent value="talent">
-            <TalentMarketplace userId={user?.id} userEmail={user?.email} />
+            <TalentMarketplace userId={user?.id} userEmail={user?.email} isTurnkeyViewer={isTurnkeyViewer} />
           </TabsContent>
 
           <TabsContent value="academy">
