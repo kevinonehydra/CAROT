@@ -1,36 +1,41 @@
-# Turnkey ↔ Specialist Gating, Trust Tiers & Invite-Only RFPs
+# Plan: Clean live data + add a "Sample Data" showcase tab
 
-Your guidance drives the order: **ship the trust tier and the hard gates/filters first**; the weighted match percentage is a v2 layer. This plan delivers Phase 1 + 2 now and explicitly parks the percentage engine for later.
+## Goal
+Make the tool investor-honest: the live product shows **no fake companies** and reflects genuine (currently empty) state, while a separate, clearly-labeled **Sample Data** tab shows exactly how each feature looks once the platform has traction.
 
-## What changes for users
+## What's actually "fake" today
+- The database holds **30 placeholder companies** in the provider table (all system-seeded, no real owner). These feed Insights, Find Partners, Match, Build Team, Inclusive Economy, Capability Map, and the "Live capability network · N providers" counter.
+- Every other feature tab already reads live data and is empty, so they will correctly show real empty states with no change needed.
 
-- **Operators choose their builders.** When an owner/operator (Raxio, telcos, banks, etc.) posts an RFI/RFP/RFQ, they see the full list of qualified turnkey builders and tick exactly who is allowed to see and respond. No one else — and **never a specialist** — can see that request.
-- **"Turnkey builder" becomes earned, not self-declared.** To list as turnkey you must submit evidence of: (1) Uptime Institute Tier Designer personnel, (2) ≥3 completed turnkey builds. Until verified, the company cannot see or respond to RFPs.
-- **Specialists are structured too.** A specialist records which turnkey builder(s) contracted them and how many projects — so that space stays controlled. Specialists never see operator RFPs.
-- **Trust shows as a tier, not a naked score.** Cards show a tier badge (**Leader / Established / Verified / Unverified**) plus the inspectable evidence (certs verified, projects, value delivered). The raw number stays internal, used only to sort and break ties.
+## Step 1 — Preserve the sample dataset, then clear live data
+1. Snapshot the 30 seeded provider rows into a static file `src/lib/sample-providers.ts` (pure client-side constant, typed to match the existing `Provider` shape). This becomes the data source for the Sample Data tab — it never touches the database.
+2. Run a migration that deletes only the system-seeded rows:
+   ```text
+   DELETE FROM public.dc_providers WHERE created_by IS NULL;
+   ```
+   Real companies registered by users (`created_by` set) are untouched.
 
-## Phase 1 — Trust tiers + hard gates (this build)
+After this, all live tabs show authentic empty states, and the sidebar counter reads "0 providers" (real).
 
-### Data model
-- `dc_providers`: add `turnkey_qualified boolean`, `tier_designers jsonb` (named personnel + evidence), `turnkey_build_count int`, `turnkey_evidence text[]`; for specialists add `contracted_by text[]` (turnkey builders) and `contracted_project_count int`.
-- New table `dc_opportunity_recipients` (`opportunity_id`, `provider_id`/`recipient_user_id`) — the operator's allow-list.
-- RLS: an opportunity + its responses are readable **only** by the creator and users whose provider is on the recipient allow-list **and** is a qualified turnkey builder. Specialists are excluded by policy.
-- Trust tier derived from the existing internal `score` column (kept, hidden from display).
+## Step 2 — Add one "Sample Data" tab
+- Add a new sidebar entry at the top (its own group, e.g. **"Preview"**) labeled **"Sample Data (Demo)"** with a distinct icon and a small "DEMO" badge so it's never confused with live data.
+- The tab renders a **populated version of the marketplace** driven entirely by `sample-providers.ts`:
+  - The existing `HubOverview` component (KPI strip, coverage globe, verification ring) fed the sample providers.
+  - A read-only provider directory grid using the same card styling as Find Partners.
+- A prominent banner at the top of the tab:
+  > "Illustrative preview — this is how CARROTT looks with an active network. No live company here is real; this shows the product at scale."
+- All actions in this tab are display-only (no register/contact writes).
 
-### UI
-- **Add/Edit company (turnkey path):** new required evidence fields (Tier Designer personnel, ≥3 builds + links). Submitting flags `turnkey_qualified=false` pending verification; until then a clear "Pending qualification" state and no RFP access.
-- **Opportunity Board:** when posting, operator gets a searchable, tickable list of qualified turnkey builders to target. Builders see only opportunities they were invited to. Specialists never see the RFP surface.
-- **Cards & passports:** remove the bare numeric score; show tier badge + evidence stats. Applies to Find Partners cards and the public passport.
+## Step 3 — Remove lingering placeholder wording
+- Ensure empty-state copy on live tabs is intentional and confident (e.g. Find Partners empty state: "No companies have listed yet — be the first" with a link to List Your Company), rather than looking broken.
+- Keep the "Live capability network" counter honest (it will show the real count).
 
-## Phase 2 — Hard requirement filters (this build)
-Browse/search gets gate-style filters (region, required certification, minimum capacity, availability) that **exclude** non-matching vendors rather than softly downranking them.
-
-## Parked for v2 — Weighted match percentage
-Soft-signal weighting (specialization depth, project-type fit, price band, timeline) producing a "94% match" shown only inside search results with reasons attached. Not built until there's enough vetted, structured passport data to discriminate.
+## Out of scope
+- No changes to business logic, scoring, matching, or database schema beyond the single delete.
+- No duplication of every tab — one consolidated Sample Data showcase captures the intent ("this is how the feature would look with traction") without cluttering the journey.
 
 ## Technical notes
-- Migration adds columns + `dc_opportunity_recipients` with GRANTs and RLS (allow-list + turnkey-qualified check via a security-definer helper, mirroring `can_view_expansion_spec`).
-- Tier derivation helper in `src/lib/dc-marketplace.ts` (`computeTier(score, verified, badges)`), reused by cards, passport, and analytics.
-- Verification of turnkey evidence routes through the existing `dc_verification_requests` flow.
-
-Confirm and I'll start with the migration + trust tier display, then the invite-only RFP gating.
+- New file: `src/lib/sample-providers.ts` (static array, ~30 records).
+- Edit: `src/pages/Marketplace.tsx` — add the tab to `TAB_GROUPS`, add a `TabsContent value="sample"`, wire the sample dataset + banner, tidy empty-state copy.
+- Migration: single `DELETE` on `dc_providers` for system-seeded rows.
+- Verify with a typecheck and a quick Playwright screenshot of both the empty live tab and the populated Sample Data tab.
