@@ -1728,6 +1728,22 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
   const toggleIn = (setter: Dispatch<SetStateAction<string[]>>, v: string) =>
     setter((prev) => prev.includes(v) ? prev.filter((x) => x !== v) : [...prev, v]);
 
+  const uploadLogo = async (file: File) => {
+    if (!userId) { toast.error('Please sign in first'); return; }
+    if (!file.type.startsWith('image/')) { toast.error('Please choose an image file'); return; }
+    if (file.size > 2 * 1024 * 1024) { toast.error('Logo must be under 2MB'); return; }
+    setLogoUploading(true);
+    const ext = file.name.split('.').pop() || 'png';
+    const path = `${userId}/${Date.now()}.${ext}`;
+    const { error } = await supabase.storage.from('logos').upload(path, file, { upsert: true });
+    if (error) { setLogoUploading(false); toast.error('Could not upload logo'); return; }
+    const { data } = supabase.storage.from('logos').getPublicUrl(path);
+    setLogoUrl(data.publicUrl);
+    setLogoUploading(false);
+    toast.success('Logo uploaded');
+  };
+
+
   const submit = async () => {
     if (!userId) { toast.error('Please sign in first'); return; }
     if (!form.company_name.trim() || !form.continent) { toast.error('Company name and continent are required'); return; }
