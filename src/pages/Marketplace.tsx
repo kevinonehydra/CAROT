@@ -2230,7 +2230,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
 
 
               {/* Part 1 — Capability Passport (not for operators) */}
-              {type !== 'operator' && (
+              {type !== 'operator' && type !== 'shipping' && (
               <div className="pt-2 border-t border-border space-y-4">
 
                 <p className="text-xs font-mono uppercase tracking-wider text-primary">Capability passport</p>
