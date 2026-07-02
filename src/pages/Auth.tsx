@@ -92,10 +92,10 @@ const Auth = () => {
         >
           <h1 className="font-mono text-3xl font-bold text-foreground mb-3">CARROTT</h1>
           <p className="text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
-            AI-assisted audit-readiness platform for data center certification preparation, evidence organisation, and technical compliance workflows.
+            Critical Infrastructure Intelligence for data centers — assess readiness, rank opportunities, and connect with the builders, specialists and operators who deliver.
           </p>
           <p className="text-xs text-muted-foreground/70 max-w-md mx-auto leading-relaxed mt-3">
-            Designed with reference to TIA-942, Uptime Institute tier-readiness workflows, ISO 27001-style evidence controls, and internal engineering audit processes.
+            Capability intelligence, cost &amp; readiness planning, and a global capability exchange — benchmarked to TIA-942 and Uptime Institute Tier standards.
           </p>
           <div className="mt-8 grid grid-cols-3 gap-4">
             {['TIA-942', 'Uptime Tier', 'ISO 27001'].map(std => (
