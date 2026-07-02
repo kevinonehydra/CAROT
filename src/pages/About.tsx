@@ -47,12 +47,12 @@ const About = () => {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Helmet>
-        <title>About CARROTT — Data Centre Audit Platform</title>
-        <meta name="description" content="CARROTT is a data center audit platform and Capability Exchange & Intelligence Hub — evidence capture, compliance against Uptime Tier and TIA-942, plus matching to builders, specialists and operators worldwide." />
-        <link rel="canonical" href="https://mobile-audit-wiz.lovable.app/about" />
-        <meta property="og:title" content="About CARROTT — Data Centre Audit Platform" />
-        <meta property="og:description" content="CARROTT structures every step of the data centre audit process — evidence capture, compliance tracking, and report generation." />
-        <meta property="og:url" content="https://mobile-audit-wiz.lovable.app/about" />
+        <title>About CARROTT — Critical Infrastructure Intelligence for Data Centers</title>
+        <meta name="description" content="CARROTT is Capability Intelligence that Assures Readiness, Ranks Opportunities and Routes Trusted Trade for data centers — audit against Uptime Tier and TIA-942, plus matching to builders, specialists and operators worldwide." />
+        <link rel="canonical" href="https://ahware.io/about" />
+        <meta property="og:title" content="About CARROTT — Critical Infrastructure Intelligence for Data Centers" />
+        <meta property="og:description" content="Capability Intelligence that Assures Readiness, Ranks Opportunities and Routes Trusted Trade for data centers." />
+        <meta property="og:url" content="https://ahware.io/about" />
       </Helmet>
       {/* Nav */}
       <header className="border-b border-border/50 bg-background/80 backdrop-blur-xl sticky top-0 z-50">
@@ -60,8 +60,9 @@ const About = () => {
           <button onClick={() => navigate('/')} className="flex items-center gap-2">
             <span className="text-xs font-mono font-semibold tracking-wider text-foreground">CARROTT</span>
             <span className="text-[9px] font-mono text-muted-foreground tracking-[0.15em] uppercase hidden sm:inline">
-              Audit Platform
+              Infrastructure Intelligence
             </span>
+
           </button>
           <div className="flex items-center gap-2">
             <Button onClick={() => navigate('/about')} variant="ghost" size="sm" className="font-mono text-[11px] h-8 text-muted-foreground">
