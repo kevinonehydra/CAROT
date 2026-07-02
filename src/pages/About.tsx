@@ -235,17 +235,17 @@ const About = () => {
       <section className="py-20 md:py-28 border-b border-border/30 bg-card/30">
         <div className="container max-w-4xl">
           <motion.div {...fadeUp} className="mb-12">
-            <SectionLabel>Your Workflow</SectionLabel>
+            <SectionLabel>How It Works</SectionLabel>
             <SectionHeading>
-              PO Received → Evidence Collected → Report Delivered
+              Plan → Assess → Connect → Build
             </SectionHeading>
           </motion.div>
           <motion.div {...staggerContainer} className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
-              { step: '01', title: 'Set Up the Engagement', desc: 'Create a new audit workspace from your PO details — facility name, tier target, scope. The framework loads automatically.' },
-              { step: '02', title: 'Capture Evidence on Site', desc: 'Upload documents, photos, specifications, and design records into a structured workspace as you work through the facility.' },
-              { step: '03', title: 'Map Against Standards', desc: 'Your evidence is evaluated against Uptime Tier Standards and TIA-942 requirements. Gaps and risks are flagged automatically.' },
-              { step: '04', title: 'Generate & Deliver', desc: 'Produce a structured, audit-ready report from your captured evidence and submit to your client.' },
+              { step: '01', title: 'Plan & Cost', desc: 'Enter your IT load and targets. CARROTT estimates rack counts, CAPEX and readiness against real $/MW benchmarks.' },
+              { step: '02', title: 'Assess Readiness', desc: 'Benchmark your facility or design against Uptime Tier Standards and TIA-942. Gaps and risks are flagged automatically.' },
+              { step: '03', title: 'Explore the Exchange', desc: 'Browse a live 3D capability exchange of ranked builders, specialists and operators — filtered by capability and region.' },
+              { step: '04', title: 'Route Trusted Trade', desc: 'Send invite-only RFPs, review trust tiers and verification, and connect with the partners best matched to your build.' },
             ].map((item, i) => (
               <motion.div
                 key={i}
