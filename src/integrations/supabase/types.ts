@@ -756,6 +756,7 @@ export type Database = {
           freight_types: string[]
           id: string
           is_leader: boolean
+          logo_url: string | null
           maturity_level: string | null
           operational_capacity_mw: number
           ownership_attributes: string[]
@@ -812,6 +813,7 @@ export type Database = {
           freight_types?: string[]
           id?: string
           is_leader?: boolean
+          logo_url?: string | null
           maturity_level?: string | null
           operational_capacity_mw?: number
           ownership_attributes?: string[]
@@ -868,6 +870,7 @@ export type Database = {
           freight_types?: string[]
           id?: string
           is_leader?: boolean
+          logo_url?: string | null
           maturity_level?: string | null
           operational_capacity_mw?: number
           ownership_attributes?: string[]
