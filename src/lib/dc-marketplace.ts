@@ -587,6 +587,7 @@ export interface TeamProviderInput extends MatchProviderInput {
   country?: string | null;
   email?: string | null;
   website?: string | null;
+  logo_url?: string | null;
 }
 
 export interface RoleAssignment {
