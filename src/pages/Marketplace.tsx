@@ -1403,6 +1403,7 @@ export default function Marketplace() {
                   <SelectItem value="turnkey">Turnkey data center builders</SelectItem>
                   <SelectItem value="specialist">Specialists</SelectItem>
                   <SelectItem value="operator">Data center operators</SelectItem>
+                  <SelectItem value="shipping">Shipping / logistics</SelectItem>
                 </SelectContent>
               </Select>
               {filterType === 'specialist' && (
