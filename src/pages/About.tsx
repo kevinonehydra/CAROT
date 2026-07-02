@@ -109,31 +109,31 @@ const About = () => {
           <motion.div {...fadeUp} className="mb-12">
             <SectionLabel>The Problem</SectionLabel>
             <SectionHeading>
-              You Know the Audit. The Process Around It Is What Slows You Down.
+              Building Data Centers Is Complex, Fragmented and Opaque.
             </SectionHeading>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-              The assessment itself isn't the bottleneck. It's everything around it — assembling
-              evidence, structuring documentation, chasing compliance gaps, and manually compiling
-              reports from scratch every time.
+              Owners struggle to estimate real cost and readiness. Builders and specialists are
+              scattered and hard to compare. Compliance standards are dense. The intelligence
+              needed to make confident decisions is spread across spreadsheets, inboxes and heads.
             </p>
           </motion.div>
           <motion.div {...staggerContainer} className="grid md:grid-cols-2 gap-4">
             {[
               {
-                title: 'Hours Lost to Document Assembly',
-                desc: 'Every engagement starts with blank templates, scattered evidence files, and manual formatting. The same setup work, repeated every time.',
+                title: 'Cost & Readiness Are Guesswork',
+                desc: 'Without reliable benchmarks, teams under- or over-scope builds, misjudge CAPEX, and discover risks far too late.',
               },
               {
-                title: 'Inconsistent Report Quality',
-                desc: 'When reports are built from scratch, quality varies between engagements — and between auditors on the same team.',
+                title: 'The Supply Side Is Fragmented',
+                desc: 'Finding and vetting turnkey builders, specialists and operators across regions is slow, manual and full of blind spots.',
               },
               {
                 title: 'Standards Are Complex to Track',
-                desc: 'Uptime Tier Standards, TIA-942, and related frameworks impose detailed, interconnected requirements that are easy to miss under time pressure.',
+                desc: 'Uptime Tier Standards, TIA-942, and related frameworks impose detailed, interconnected requirements that are easy to miss.',
               },
               {
-                title: 'Gaps Found Too Late',
-                desc: 'Without structured pre-audit validation, compliance gaps surface during formal assessments — causing rework, delays, and difficult conversations with clients.',
+                title: 'No Single Source of Intelligence',
+                desc: 'Capability, capacity, pricing and trust signals live everywhere except one place — so decisions get made with partial information.',
               },
             ].map((item, i) => (
               <motion.div
