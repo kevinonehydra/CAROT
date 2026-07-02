@@ -102,16 +102,35 @@ export default function ShippingMarketplace({
 
   const providerName = (id: string | null) => providers.find((p) => p.id === id)?.company_name ?? 'Shipper';
 
+  const openShipments = shipments.filter((s) => (s.status ?? 'open') === 'open').length;
+  const activeAgents = new Set(bids.map((b) => b.created_by)).size;
+  const lanes = new Set(shipments.map((s) => `${s.origin} → ${s.destination}`)).size;
+
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="font-mono text-lg font-bold text-foreground flex items-center gap-2">
-          <Ship className="w-5 h-5 text-primary" /> Shipping & Logistics Exchange
-        </h2>
-        <p className="text-sm text-muted-foreground mt-1 max-w-3xl">
-          Turnkey builders and specialist suppliers post cargo; logistics agents bid to move it worldwide.
-          Design your load in 3D, auto-pull HS codes, and ship on your chosen Incoterm.
-        </p>
+      <div className="relative overflow-hidden rounded-xl border border-border bg-gradient-to-br from-primary/10 via-background to-background p-6">
+        <div className="absolute -right-10 -top-10 opacity-10 pointer-events-none">
+          <Globe2 className="w-48 h-48 text-primary" />
+        </div>
+        <div className="relative">
+          <Badge variant="outline" className="font-mono text-[10px] uppercase tracking-widest mb-3">
+            <Route className="w-3 h-3 mr-1" /> Logistics Intelligence
+          </Badge>
+          <h2 className="font-mono text-2xl font-bold text-foreground flex items-center gap-2">
+            <Ship className="w-6 h-6 text-primary" /> Global Shipping Network
+          </h2>
+          <p className="text-sm text-muted-foreground mt-2 max-w-3xl">
+            The trusted trade lane for critical infrastructure. Turnkey builders and specialist suppliers post cargo;
+            vetted logistics agents compete to move it across every continent. Design your load in 3D, auto-pull HS
+            codes, run bid wars or list fixed rates — all on your chosen Incoterm.
+          </p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
+            <NetStat icon={Container} label="Open cargo" value={openShipments} />
+            <NetStat icon={Truck} label="Active agents" value={activeAgents} />
+            <NetStat icon={Route} label="Trade lanes" value={lanes} />
+            <NetStat icon={ShieldCheck} label="Incoterms" value={INCOTERMS.length} />
+          </div>
+        </div>
       </div>
 
       <Tabs defaultValue={isAgent ? 'board' : 'post'} className="w-full">
