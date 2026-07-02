@@ -1,0 +1,1 @@
+DELETE FROM public.dc_providers WHERE created_by IS NULL;
