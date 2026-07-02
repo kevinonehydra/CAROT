@@ -23,6 +23,7 @@ import AuditorGate from "./pages/AuditorGate";
 import AuditeeDashboard from "./pages/AuditeeDashboard";
 import NotFound from "./pages/NotFound";
 import About from "./pages/About";
+import Investors from "./pages/Investors";
 import Marketplace from "./pages/Marketplace";
 import ProviderPassport from "./pages/ProviderPassport";
 import QAPreview from "./pages/QAPreview";
