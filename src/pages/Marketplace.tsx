@@ -99,7 +99,9 @@ const TAB_GROUPS = [
     label: '5 · Grow & Learn',
     items: [
       { value: 'talent', title: 'Specialist Talent', icon: UserRound },
+      { value: 'supply', title: 'Supplier Pricing', icon: Package },
       { value: 'academy', title: 'Academy', icon: GraduationCap },
+
     ],
   },
   {
