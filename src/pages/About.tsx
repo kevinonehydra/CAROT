@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, Target, Layers, BarChart3, Zap, Clock, FileOutput, TrendingUp } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Target, Layers, BarChart3, Zap, Clock, FileOutput, TrendingUp, Building2, Compass, Wrench, Snowflake, Cpu, Globe2, Truck, DollarSign } from 'lucide-react';
 
 
 
