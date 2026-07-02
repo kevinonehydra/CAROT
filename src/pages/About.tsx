@@ -301,17 +301,17 @@ const About = () => {
           <motion.div {...fadeUp} className="space-y-6">
             <SectionLabel>Get Started</SectionLabel>
             <h2 className="text-2xl md:text-4xl font-mono font-bold text-foreground leading-tight tracking-tight">
-              The Tool That Makes Your{' '}
-              <span className="text-gradient-primary">Audit Practice Faster</span>
+              The Intelligence Layer for{' '}
+              <span className="text-gradient-primary">Data Center Infrastructure</span>
             </h2>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-xl mx-auto">
-              You already know how to audit a data centre. CARROTT gives you the structure to
-              do it faster, more consistently, and at scale — so you can take on more
-              engagements and deliver better results.
+              Whether you're planning a new build, benchmarking an existing facility, or looking
+              for the right partners to deliver it — CARROTT gives you the intelligence to
+              decide, connect and build with confidence.
             </p>
             <div className="flex items-center justify-center gap-3 pt-4">
               <Button onClick={() => navigate('/auth')} size="sm" className="gap-2 font-mono text-xs h-10 px-6">
-                Start Your Free Trial <ArrowRight className="w-3.5 h-3.5" />
+                Get Started <ArrowRight className="w-3.5 h-3.5" />
               </Button>
             </div>
           </motion.div>
