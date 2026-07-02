@@ -1765,6 +1765,7 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
       planned_capacity_mw: parseFloat(form.planned_capacity_mw) || 0,
       specialist_category: type === 'specialist' ? (caps[0] ?? null) : null,
       capabilities: caps,
+      freight_types: type === 'shipping' ? freightTypes : [],
       description: form.description.trim() || null,
       website: form.website.trim() || null,
       address: form.address.trim() || null,
