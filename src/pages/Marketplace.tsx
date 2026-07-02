@@ -1689,6 +1689,8 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
   });
   const [caps, setCaps] = useState<string[]>([]);
   const [freightTypes, setFreightTypes] = useState<string[]>([]);
+  const [logoUrl, setLogoUrl] = useState('');
+  const [logoUploading, setLogoUploading] = useState(false);
   const [capSearch, setCapSearch] = useState('');
   // Part 1 — capability passport multi-selects
   const [capabilityTags, setCapabilityTags] = useState<string[]>([]);
