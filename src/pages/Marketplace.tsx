@@ -558,6 +558,17 @@ export default function Marketplace() {
       return acc;
     }, {} as Partial<Record<Continent, ContinentLeader>>);
 
+  // The signed-in user is a turnkey builder if they own a listed turnkey
+  // provider profile — only they may see talent rates & full CVs.
+  const isTurnkeyViewer = providers.some(
+    (p) => p.created_by === user?.id && p.provider_type === 'turnkey',
+  );
+  // Operators must not see the Specialist Talent area at all.
+  const isOperatorViewer =
+    !isTurnkeyViewer &&
+    providers.some((p) => p.created_by === user?.id && p.provider_type === 'operator');
+
+
   // ----- Part 3: CARROTT Match — rank providers against the current project context -----
   const matchContext: MatchContext = {
     continent: matchContinent !== 'all' ? matchContinent : null,
@@ -634,7 +645,9 @@ export default function Marketplace() {
                   </span>
                 </div>
                 <div className="pl-3 ml-[9px] border-l border-border space-y-0.5">
-                  {group.items.map((item) => (
+                  {group.items
+                    .filter((item) => !(item.value === 'talent' && isOperatorViewer))
+                    .map((item) => (
                     <TabsTrigger
                       key={item.value}
                       value={item.value}
@@ -1325,7 +1338,13 @@ export default function Marketplace() {
           </TabsContent>
 
           <TabsContent value="talent">
-            <TalentMarketplace userId={user?.id} userEmail={user?.email} />
+            {isOperatorViewer ? (
+              <div className="text-center py-16 text-muted-foreground text-sm">
+                The Specialist Talent area is reserved for turnkey builders and specialists.
+              </div>
+            ) : (
+              <TalentMarketplace userId={user?.id} userEmail={user?.email} isTurnkeyViewer={isTurnkeyViewer} />
+            )}
           </TabsContent>
 
           <TabsContent value="academy">

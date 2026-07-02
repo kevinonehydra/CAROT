@@ -832,15 +832,21 @@ export type Database = {
         Row: {
           availability: string | null
           certifications: string[]
+          competence_level: string | null
           contact_email: string | null
           contact_phone: string | null
           continent: string
           country: string | null
           created_at: string
           dc_experience: string[]
+          dc_experience_text: string | null
+          discipline: string | null
           experience_level: string | null
           full_name: string
+          hourly_rate_usd: number | null
           id: string
+          non_dc_experience_text: string | null
+          non_dc_sectors: string[]
           references_text: string | null
           remote_advisory: boolean
           role: string
@@ -857,15 +863,21 @@ export type Database = {
         Insert: {
           availability?: string | null
           certifications?: string[]
+          competence_level?: string | null
           contact_email?: string | null
           contact_phone?: string | null
           continent: string
           country?: string | null
           created_at?: string
           dc_experience?: string[]
+          dc_experience_text?: string | null
+          discipline?: string | null
           experience_level?: string | null
           full_name: string
+          hourly_rate_usd?: number | null
           id?: string
+          non_dc_experience_text?: string | null
+          non_dc_sectors?: string[]
           references_text?: string | null
           remote_advisory?: boolean
           role: string
@@ -882,15 +894,21 @@ export type Database = {
         Update: {
           availability?: string | null
           certifications?: string[]
+          competence_level?: string | null
           contact_email?: string | null
           contact_phone?: string | null
           continent?: string
           country?: string | null
           created_at?: string
           dc_experience?: string[]
+          dc_experience_text?: string | null
+          discipline?: string | null
           experience_level?: string | null
           full_name?: string
+          hourly_rate_usd?: number | null
           id?: string
+          non_dc_experience_text?: string | null
+          non_dc_sectors?: string[]
           references_text?: string | null
           remote_advisory?: boolean
           role?: string
@@ -1249,7 +1267,24 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      dc_talent_directory: {
+        Row: {
+          full_name: string | null
+          id: string | null
+          years_experience: number | null
+        }
+        Insert: {
+          full_name?: string | null
+          id?: string | null
+          years_experience?: number | null
+        }
+        Update: {
+          full_name?: string | null
+          id?: string | null
+          years_experience?: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       can_assign_profile_org: {
@@ -1282,6 +1317,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_turnkey_builder: { Args: { _user_id: string }; Returns: boolean }
       move_to_dlq: {
         Args: {
           dlq_name: string

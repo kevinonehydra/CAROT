@@ -1313,6 +1313,66 @@ export const TALENT_EXPERIENCE_LEVELS = [
 ] as const;
 export type TalentExperienceLevel = (typeof TALENT_EXPERIENCE_LEVELS)[number];
 
+// Competence levels used by turnkey builders to assemble a team by discipline.
+export const TALENT_LEVELS = [
+  'Level 1 · Engineer',
+  'Level 2 · Technician',
+  'Level 3 · General labour',
+] as const;
+export type TalentLevel = (typeof TALENT_LEVELS)[number];
+
+// Disciplines a person works in, across the data-center trades.
+export const TALENT_DISCIPLINES = [
+  'Electrical',
+  'Mechanical / Cooling',
+  'Controls / BMS / DCIM',
+  'Fire protection',
+  'Structured cabling & fibre',
+  'Security systems',
+  'Civil & structural',
+  'Commissioning',
+  'Project management',
+  'Health & safety',
+  'Energy & sustainability',
+  'Audit & compliance',
+] as const;
+export type TalentDiscipline = (typeof TALENT_DISCIPLINES)[number];
+
+// Non-data-center sectors people may have prior experience in.
+export const NON_DC_SECTORS = [
+  'Commercial buildings',
+  'Industrial / manufacturing',
+  'Oil, gas & petrochemical',
+  'Utilities & power generation',
+  'Healthcare',
+  'Telecommunications',
+  'Mining',
+  'Transport & rail',
+  'Marine / offshore',
+  'Renewables',
+] as const;
+
+// Competence strength (0–100) for the capability bar shown to turnkey builders.
+export function computeCompetence(t: {
+  years_experience?: number;
+  competence_level?: string | null;
+  skills?: string[];
+  certifications?: string[];
+  dc_experience?: string[];
+  dc_experience_text?: string | null;
+}): number {
+  const years = Math.min((t.years_experience ?? 0) * 3, 35);
+  const levelBoost =
+    t.competence_level?.startsWith('Level 1') ? 20 :
+    t.competence_level?.startsWith('Level 2') ? 12 :
+    t.competence_level?.startsWith('Level 3') ? 5 : 0;
+  const skills = Math.min((t.skills ?? []).length * 2.5, 15);
+  const certs = Math.min((t.certifications ?? []).length * 4, 16);
+  const dcSectors = Math.min((t.dc_experience ?? []).length * 1.5, 9);
+  const dcDepth = (t.dc_experience_text ?? '').length > 120 ? 5 : (t.dc_experience_text ?? '').length > 0 ? 2 : 0;
+  return Math.round(Math.min(years + levelBoost + skills + certs + dcSectors + dcDepth, 100));
+}
+
 export const TALENT_SKILLS = [
   'Power distribution (MV/LV)',
   'UPS & battery systems',
