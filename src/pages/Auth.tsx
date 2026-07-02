@@ -143,9 +143,9 @@ const Auth = () => {
             </h2>
             <p className="text-sm text-muted-foreground mt-1">
               {mode === 'login'
-                ? 'Sign in to your audit workspace'
+                ? 'Sign in to your workspace'
                 : mode === 'signup'
-                ? 'Start your data centre audit journey'
+                ? 'Start planning, ranking and connecting'
                 : 'Enter your email to receive a reset link'}
             </p>
           </div>
