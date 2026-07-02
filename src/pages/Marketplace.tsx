@@ -1138,6 +1138,11 @@ export default function Marketplace() {
                       <span className={`text-2xl font-mono font-bold ${match.score >= 70 ? 'text-emerald-400' : match.score >= 45 ? 'text-amber-400' : 'text-muted-foreground'}`}>{match.score}</span>
                       <span className="text-[8px] font-mono text-muted-foreground">/ 100</span>
                     </div>
+                    {p.logo_url && (
+                      <div className="w-10 h-10 shrink-0 rounded-md border border-border bg-background flex items-center justify-center overflow-hidden">
+                        <img src={p.logo_url} alt={`${p.company_name} logo`} className="w-full h-full object-contain" loading="lazy" />
+                      </div>
+                    )}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="font-mono font-semibold text-foreground">{p.company_name}</h3>
