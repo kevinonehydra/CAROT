@@ -155,19 +155,19 @@ const About = () => {
           <motion.div {...fadeUp} className="mb-12">
             <SectionLabel>What CARROTT Does</SectionLabel>
             <SectionHeading>
-              Your Audit Workflow — Structured, Accelerated, Consistent
+              One Platform — Plan, Assess, Connect and Decide
             </SectionHeading>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-              CARROTT gives you the structure to move from evidence collection to delivered report
-              with speed and precision — every engagement, every time.
+              CARROTT brings capability intelligence, readiness assessment and a global
+              capability exchange into a single command center for data center infrastructure.
             </p>
           </motion.div>
           <motion.div {...staggerContainer} className="space-y-3">
             {[
-              { icon: Layers, text: 'Capture and organise evidence into a structured, auditable workspace as you work on site' },
-              { icon: Target, text: 'Map your findings against Uptime Tier Standards, TIA-942, and applicable compliance frameworks automatically' },
-              { icon: BarChart3, text: 'Identify compliance gaps and missing documentation before your client discovers them' },
-              { icon: FileOutput, text: 'Generate consistent, audit-ready reports directly from your captured evidence — no more starting from blank documents' },
+              { icon: BarChart3, text: 'Plan & cost your build — estimate CAPEX, rack counts and readiness against real $/MW benchmarks with the AI Site Advisor' },
+              { icon: Target, text: 'Assess facilities against Uptime Tier Standards, TIA-942 and applicable compliance frameworks, with gaps flagged automatically' },
+              { icon: Layers, text: 'Explore a live 3D capability exchange of ranked turnkey builders, specialists and operators across every continent' },
+              { icon: FileOutput, text: 'Route trusted trade — invite-only RFPs, trust tiers, verification badges and reputation to connect with the right partners' },
             ].map((item, i) => (
               <motion.div
                 key={i}
