@@ -1864,9 +1864,10 @@ function ProviderRegister({ onCreated, userId }: { onCreated: () => void; userId
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm text-muted-foreground leading-relaxed">
-          Register as a <strong>turnkey data center builder</strong>, a <strong>specialist</strong> (fire, cooling, power,
-          DCIM, civil, UPS, switchgear and more), or a <strong>data center operator</strong> (showing your operational and
-          planned capacity). Your ranking is calculated automatically from the depth of detail you provide.
+          Register as a <strong>turnkey data center builder</strong>, a <strong>specialist supplier</strong> (fire, cooling,
+          power, DCIM, civil, UPS, switchgear and more), a <strong>data center operator</strong> (showing your operational
+          and planned capacity), or a <strong>shipping / logistics agent</strong> (your contact details, years of experience
+          and freight modes). Your ranking is calculated automatically from the depth of detail you provide.
         </p>
         <div className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-3 space-y-1.5">
           <p className="text-[11px] font-mono text-emerald-500 flex items-center gap-1.5">
