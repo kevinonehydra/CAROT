@@ -206,6 +206,33 @@ const Investors = () => {
         </div>
       </section>
 
+      {/* Why Africa */}
+      <section className="py-20 md:py-28 border-t border-border/50">
+        <div className="container max-w-4xl">
+          <motion.div {...fadeUp} className="mb-10">
+            <SectionLabel>Why Africa</SectionLabel>
+            <SectionHeading>The continent building its digital backbone from the ground up</SectionHeading>
+            <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
+              Africa is entering its data center decade. Sovereign AI ambitions, cloud localisation
+              and a young digital population are driving demand — but delivery capacity, verified
+              specialists and energy-efficient design are the binding constraints. CAROT is built to
+              relieve exactly those bottlenecks.
+            </p>
+          </motion.div>
+          <motion.div {...staggerContainer} className="grid sm:grid-cols-3 gap-4">
+            {AFRICA.map((a, i) => (
+              <motion.div key={i} {...staggerItem} className="bg-card/50 border border-border/50 rounded-lg p-6 space-y-3">
+                <div className="w-8 h-8 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-center">
+                  <a.icon className="w-4 h-4 text-primary" />
+                </div>
+                <h3 className="font-mono text-sm font-semibold text-foreground">{a.title}</h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">{a.desc}</p>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
       {/* Traction */}
       <section className="py-20 md:py-28 border-t border-border/50">
         <div className="container max-w-4xl">
