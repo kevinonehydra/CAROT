@@ -354,9 +354,22 @@ export default function Marketplace() {
         .select('*')
         .order('score', { ascending: false });
       if (error) throw error;
-      return data as Provider[];
+      const base = (data ?? []) as unknown as Provider[];
+
+      // Contact details (email/phone/address) are only returned to the listing
+      // owner and qualified turnkey builders via a secured lookup.
+      const { data: contacts } = await supabase.rpc('get_provider_contacts');
+      const contactMap = new Map(
+        ((contacts ?? []) as { id: string; email: string | null; phone: string | null; address: string | null }[])
+          .map((c) => [c.id, c]),
+      );
+      return base.map((p) => {
+        const c = contactMap.get(p.id);
+        return { ...p, email: c?.email ?? null, phone: c?.phone ?? null, address: c?.address ?? null };
+      });
     },
   });
+
 
   // ----- Planner state -----
   const [kwPerRack, setKwPerRack] = useState('');
