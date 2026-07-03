@@ -245,7 +245,7 @@ function PostOpportunityDialog({ userId, userEmail }: { userId?: string; userEma
     queryKey: ['qualified_turnkey_builders'],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('dc_providers')
+        .from('dc_providers_public')
         .select('id, company_name, continent, country, created_by')
         .eq('provider_type', 'turnkey')
         .eq('turnkey_qualified', true)
