@@ -77,6 +77,12 @@ const WHY_NOW = [
   { icon: Landmark, title: 'Standards pressure', desc: 'Rising scrutiny on resilience and compliance makes evidence-backed trust a requirement, not a nicety.' },
 ];
 
+const AFRICA = [
+  { icon: Globe2, title: 'Fastest-growing demand', desc: 'Cloud localisation, data-sovereignty rules and a young digital population are pulling data center investment onto the continent.' },
+  { icon: Users, title: 'Capacity is the constraint', desc: 'Verified builders, specialists and standards-aligned delivery are scarce — the exact gap CAROT closes with a capability graph.' },
+  { icon: BrainCircuit, title: 'Leapfrog with intelligence', desc: 'Site-readiness, CAPEX-risk and energy-efficiency intelligence help African operators build right the first time, avoiding costly rework.' },
+];
+
 const TRACTION = [
   { icon: CheckCircle2, title: 'Product live end-to-end', desc: 'Planning, readiness scoring, matching, team assembly, verification, logistics and intelligence are all built and usable today.' },
   { icon: ShieldCheck, title: 'Secure, real backend', desc: 'Row-level-security-hardened database, authentication, role-based portals and edge functions — not a clickable mockup.' },
