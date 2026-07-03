@@ -157,11 +157,11 @@ export async function notify(opts: {
   message?: string;
   link?: string;
 }) {
-  await supabase.from('dc_notifications').insert({
-    user_id: opts.userId,
-    type: opts.type ?? 'general',
-    title: opts.title,
-    message: opts.message ?? null,
-    link: opts.link ?? null,
+  await supabase.rpc('create_notification', {
+    _user_id: opts.userId,
+    _type: opts.type ?? 'general',
+    _title: opts.title,
+    _message: opts.message ?? null,
+    _link: opts.link ?? null,
   });
 }
