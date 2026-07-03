@@ -28,7 +28,17 @@ export default function ProviderPassport() {
         .eq('id', id!)
         .maybeSingle();
       if (error) throw error;
-      return data as unknown as PassportProvider | null;
+      if (!data) return null;
+      // Contact details only returned to the owner or turnkey builders.
+      const { data: contacts } = await supabase.rpc('get_provider_contacts');
+      const c = ((contacts ?? []) as { id: string; email: string | null; phone: string | null; address: string | null }[])
+        .find((x) => x.id === id);
+      return {
+        ...(data as Record<string, unknown>),
+        email: c?.email ?? null,
+        phone: c?.phone ?? null,
+        address: c?.address ?? null,
+      } as unknown as PassportProvider;
     },
   });
 
