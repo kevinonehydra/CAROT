@@ -77,6 +77,12 @@ const WHY_NOW = [
   { icon: Landmark, title: 'Standards pressure', desc: 'Rising scrutiny on resilience and compliance makes evidence-backed trust a requirement, not a nicety.' },
 ];
 
+const AFRICA = [
+  { icon: Globe2, title: 'Fastest-growing demand', desc: 'Cloud localisation, data-sovereignty rules and a young digital population are pulling data center investment onto the continent.' },
+  { icon: Users, title: 'Capacity is the constraint', desc: 'Verified builders, specialists and standards-aligned delivery are scarce — the exact gap CAROT closes with a capability graph.' },
+  { icon: BrainCircuit, title: 'Leapfrog with intelligence', desc: 'Site-readiness, CAPEX-risk and energy-efficiency intelligence help African operators build right the first time, avoiding costly rework.' },
+];
+
 const TRACTION = [
   { icon: CheckCircle2, title: 'Product live end-to-end', desc: 'Planning, readiness scoring, matching, team assembly, verification, logistics and intelligence are all built and usable today.' },
   { icon: ShieldCheck, title: 'Secure, real backend', desc: 'Row-level-security-hardened database, authentication, role-based portals and edge functions — not a clickable mockup.' },
@@ -200,6 +206,33 @@ const Investors = () => {
                 </div>
                 <h3 className="font-mono text-sm font-semibold text-foreground">{w.title}</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">{w.desc}</p>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Why Africa */}
+      <section className="py-20 md:py-28 border-t border-border/50">
+        <div className="container max-w-4xl">
+          <motion.div {...fadeUp} className="mb-10">
+            <SectionLabel>Why Africa</SectionLabel>
+            <SectionHeading>The continent building its digital backbone from the ground up</SectionHeading>
+            <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
+              Africa is entering its data center decade. Sovereign AI ambitions, cloud localisation
+              and a young digital population are driving demand — but delivery capacity, verified
+              specialists and energy-efficient design are the binding constraints. CAROT is built to
+              relieve exactly those bottlenecks.
+            </p>
+          </motion.div>
+          <motion.div {...staggerContainer} className="grid sm:grid-cols-3 gap-4">
+            {AFRICA.map((a, i) => (
+              <motion.div key={i} {...staggerItem} className="bg-card/50 border border-border/50 rounded-lg p-6 space-y-3">
+                <div className="w-8 h-8 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-center">
+                  <a.icon className="w-4 h-4 text-primary" />
+                </div>
+                <h3 className="font-mono text-sm font-semibold text-foreground">{a.title}</h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">{a.desc}</p>
               </motion.div>
             ))}
           </motion.div>
