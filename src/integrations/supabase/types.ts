@@ -324,6 +324,13 @@ export type Database = {
             referencedRelation: "dc_providers"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "dc_equipment_items_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "dc_providers_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       dc_expansion_specs: {
@@ -543,6 +550,13 @@ export type Database = {
             referencedRelation: "dc_providers"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "dc_opportunity_recipients_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "dc_providers_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       dc_opportunity_responses: {
@@ -598,6 +612,13 @@ export type Database = {
             columns: ["provider_id"]
             isOneToOne: false
             referencedRelation: "dc_providers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dc_opportunity_responses_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "dc_providers_public"
             referencedColumns: ["id"]
           },
         ]
@@ -724,6 +745,13 @@ export type Database = {
             columns: ["provider_id"]
             isOneToOne: false
             referencedRelation: "dc_providers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dc_provider_reviews_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "dc_providers_public"
             referencedColumns: ["id"]
           },
         ]
@@ -980,6 +1008,13 @@ export type Database = {
             referencedRelation: "dc_providers"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "dc_shipments_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "dc_providers_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       dc_shipping_bids: {
@@ -1034,6 +1069,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "dc_shipping_bids_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "dc_providers_public"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "dc_shipping_bids_shipment_id_fkey"
             columns: ["shipment_id"]
             isOneToOne: false
@@ -1082,10 +1124,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "dc_supplier_discounts_supplier_provider_id_fkey"
+            columns: ["supplier_provider_id"]
+            isOneToOne: false
+            referencedRelation: "dc_providers_public"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "dc_supplier_discounts_turnkey_provider_id_fkey"
             columns: ["turnkey_provider_id"]
             isOneToOne: false
             referencedRelation: "dc_providers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dc_supplier_discounts_turnkey_provider_id_fkey"
+            columns: ["turnkey_provider_id"]
+            isOneToOne: false
+            referencedRelation: "dc_providers_public"
             referencedColumns: ["id"]
           },
         ]
@@ -1235,6 +1291,13 @@ export type Database = {
             columns: ["provider_id"]
             isOneToOne: false
             referencedRelation: "dc_providers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dc_verification_requests_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "dc_providers_public"
             referencedColumns: ["id"]
           },
         ]
@@ -1529,6 +1592,180 @@ export type Database = {
       }
     }
     Views: {
+      dc_providers_public: {
+        Row: {
+          address: string | null
+          availability: string | null
+          avg_rating: number | null
+          capabilities: string[] | null
+          capability_tags: string[] | null
+          capacity_bands: string[] | null
+          company_name: string | null
+          company_size: string | null
+          contact_person: string | null
+          continent: string | null
+          contracted_by: string[] | null
+          contracted_project_count: number | null
+          country: string | null
+          created_at: string | null
+          created_by: string | null
+          dc_experience: string[] | null
+          delivery_modes: string[] | null
+          description: string | null
+          email: string | null
+          established_year: number | null
+          evidence_library_links: Json | null
+          evidence_links: string[] | null
+          evidence_types: string[] | null
+          freight_types: string[] | null
+          id: string | null
+          is_leader: boolean | null
+          logo_url: string | null
+          maturity_level: string | null
+          operational_capacity_mw: number | null
+          ownership_attributes: string[] | null
+          ownership_type: string | null
+          phone: string | null
+          planned_capacity_mw: number | null
+          project_count: number | null
+          provider_type: Database["public"]["Enums"]["dc_provider_type"] | null
+          reach: string | null
+          regions_served: string[] | null
+          review_count: number | null
+          score: number | null
+          sectors_served: string[] | null
+          specialist_category: string | null
+          standards_familiarity: string[] | null
+          tier_designers: Json | null
+          total_project_value: number | null
+          turnkey_build_count: number | null
+          turnkey_evidence: string[] | null
+          turnkey_qualifications: string[] | null
+          turnkey_qualified: boolean | null
+          turnkey_reference_contacts: Json | null
+          turnkey_references: string | null
+          updated_at: string | null
+          verification_badges: string[] | null
+          verified: boolean | null
+          website: string | null
+          years_experience: number | null
+        }
+        Insert: {
+          address?: never
+          availability?: string | null
+          avg_rating?: number | null
+          capabilities?: string[] | null
+          capability_tags?: string[] | null
+          capacity_bands?: string[] | null
+          company_name?: string | null
+          company_size?: string | null
+          contact_person?: string | null
+          continent?: string | null
+          contracted_by?: string[] | null
+          contracted_project_count?: number | null
+          country?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          dc_experience?: string[] | null
+          delivery_modes?: string[] | null
+          description?: string | null
+          email?: never
+          established_year?: number | null
+          evidence_library_links?: Json | null
+          evidence_links?: string[] | null
+          evidence_types?: string[] | null
+          freight_types?: string[] | null
+          id?: string | null
+          is_leader?: boolean | null
+          logo_url?: string | null
+          maturity_level?: string | null
+          operational_capacity_mw?: number | null
+          ownership_attributes?: string[] | null
+          ownership_type?: string | null
+          phone?: never
+          planned_capacity_mw?: number | null
+          project_count?: number | null
+          provider_type?: Database["public"]["Enums"]["dc_provider_type"] | null
+          reach?: string | null
+          regions_served?: string[] | null
+          review_count?: number | null
+          score?: number | null
+          sectors_served?: string[] | null
+          specialist_category?: string | null
+          standards_familiarity?: string[] | null
+          tier_designers?: Json | null
+          total_project_value?: number | null
+          turnkey_build_count?: number | null
+          turnkey_evidence?: string[] | null
+          turnkey_qualifications?: string[] | null
+          turnkey_qualified?: boolean | null
+          turnkey_reference_contacts?: Json | null
+          turnkey_references?: string | null
+          updated_at?: string | null
+          verification_badges?: string[] | null
+          verified?: boolean | null
+          website?: string | null
+          years_experience?: number | null
+        }
+        Update: {
+          address?: never
+          availability?: string | null
+          avg_rating?: number | null
+          capabilities?: string[] | null
+          capability_tags?: string[] | null
+          capacity_bands?: string[] | null
+          company_name?: string | null
+          company_size?: string | null
+          contact_person?: string | null
+          continent?: string | null
+          contracted_by?: string[] | null
+          contracted_project_count?: number | null
+          country?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          dc_experience?: string[] | null
+          delivery_modes?: string[] | null
+          description?: string | null
+          email?: never
+          established_year?: number | null
+          evidence_library_links?: Json | null
+          evidence_links?: string[] | null
+          evidence_types?: string[] | null
+          freight_types?: string[] | null
+          id?: string | null
+          is_leader?: boolean | null
+          logo_url?: string | null
+          maturity_level?: string | null
+          operational_capacity_mw?: number | null
+          ownership_attributes?: string[] | null
+          ownership_type?: string | null
+          phone?: never
+          planned_capacity_mw?: number | null
+          project_count?: number | null
+          provider_type?: Database["public"]["Enums"]["dc_provider_type"] | null
+          reach?: string | null
+          regions_served?: string[] | null
+          review_count?: number | null
+          score?: number | null
+          sectors_served?: string[] | null
+          specialist_category?: string | null
+          standards_familiarity?: string[] | null
+          tier_designers?: Json | null
+          total_project_value?: number | null
+          turnkey_build_count?: number | null
+          turnkey_evidence?: string[] | null
+          turnkey_qualifications?: string[] | null
+          turnkey_qualified?: boolean | null
+          turnkey_reference_contacts?: Json | null
+          turnkey_references?: string | null
+          updated_at?: string | null
+          verification_badges?: string[] | null
+          verified?: boolean | null
+          website?: string | null
+          years_experience?: number | null
+        }
+        Relationships: []
+      }
       dc_talent_directory: {
         Row: {
           full_name: string | null

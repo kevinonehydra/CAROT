@@ -23,7 +23,7 @@ export default function ProviderPassport() {
     enabled: !!id,
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('dc_providers')
+        .from('dc_providers_public')
         .select('*')
         .eq('id', id!)
         .maybeSingle();

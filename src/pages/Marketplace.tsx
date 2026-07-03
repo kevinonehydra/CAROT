@@ -350,7 +350,7 @@ export default function Marketplace() {
     queryKey: ['dc_providers'],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('dc_providers')
+        .from('dc_providers_public')
         .select('*')
         .order('score', { ascending: false });
       if (error) throw error;
