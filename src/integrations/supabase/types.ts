@@ -1594,7 +1594,6 @@ export type Database = {
     Views: {
       dc_providers_public: {
         Row: {
-          address: string | null
           availability: string | null
           avg_rating: number | null
           capabilities: string[] | null
@@ -1612,7 +1611,6 @@ export type Database = {
           dc_experience: string[] | null
           delivery_modes: string[] | null
           description: string | null
-          email: string | null
           established_year: number | null
           evidence_library_links: Json | null
           evidence_links: string[] | null
@@ -1625,7 +1623,6 @@ export type Database = {
           operational_capacity_mw: number | null
           ownership_attributes: string[] | null
           ownership_type: string | null
-          phone: string | null
           planned_capacity_mw: number | null
           project_count: number | null
           provider_type: Database["public"]["Enums"]["dc_provider_type"] | null
@@ -1651,7 +1648,6 @@ export type Database = {
           years_experience: number | null
         }
         Insert: {
-          address?: never
           availability?: string | null
           avg_rating?: number | null
           capabilities?: string[] | null
@@ -1669,7 +1665,6 @@ export type Database = {
           dc_experience?: string[] | null
           delivery_modes?: string[] | null
           description?: string | null
-          email?: never
           established_year?: number | null
           evidence_library_links?: Json | null
           evidence_links?: string[] | null
@@ -1682,7 +1677,6 @@ export type Database = {
           operational_capacity_mw?: number | null
           ownership_attributes?: string[] | null
           ownership_type?: string | null
-          phone?: never
           planned_capacity_mw?: number | null
           project_count?: number | null
           provider_type?: Database["public"]["Enums"]["dc_provider_type"] | null
@@ -1708,7 +1702,6 @@ export type Database = {
           years_experience?: number | null
         }
         Update: {
-          address?: never
           availability?: string | null
           avg_rating?: number | null
           capabilities?: string[] | null
@@ -1726,7 +1719,6 @@ export type Database = {
           dc_experience?: string[] | null
           delivery_modes?: string[] | null
           description?: string | null
-          email?: never
           established_year?: number | null
           evidence_library_links?: Json | null
           evidence_links?: string[] | null
@@ -1739,7 +1731,6 @@ export type Database = {
           operational_capacity_mw?: number | null
           ownership_attributes?: string[] | null
           ownership_type?: string | null
-          phone?: never
           planned_capacity_mw?: number | null
           project_count?: number | null
           provider_type?: Database["public"]["Enums"]["dc_provider_type"] | null
@@ -1762,24 +1753,6 @@ export type Database = {
           verification_badges?: string[] | null
           verified?: boolean | null
           website?: string | null
-          years_experience?: number | null
-        }
-        Relationships: []
-      }
-      dc_talent_directory: {
-        Row: {
-          full_name: string | null
-          id: string | null
-          years_experience: number | null
-        }
-        Insert: {
-          full_name?: string | null
-          id?: string | null
-          years_experience?: number | null
-        }
-        Update: {
-          full_name?: string | null
-          id?: string | null
           years_experience?: number | null
         }
         Relationships: []
@@ -1798,6 +1771,16 @@ export type Database = {
         Args: { _opp_id: string; _user_id: string }
         Returns: boolean
       }
+      create_notification: {
+        Args: {
+          _link?: string
+          _message?: string
+          _title: string
+          _type: string
+          _user_id: string
+        }
+        Returns: string
+      }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
@@ -1806,6 +1789,23 @@ export type Database = {
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
         Returns: number
+      }
+      get_provider_contacts: {
+        Args: never
+        Returns: {
+          address: string
+          email: string
+          id: string
+          phone: string
+        }[]
+      }
+      get_talent_directory: {
+        Args: never
+        Returns: {
+          full_name: string
+          id: string
+          years_experience: number
+        }[]
       }
       get_user_org_id: { Args: { _user_id: string }; Returns: string }
       has_active_subscription: { Args: { _user_id: string }; Returns: boolean }
