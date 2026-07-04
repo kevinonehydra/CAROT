@@ -2589,10 +2589,27 @@ function ExpansionSpecs({ userId }: { userId?: string }) {
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from('dc_expansion_specs')
-        .select('*')
+        .select('id,created_by,operator_company,continent,country,title,description,scope_items,is_full_mep,timeline,document_path,document_name,created_at,updated_at')
         .order('created_at', { ascending: false });
       if (error) throw error;
-      return data as ExpansionSpec[];
+      const base = (data ?? []) as ExpansionSpec[];
+
+      // Contact details and budget are only returned to the spec owner via a
+      // secured lookup — competing providers never receive them.
+      const { data: contacts } = await (supabase as any).rpc('get_expansion_spec_contacts');
+      const contactMap = new Map(
+        ((contacts ?? []) as { id: string; contact_email: string | null; contact_phone: string | null; budget_usd: number | null }[])
+          .map((c) => [c.id, c]),
+      );
+      return base.map((s) => {
+        const c = contactMap.get(s.id);
+        return {
+          ...s,
+          contact_email: c?.contact_email ?? null,
+          contact_phone: c?.contact_phone ?? null,
+          budget_usd: c?.budget_usd ?? null,
+        };
+      }) as ExpansionSpec[];
     },
   });
 
