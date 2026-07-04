@@ -1,0 +1,1 @@
+GRANT SELECT (reviewer_id) ON public.dc_provider_reviews TO authenticated;
