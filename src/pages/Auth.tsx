@@ -126,9 +126,9 @@ const Auth = () => {
             Critical Infrastructure Intelligence
           </div>
           <h1 className="text-4xl xl:text-5xl font-semibold leading-[1.1] tracking-tight text-white">
-            The intelligence layer
+            CAROT — the AI-assisted
             <br />
-            <span className="text-slate-500">for data centers.</span>
+            <span className="text-slate-500">data center audit platform.</span>
           </h1>
           <p className="mt-6 text-lg text-slate-400 leading-relaxed">
             Assess readiness, benchmark cost, rank opportunities and route trusted trade — connecting owners with the builders, specialist suppliers and operators who deliver.
