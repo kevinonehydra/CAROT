@@ -91,7 +91,13 @@ const ChartTooltip = RechartsPrimitive.Tooltip;
 
 const ChartTooltipContent = React.forwardRef<
   HTMLDivElement,
-  React.ComponentProps<typeof RechartsPrimitive.Tooltip> &
+    Pick<React.ComponentProps<typeof RechartsPrimitive.Tooltip>, "labelFormatter" | "formatter"> & {
+      active?: boolean;
+      payload?: any[];
+      label?: any;
+      labelClassName?: string;
+      color?: string;
+    } &
     React.ComponentProps<"div"> & {
       hideLabel?: boolean;
       hideIndicator?: boolean;
@@ -230,7 +236,7 @@ const ChartLegend = RechartsPrimitive.Legend;
 const ChartLegendContent = React.forwardRef<
   HTMLDivElement,
   React.ComponentProps<"div"> &
-    Pick<RechartsPrimitive.LegendProps, "payload" | "verticalAlign"> & {
+    { payload?: any[]; verticalAlign?: "top" | "bottom" } & {
       hideIcon?: boolean;
       nameKey?: string;
     }

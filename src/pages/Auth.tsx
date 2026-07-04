@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { Helmet } from 'react-helmet-async';
 import { Shield, Mail, Lock, User, ArrowRight, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { lovable } from '@/integrations/lovable/index';
@@ -88,6 +89,16 @@ const Auth = () => {
   } as const;
 
   return (
+    <>
+    <Helmet>
+      <title>Sign In — CAROT Data Center Audit Platform</title>
+      <meta name="description" content="Sign in or create an account to access CAROT — the AI-assisted data center audit and capability intelligence platform." />
+      <link rel="canonical" href="https://ahware.io/auth" />
+      <meta property="og:title" content="Sign In — CAROT Data Center Audit Platform" />
+      <meta property="og:description" content="Access CAROT — the AI-assisted data center audit and capability intelligence platform." />
+      <meta property="og:type" content="website" />
+      <meta property="og:url" content="https://ahware.io/auth" />
+    </Helmet>
     <div className="flex min-h-screen w-full bg-slate-950 text-slate-100 selection:bg-primary/30">
       {/* Left Panel: Branding & Intel */}
       <div className="relative hidden w-1/2 flex-col justify-between border-r border-slate-800 bg-slate-950 p-12 xl:p-16 lg:flex">
@@ -126,9 +137,9 @@ const Auth = () => {
             Critical Infrastructure Intelligence
           </div>
           <h1 className="text-4xl xl:text-5xl font-semibold leading-[1.1] tracking-tight text-white">
-            The intelligence layer
+            CAROT — the AI-assisted
             <br />
-            <span className="text-slate-500">for data centers.</span>
+            <span className="text-slate-500">data center audit platform.</span>
           </h1>
           <p className="mt-6 text-lg text-slate-400 leading-relaxed">
             Assess readiness, benchmark cost, rank opportunities and route trusted trade — connecting owners with the builders, specialist suppliers and operators who deliver.
@@ -302,6 +313,7 @@ const Auth = () => {
         </motion.div>
       </div>
     </div>
+    </>
   );
 };
 
