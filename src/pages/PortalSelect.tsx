@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { Shield, Building2, LogOut, Globe2 } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
