@@ -11,6 +11,15 @@ const PortalSelect = () => {
 
   return (
     <div className="min-h-screen bg-background bg-grid flex items-center justify-center p-6">
+      <Helmet>
+        <title>Select Your Portal — CAROT</title>
+        <meta name="description" content="Choose your CAROT portal to audit data centers, manage remediation, or explore the capability marketplace." />
+        <link rel="canonical" href="https://ahware.io/portal" />
+        <meta property="og:title" content="Select Your Portal — CAROT" />
+        <meta property="og:description" content="Choose your CAROT portal for data center audit, remediation and the capability marketplace." />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://ahware.io/portal" />
+      </Helmet>
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
