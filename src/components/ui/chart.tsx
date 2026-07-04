@@ -91,7 +91,12 @@ const ChartTooltip = RechartsPrimitive.Tooltip;
 
 const ChartTooltipContent = React.forwardRef<
   HTMLDivElement,
-  React.ComponentProps<typeof RechartsPrimitive.Tooltip> &
+    Pick<React.ComponentProps<typeof RechartsPrimitive.Tooltip>, "labelFormatter" | "formatter"> & {
+      active?: boolean;
+      payload?: any[];
+      label?: any;
+      color?: string;
+    } &
     React.ComponentProps<"div"> & {
       hideLabel?: boolean;
       hideIndicator?: boolean;
