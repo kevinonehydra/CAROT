@@ -95,6 +95,7 @@ const ChartTooltipContent = React.forwardRef<
       active?: boolean;
       payload?: any[];
       label?: any;
+      labelClassName?: string;
       color?: string;
     } &
     React.ComponentProps<"div"> & {
