@@ -44,6 +44,7 @@ const App = () => (
           <Routes>
             <Route path="/about" element={<About />} />
             <Route path="/investors" element={<Investors />} />
+            <Route path="/blog/data-center-risk-management-checklist" element={<RiskChecklist />} />
             {QA_PREVIEW_ENABLED && <Route path="/qa-preview" element={<QAPreview />} />}
             {QA_PREVIEW_ENABLED && <Route path="/qa-preview/app-map" element={<QAAppMap />} />}
             <Route path="/auth" element={<Auth />} />
