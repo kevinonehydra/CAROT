@@ -88,6 +88,16 @@ const Auth = () => {
   } as const;
 
   return (
+    <>
+    <Helmet>
+      <title>Sign In — CAROT Data Center Audit Platform</title>
+      <meta name="description" content="Sign in or create an account to access CAROT — the AI-assisted data center audit and capability intelligence platform." />
+      <link rel="canonical" href="https://ahware.io/auth" />
+      <meta property="og:title" content="Sign In — CAROT Data Center Audit Platform" />
+      <meta property="og:description" content="Access CAROT — the AI-assisted data center audit and capability intelligence platform." />
+      <meta property="og:type" content="website" />
+      <meta property="og:url" content="https://ahware.io/auth" />
+    </Helmet>
     <div className="flex min-h-screen w-full bg-slate-950 text-slate-100 selection:bg-primary/30">
       {/* Left Panel: Branding & Intel */}
       <div className="relative hidden w-1/2 flex-col justify-between border-r border-slate-800 bg-slate-950 p-12 xl:p-16 lg:flex">
