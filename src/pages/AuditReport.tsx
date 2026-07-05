@@ -35,7 +35,7 @@ const AuditReport = () => {
   const { data: teamMembers = [] } = useQuery({
     queryKey: ['team-members', id],
     queryFn: async () => {
-      const { data } = await supabase.from('audit_team_members').select('*').eq('audit_id', id!).order('sort_order');
+      const { data } = await supabase.from('audit_team_members').select('id, audit_id, name, role, is_lead, sort_order, created_at').eq('audit_id', id!).order('sort_order');
       return data || [];
     },
     enabled: !!id,
