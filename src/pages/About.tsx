@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 import { ArrowRight, CheckCircle2, Target, Layers, BarChart3, Zap, Clock, FileOutput, TrendingUp, Building2, Compass, Wrench, Snowflake, Cpu, Globe2, Truck, DollarSign, Package, Ship, Anchor, Boxes, Gavel } from 'lucide-react';
+import { Logo } from '@/components/Logo';
 
 
 
@@ -58,6 +59,7 @@ const About = () => {
       <header className="border-b border-border/50 bg-background/80 backdrop-blur-xl sticky top-0 z-50">
         <div className="container flex items-center justify-between h-14">
           <button onClick={() => navigate('/')} className="flex items-center gap-2">
+            <Logo variant="icon" className="h-6 w-auto" />
             <span className="text-xs font-mono font-semibold tracking-wider text-foreground">CAROT</span>
             <span className="text-[9px] font-mono text-muted-foreground tracking-[0.15em] uppercase hidden sm:inline">
               Infrastructure Intelligence

@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { useOnboardingTour } from '@/hooks/use-onboarding-tour';
 import { useToast } from '@/hooks/use-toast';
 import '@/styles/tour.css';
+import { Logo } from '@/components/Logo';
 import {
   Dialog,
   DialogContent,
@@ -102,7 +103,8 @@ const Dashboard = () => {
               <img src={org.logo_url} alt={org.name} className="w-7 h-7 rounded object-contain" />
             )}
             <div>
-              <p className="text-xs font-mono font-semibold tracking-wider text-foreground">
+              <p className="text-xs font-mono font-semibold tracking-wider text-foreground flex items-center gap-2">
+                <Logo variant="icon" className="h-5 w-auto" />
                 {org?.name || 'CAROT'}
               </p>
               <p className="text-[9px] font-mono text-muted-foreground tracking-[0.2em] uppercase">

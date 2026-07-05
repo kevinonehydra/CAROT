@@ -8,6 +8,7 @@ import { lovable } from '@/integrations/lovable/index';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/lib/auth-context';
 import { useEffect } from 'react';
+import { Logo } from '@/components/Logo';
 
 const Auth = () => {
   const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>('login');
@@ -109,17 +110,14 @@ const Auth = () => {
         />
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-slate-950/50 to-slate-950" />
 
-        {/* Wordmark */}
+        {/* Logo */}
         <motion.div
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="relative z-10 flex items-center gap-2.5"
+          className="relative z-10"
         >
-          <div className="w-8 h-8 bg-primary rounded-md flex items-center justify-center">
-            <div className="w-3.5 h-3.5 border-2 border-primary-foreground rounded-sm rotate-45" />
-          </div>
-          <span className="text-xl font-mono font-extrabold tracking-tight text-white uppercase">CAROT</span>
+          <Logo variant="full" className="h-16 w-auto" />
         </motion.div>
 
         {/* Hero message */}
@@ -186,8 +184,7 @@ const Auth = () => {
           {/* Mobile logo */}
           <div className="mb-10 flex items-center justify-between lg:hidden">
             <div className="flex items-center gap-2">
-              <div className="h-7 w-7 rounded-md bg-primary" />
-              <span className="font-mono text-lg font-bold tracking-tight text-white uppercase">CAROT</span>
+              <Logo variant="compact" className="h-8 w-auto" />
             </div>
             <button onClick={() => navigate('/about')} className="font-mono text-[11px] text-slate-400 hover:text-primary transition-colors">
               About
