@@ -1790,6 +1790,14 @@ export type Database = {
         Args: { payload: Json; queue_name: string }
         Returns: number
       }
+      get_academy_contacts: {
+        Args: never
+        Returns: {
+          contact_email: string
+          contact_phone: string
+          id: string
+        }[]
+      }
       get_expansion_spec_contacts: {
         Args: never
         Returns: {
