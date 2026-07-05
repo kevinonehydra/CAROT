@@ -354,19 +354,12 @@ export default function Marketplace() {
         .select('*')
         .order('score', { ascending: false });
       if (error) throw error;
-      const base = (data ?? []) as unknown as Provider[];
-
-      // Contact details (email/phone/address) are only returned to the listing
-      // owner and qualified turnkey builders via a secured lookup.
-      const { data: contacts } = await supabase.rpc('get_provider_contacts');
-      const contactMap = new Map(
-        ((contacts ?? []) as { id: string; email: string | null; phone: string | null; address: string | null }[])
-          .map((c) => [c.id, c]),
-      );
-      return base.map((p) => {
-        const c = contactMap.get(p.id);
-        return { ...p, email: c?.email ?? null, phone: c?.phone ?? null, address: c?.address ?? null };
-      });
+      return ((data ?? []) as unknown as Provider[]).map((p) => ({
+        ...p,
+        email: null,
+        phone: null,
+        address: null,
+      }));
     },
   });
 
@@ -2592,24 +2585,12 @@ function ExpansionSpecs({ userId }: { userId?: string }) {
         .select('id,created_by,operator_company,continent,country,title,description,scope_items,is_full_mep,timeline,document_path,document_name,created_at,updated_at')
         .order('created_at', { ascending: false });
       if (error) throw error;
-      const base = (data ?? []) as ExpansionSpec[];
-
-      // Contact details and budget are only returned to the spec owner via a
-      // secured lookup — competing providers never receive them.
-      const { data: contacts } = await (supabase as any).rpc('get_expansion_spec_contacts');
-      const contactMap = new Map(
-        ((contacts ?? []) as { id: string; contact_email: string | null; contact_phone: string | null; budget_usd: number | null }[])
-          .map((c) => [c.id, c]),
-      );
-      return base.map((s) => {
-        const c = contactMap.get(s.id);
-        return {
-          ...s,
-          contact_email: c?.contact_email ?? null,
-          contact_phone: c?.contact_phone ?? null,
-          budget_usd: c?.budget_usd ?? null,
-        };
-      }) as ExpansionSpec[];
+      return ((data ?? []) as ExpansionSpec[]).map((s) => ({
+        ...s,
+        contact_email: null,
+        contact_phone: null,
+        budget_usd: null,
+      }));
     },
   });
 

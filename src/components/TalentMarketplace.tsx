@@ -93,7 +93,10 @@ export default function TalentMarketplace({
     queryKey: ['dc_talent_directory'],
     enabled: !isTurnkeyViewer,
     queryFn: async () => {
-      const { data, error } = await (supabase.rpc('get_talent_directory' as any) as any);
+      const { data, error } = await supabase
+        .from('dc_talent')
+        .select('id,full_name,years_experience')
+        .order('years_experience', { ascending: false });
       if (error) throw error;
       return (data ?? []) as DirectoryEntry[];
     },
