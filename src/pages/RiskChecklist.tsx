@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { Logo } from '@/components/Logo';
 
 const SECTIONS = [
   {
