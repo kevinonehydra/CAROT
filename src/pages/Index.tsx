@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { useOnboardingTour } from '@/hooks/use-onboarding-tour';
 import { useToast } from '@/hooks/use-toast';
 import '@/styles/tour.css';
+import { Logo } from '@/components/Logo';
 import {
   Dialog,
   DialogContent,
