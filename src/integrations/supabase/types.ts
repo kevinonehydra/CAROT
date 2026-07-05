@@ -1592,6 +1592,57 @@ export type Database = {
       }
     }
     Views: {
+      dc_academy_listings_public: {
+        Row: {
+          country: string | null
+          created_at: string | null
+          description: string | null
+          focus_areas: string[] | null
+          id: string | null
+          logo_url: string | null
+          org_name: string | null
+          org_type: string | null
+          programs: Json | null
+          region: string | null
+          updated_at: string | null
+          user_id: string | null
+          verified: boolean | null
+          website: string | null
+        }
+        Insert: {
+          country?: string | null
+          created_at?: string | null
+          description?: string | null
+          focus_areas?: string[] | null
+          id?: string | null
+          logo_url?: string | null
+          org_name?: string | null
+          org_type?: string | null
+          programs?: Json | null
+          region?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          verified?: boolean | null
+          website?: string | null
+        }
+        Update: {
+          country?: string | null
+          created_at?: string | null
+          description?: string | null
+          focus_areas?: string[] | null
+          id?: string | null
+          logo_url?: string | null
+          org_name?: string | null
+          org_type?: string | null
+          programs?: Json | null
+          region?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          verified?: boolean | null
+          website?: string | null
+        }
+        Relationships: []
+      }
       dc_providers_public: {
         Row: {
           availability: string | null
@@ -1789,6 +1840,14 @@ export type Database = {
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
         Returns: number
+      }
+      get_academy_contacts: {
+        Args: never
+        Returns: {
+          contact_email: string
+          contact_phone: string
+          id: string
+        }[]
       }
       get_expansion_spec_contacts: {
         Args: never
