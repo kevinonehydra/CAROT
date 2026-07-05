@@ -5,7 +5,7 @@ interface LogoProps {
 }
 
 export function Logo({ variant = 'compact', className = '', alt = 'CAROT' }: LogoProps) {
-  const src = variant === 'full' ? '/carot-logo-full.png' : '/carot-icon.png';
+  const src = variant === 'full' ? '/carot-logo-clean.png?v=2' : '/carot-icon.png';
 
   return (
     <img
