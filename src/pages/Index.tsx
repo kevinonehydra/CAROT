@@ -167,11 +167,11 @@ const Dashboard = () => {
             className="text-center space-y-3"
           >
             <h1 className="text-3xl md:text-4xl font-mono font-bold text-foreground leading-tight tracking-tight">
-              Critical Infrastructure <span className="text-gradient-primary">Intelligence</span>
+              Build Data Centers With The <span className="text-gradient-primary">Right Partners</span>
             </h1>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-lg mx-auto">
-              Capability Intelligence that Assures Readiness, Ranks Opportunities and
-              Routes Trusted Trade for data centers — benchmarked against Uptime Tier and TIA-942.
+              Check if a site is ready, compare costs, and find and hire trusted builders,
+              suppliers and operators — measured against Uptime Tier and TIA-942 standards.
             </p>
 
             <div className="flex items-center justify-center gap-3 pt-4">
