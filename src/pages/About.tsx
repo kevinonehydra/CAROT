@@ -59,8 +59,7 @@ const About = () => {
       <header className="border-b border-border/50 bg-background/80 backdrop-blur-xl sticky top-0 z-50">
         <div className="container flex items-center justify-between h-14">
           <button onClick={() => navigate('/')} className="flex items-center gap-2">
-            <Logo variant="icon" className="h-6 w-auto" />
-            <span className="text-xs font-mono font-semibold tracking-wider text-foreground">CAROT</span>
+            <Logo variant="full" className="h-9 sm:h-10 w-auto" />
             <span className="text-[9px] font-mono text-muted-foreground tracking-[0.15em] uppercase hidden sm:inline">
               Infrastructure Intelligence
             </span>
