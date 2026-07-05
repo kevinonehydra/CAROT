@@ -97,21 +97,15 @@ export default function AcademyDirectory({ userId }: { userId?: string }) {
   const { data: listings = [], isLoading } = useQuery({
     queryKey: ['dc_academy_listings'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('dc_academy_listings')
+      const { data, error } = await (supabase as any)
+        .from('dc_academy_listing_directory')
         .select('id,user_id,org_name,org_type,description,website,country,region,logo_url,focus_areas,programs,verified,created_at,updated_at')
         .order('created_at', { ascending: false });
       if (error) throw error;
-      // Contact details are column-protected; owners fetch their own via RPC.
-      const { data: contacts } = await supabase.rpc('get_academy_contacts');
-      const contactMap = new Map(
-        ((contacts ?? []) as { id: string; contact_email: string | null; contact_phone: string | null }[])
-          .map((c) => [c.id, c]),
-      );
       return (data ?? []).map((d: any) => ({
         ...d,
-        contact_email: contactMap.get(d.id)?.contact_email ?? null,
-        contact_phone: contactMap.get(d.id)?.contact_phone ?? null,
+        contact_email: null,
+        contact_phone: null,
         focus_areas: d.focus_areas ?? [],
         programs: Array.isArray(d.programs) ? d.programs : [],
       })) as AcademyListing[];

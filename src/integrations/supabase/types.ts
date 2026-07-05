@@ -156,6 +156,57 @@ export type Database = {
         }
         Relationships: []
       }
+      dc_academy_listing_directory: {
+        Row: {
+          country: string | null
+          created_at: string
+          description: string | null
+          focus_areas: string[] | null
+          id: string
+          logo_url: string | null
+          org_name: string
+          org_type: string
+          programs: Json
+          region: string | null
+          updated_at: string
+          user_id: string
+          verified: boolean
+          website: string | null
+        }
+        Insert: {
+          country?: string | null
+          created_at: string
+          description?: string | null
+          focus_areas?: string[] | null
+          id: string
+          logo_url?: string | null
+          org_name: string
+          org_type: string
+          programs?: Json
+          region?: string | null
+          updated_at: string
+          user_id: string
+          verified?: boolean
+          website?: string | null
+        }
+        Update: {
+          country?: string | null
+          created_at?: string
+          description?: string | null
+          focus_areas?: string[] | null
+          id?: string
+          logo_url?: string | null
+          org_name?: string
+          org_type?: string
+          programs?: Json
+          region?: string | null
+          updated_at?: string
+          user_id?: string
+          verified?: boolean
+          website?: string | null
+        }
+        Relationships: []
+      }
       dc_academy_listings: {
         Row: {
           contact_email: string | null
@@ -1601,7 +1652,6 @@ export type Database = {
           capacity_bands: string[] | null
           company_name: string | null
           company_size: string | null
-          contact_person: string | null
           continent: string | null
           contracted_by: string[] | null
           contracted_project_count: number | null
@@ -1655,7 +1705,6 @@ export type Database = {
           capacity_bands?: string[] | null
           company_name?: string | null
           company_size?: string | null
-          contact_person?: string | null
           continent?: string | null
           contracted_by?: string[] | null
           contracted_project_count?: number | null
@@ -1709,7 +1758,6 @@ export type Database = {
           capacity_bands?: string[] | null
           company_name?: string | null
           company_size?: string | null
-          contact_person?: string | null
           continent?: string | null
           contracted_by?: string[] | null
           contracted_project_count?: number | null
