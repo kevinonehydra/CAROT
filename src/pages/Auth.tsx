@@ -184,7 +184,7 @@ const Auth = () => {
           {/* Mobile logo */}
           <div className="mb-10 flex items-center justify-between lg:hidden">
             <div className="flex items-center gap-2">
-              <Logo variant="compact" className="h-8 w-auto" />
+              <Logo variant="full" className="h-9 w-auto" />
             </div>
             <button onClick={() => navigate('/about')} className="font-mono text-[11px] text-slate-400 hover:text-primary transition-colors">
               About
