@@ -91,11 +91,11 @@ const Auth = () => {
   return (
     <>
     <Helmet>
-      <title>Sign In — CAROT | Build Data Centers With Trusted Partners</title>
-      <meta name="description" content="Sign in to CAROT — the platform that helps data center owners check site readiness, compare costs, and hire trusted builders, suppliers and operators in one place." />
+      <title>Sign In — CAROT | The Data Center Delivery Platform</title>
+      <meta name="description" content="Sign in to CAROT — plan and pressure-test sites, benchmark costs, hire vetted builders and specialists, source and ship equipment, and train your team. Every step of a data center project in one platform." />
       <link rel="canonical" href="https://ahware.io/auth" />
-      <meta property="og:title" content="Sign In — CAROT | Build Data Centers With Trusted Partners" />
-      <meta property="og:description" content="Check site readiness, compare costs, and hire trusted data center builders, suppliers and operators — all in one place." />
+      <meta property="og:title" content="Sign In — CAROT | The Data Center Delivery Platform" />
+      <meta property="og:description" content="Plan sites, benchmark costs, hire vetted builders, source and ship equipment, and train your team — every step of a data center project in one platform." />
       <meta property="og:type" content="website" />
       <meta property="og:url" content="https://ahware.io/auth" />
     </Helmet>
