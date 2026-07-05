@@ -117,7 +117,7 @@ const Auth = () => {
           transition={{ duration: 0.5 }}
           className="relative z-10"
         >
-          <Logo variant="full" className="h-10 w-auto" />
+          <Logo variant="full" className="h-16 w-auto" />
         </motion.div>
 
         {/* Hero message */}
