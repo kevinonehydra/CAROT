@@ -53,7 +53,7 @@ const App = () => (
             <Route path="/provider/:id" element={<ProviderPassport />} />
             <Route path="/onboarding" element={<ProtectedRoute allowNoOrganization><Onboarding /></ProtectedRoute>} />
             <Route path="/portal" element={<ProtectedRoute><PortalSelect /></ProtectedRoute>} />
-            <Route path="/auditor/gate" element={<ProtectedRoute><AuditorGate /></ProtectedRoute>} />
+            
             <Route path="/auditor/dashboard" element={<ProtectedRoute><AuditorRoute><Index /></AuditorRoute></ProtectedRoute>} />
             <Route path="/audit/new" element={<ProtectedRoute><AuditorRoute><NewAudit /></AuditorRoute></ProtectedRoute>} />
             <Route path="/audit/:id" element={<ProtectedRoute><AuditorRoute><AuditDetail /></AuditorRoute></ProtectedRoute>} />
