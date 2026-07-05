@@ -81,7 +81,7 @@ const RiskChecklist = () => {
       <header className="border-b border-border/50 bg-background/80 backdrop-blur-xl sticky top-0 z-50">
         <div className="container flex items-center justify-between h-14">
           <button onClick={() => navigate('/')} className="flex items-center gap-2">
-            <Logo variant="full" className="h-9 sm:h-10 w-auto shrink-0" />
+            <Logo variant="full" className="h-9 sm:h-10 w-auto max-w-none shrink-0" />
           </button>
           <Button onClick={() => navigate('/auth')} size="sm" className="font-mono text-[11px] h-8">
             Get Started

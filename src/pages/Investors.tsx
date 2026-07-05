@@ -117,7 +117,7 @@ const Investors = () => {
       <header className="border-b border-border/50 bg-background/80 backdrop-blur-xl sticky top-0 z-50">
         <div className="container flex items-center justify-between h-14">
           <button onClick={() => navigate('/')} className="flex items-center gap-2">
-            <Logo variant="full" className="h-9 sm:h-10 w-auto shrink-0" />
+            <Logo variant="full" className="h-9 sm:h-10 w-auto max-w-none shrink-0" />
             <span className="text-[9px] font-mono text-muted-foreground tracking-[0.15em] uppercase hidden sm:inline">
               Infrastructure Intelligence
             </span>
