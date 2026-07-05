@@ -103,10 +103,7 @@ const Dashboard = () => {
               <img src={org.logo_url} alt={org.name} className="w-7 h-7 rounded object-contain" />
             )}
             <div>
-              <p className="text-xs font-mono font-semibold tracking-wider text-foreground flex items-center gap-2">
-                <Logo variant="icon" className="h-5 w-auto" />
-                {org?.name || 'CAROT'}
-              </p>
+              <Logo variant="full" className="h-8 w-auto max-w-none" />
               <p className="text-[9px] font-mono text-muted-foreground tracking-[0.2em] uppercase">
                 MPT · Uptime · TIA-942
               </p>
