@@ -110,17 +110,14 @@ const Auth = () => {
         />
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-slate-950/50 to-slate-950" />
 
-        {/* Wordmark */}
+        {/* Logo */}
         <motion.div
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="relative z-10 flex items-center gap-2.5"
+          className="relative z-10"
         >
-          <div className="w-8 h-8 bg-primary rounded-md flex items-center justify-center">
-            <div className="w-3.5 h-3.5 border-2 border-primary-foreground rounded-sm rotate-45" />
-          </div>
-          <span className="text-xl font-mono font-extrabold tracking-tight text-white uppercase">CAROT</span>
+          <Logo variant="full" className="h-10 w-auto" />
         </motion.div>
 
         {/* Hero message */}
