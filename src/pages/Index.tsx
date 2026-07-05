@@ -171,7 +171,7 @@ const Dashboard = () => {
             </h1>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-lg mx-auto">
               Capability Intelligence that Assures Readiness, Ranks Opportunities and
-              Routes Trusted Trade for data centers — audited against Uptime Tier and TIA-942.
+              Routes Trusted Trade for data centers — benchmarked against Uptime Tier and TIA-942.
             </p>
 
             <div className="flex items-center justify-center gap-3 pt-4">
