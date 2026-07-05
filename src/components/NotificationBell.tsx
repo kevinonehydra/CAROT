@@ -150,6 +150,10 @@ export default function NotificationBell({ userId }: Props) {
 }
 
 // Helper to create a notification for a user from anywhere in the app.
+// Cross-user notifications are routed through the trusted SECURITY DEFINER
+// `create_notification` function, which authorizes the relationship and
+// sanitizes/truncates the content server-side. This prevents users from
+// injecting arbitrary title/message/link content into other users' feeds.
 export async function notify(opts: {
   userId: string;
   type?: string;
@@ -157,11 +161,11 @@ export async function notify(opts: {
   message?: string;
   link?: string;
 }) {
-  await supabase.from('dc_notifications').insert({
-    user_id: opts.userId,
-    type: opts.type ?? 'general',
-    title: opts.title,
-    message: opts.message ?? null,
-    link: opts.link ?? null,
+  await supabase.rpc('create_notification', {
+    _user_id: opts.userId,
+    _type: opts.type ?? 'general',
+    _title: opts.title,
+    _message: opts.message ?? null,
+    _link: opts.link ?? null,
   });
 }
