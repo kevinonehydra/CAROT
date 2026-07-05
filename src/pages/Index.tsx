@@ -167,11 +167,12 @@ const Dashboard = () => {
             className="text-center space-y-3"
           >
             <h1 className="text-3xl md:text-4xl font-mono font-bold text-foreground leading-tight tracking-tight">
-              Build Data Centers With The <span className="text-gradient-primary">Right Partners</span>
+              Everything It Takes To Deliver A <span className="text-gradient-primary">Data Center</span>
             </h1>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-lg mx-auto">
-              Check if a site is ready, compare costs, and find and hire trusted builders,
-              suppliers and operators — measured against Uptime Tier and TIA-942 standards.
+              Plan and pressure-test your site, benchmark costs, and hire vetted builders and
+              specialists. Source equipment, ship it worldwide, and upskill your team — all
+              measured against Uptime Tier and TIA-942 standards.
             </p>
 
             <div className="flex items-center justify-center gap-3 pt-4">

@@ -91,11 +91,11 @@ const Auth = () => {
   return (
     <>
     <Helmet>
-      <title>Sign In — CAROT | Build Data Centers With Trusted Partners</title>
-      <meta name="description" content="Sign in to CAROT — the platform that helps data center owners check site readiness, compare costs, and hire trusted builders, suppliers and operators in one place." />
+      <title>Sign In — CAROT | The Data Center Delivery Platform</title>
+      <meta name="description" content="Sign in to CAROT — plan and pressure-test sites, benchmark costs, hire vetted builders and specialists, source and ship equipment, and train your team. Every step of a data center project in one platform." />
       <link rel="canonical" href="https://ahware.io/auth" />
-      <meta property="og:title" content="Sign In — CAROT | Build Data Centers With Trusted Partners" />
-      <meta property="og:description" content="Check site readiness, compare costs, and hire trusted data center builders, suppliers and operators — all in one place." />
+      <meta property="og:title" content="Sign In — CAROT | The Data Center Delivery Platform" />
+      <meta property="og:description" content="Plan sites, benchmark costs, hire vetted builders, source and ship equipment, and train your team — every step of a data center project in one platform." />
       <meta property="og:type" content="website" />
       <meta property="og:url" content="https://ahware.io/auth" />
     </Helmet>
@@ -134,15 +134,15 @@ const Auth = () => {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
             </span>
-            Build & Grow Data Centers
+            The Data Center Delivery Platform
           </div>
           <h1 className="text-4xl xl:text-5xl font-semibold leading-[1.1] tracking-tight text-white">
-            Build data centers faster
+            Everything it takes to build a data center
             <br />
-            <span className="text-slate-500">with the right partners.</span>
+            <span className="text-slate-500">— in one platform.</span>
           </h1>
           <p className="mt-6 text-lg text-slate-400 leading-relaxed">
-            CAROT helps data center owners check if a site is ready, compare costs, and find and hire trusted builders, suppliers and operators — all in one place.
+            Plan and pressure-test your site, benchmark costs against real projects, and hire vetted builders and specialists. Source equipment, ship it across borders, and upskill your team — every step of a data center project, connected and trusted.
           </p>
         </motion.div>
 
