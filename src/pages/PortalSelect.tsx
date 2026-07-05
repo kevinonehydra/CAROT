@@ -38,7 +38,7 @@ const PortalSelect = () => {
           <motion.button
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
-            onClick={() => navigate('/auditor/gate')}
+            onClick={() => navigate('/auditor/dashboard')}
             className="bg-card border border-border rounded-lg p-8 text-left hover:border-primary/40 transition-all group"
           >
             <div className="w-12 h-12 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center mb-4">
@@ -51,7 +51,7 @@ const PortalSelect = () => {
               Assess facility readiness, capture evidence, and generate standards-mapped reports.
             </p>
             <span className="inline-block mt-4 text-[10px] font-mono text-primary/60 uppercase tracking-wider">
-              Access Code Required →
+              Enter Workspace →
             </span>
           </motion.button>
 
