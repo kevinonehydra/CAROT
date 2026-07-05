@@ -91,11 +91,11 @@ const Auth = () => {
   return (
     <>
     <Helmet>
-      <title>Sign In — CAROT Data Center Capability Intelligence</title>
-      <meta name="description" content="Sign in or create an account to access CAROT — the AI-assisted data center capability intelligence platform that assures readiness, ranks opportunities and routes trusted trade." />
+      <title>Sign In — CAROT | Build Data Centers With Trusted Partners</title>
+      <meta name="description" content="Sign in to CAROT — the platform that helps data center owners check site readiness, compare costs, and hire trusted builders, suppliers and operators in one place." />
       <link rel="canonical" href="https://ahware.io/auth" />
-      <meta property="og:title" content="Sign In — CAROT Data Center Capability Intelligence" />
-      <meta property="og:description" content="Access CAROT — the AI-assisted data center capability intelligence platform for readiness, benchmarking and trusted trade." />
+      <meta property="og:title" content="Sign In — CAROT | Build Data Centers With Trusted Partners" />
+      <meta property="og:description" content="Check site readiness, compare costs, and hire trusted data center builders, suppliers and operators — all in one place." />
       <meta property="og:type" content="website" />
       <meta property="og:url" content="https://ahware.io/auth" />
     </Helmet>
@@ -134,15 +134,15 @@ const Auth = () => {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
             </span>
-            Critical Infrastructure Intelligence
+            Build & Grow Data Centers
           </div>
           <h1 className="text-4xl xl:text-5xl font-semibold leading-[1.1] tracking-tight text-white">
-            CAROT — the AI-assisted
+            Build data centers faster
             <br />
-            <span className="text-slate-500">data center capability intelligence platform.</span>
+            <span className="text-slate-500">with the right partners.</span>
           </h1>
           <p className="mt-6 text-lg text-slate-400 leading-relaxed">
-            Assess readiness, benchmark cost, rank opportunities and route trusted trade — connecting owners with the builders, specialist suppliers and operators who deliver.
+            CAROT helps data center owners check if a site is ready, compare costs, and find and hire trusted builders, suppliers and operators — all in one place.
           </p>
         </motion.div>
 
