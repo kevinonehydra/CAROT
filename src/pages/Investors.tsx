@@ -6,6 +6,7 @@ import {
   ArrowRight, Globe2, Layers, ShieldCheck, BrainCircuit, TrendingUp,
   Building2, Users, Target, Sparkles, LineChart, Landmark, CheckCircle2,
 } from 'lucide-react';
+import { Logo } from '@/components/Logo';
 
 const fadeUp = {
   initial: { opacity: 0, y: 20 },
