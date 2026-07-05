@@ -97,8 +97,8 @@ export default function AcademyDirectory({ userId }: { userId?: string }) {
   const { data: listings = [], isLoading } = useQuery({
     queryKey: ['dc_academy_listings'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('dc_academy_listings')
+      const { data, error } = await (supabase as any)
+        .from('dc_academy_listing_directory')
         .select('id,user_id,org_name,org_type,description,website,country,region,logo_url,focus_areas,programs,verified,created_at,updated_at')
         .order('created_at', { ascending: false });
       if (error) throw error;
