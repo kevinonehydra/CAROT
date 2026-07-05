@@ -19,7 +19,7 @@ import Auth from "./pages/Auth";
 import ResetPassword from "./pages/ResetPassword";
 import Onboarding from "./pages/Onboarding";
 import PortalSelect from "./pages/PortalSelect";
-import AuditorGate from "./pages/AuditorGate";
+
 import AuditeeDashboard from "./pages/AuditeeDashboard";
 import NotFound from "./pages/NotFound";
 import About from "./pages/About";
