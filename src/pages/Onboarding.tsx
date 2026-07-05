@@ -143,7 +143,7 @@ const Onboarding = () => {
             <Building2 className="w-7 h-7 text-primary" />
           </div>
           <h1 className="font-mono text-xl font-bold text-foreground">Set Up Your Organization</h1>
-          <p className="text-sm text-muted-foreground mt-1">Create your company workspace to start auditing</p>
+          <p className="text-sm text-muted-foreground mt-1">Create your company workspace to get started</p>
         </div>
 
         <form onSubmit={handleCreate} className="space-y-4">

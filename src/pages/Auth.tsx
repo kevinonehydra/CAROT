@@ -91,11 +91,11 @@ const Auth = () => {
   return (
     <>
     <Helmet>
-      <title>Sign In — CAROT Data Center Audit Platform</title>
-      <meta name="description" content="Sign in or create an account to access CAROT — the AI-assisted data center audit and capability intelligence platform." />
+      <title>Sign In — CAROT Data Center Capability Intelligence</title>
+      <meta name="description" content="Sign in or create an account to access CAROT — the AI-assisted data center capability intelligence platform that assures readiness, ranks opportunities and routes trusted trade." />
       <link rel="canonical" href="https://ahware.io/auth" />
-      <meta property="og:title" content="Sign In — CAROT Data Center Audit Platform" />
-      <meta property="og:description" content="Access CAROT — the AI-assisted data center audit and capability intelligence platform." />
+      <meta property="og:title" content="Sign In — CAROT Data Center Capability Intelligence" />
+      <meta property="og:description" content="Access CAROT — the AI-assisted data center capability intelligence platform for readiness, benchmarking and trusted trade." />
       <meta property="og:type" content="website" />
       <meta property="og:url" content="https://ahware.io/auth" />
     </Helmet>
@@ -139,7 +139,7 @@ const Auth = () => {
           <h1 className="text-4xl xl:text-5xl font-semibold leading-[1.1] tracking-tight text-white">
             CAROT — the AI-assisted
             <br />
-            <span className="text-slate-500">data center audit platform.</span>
+            <span className="text-slate-500">data center capability intelligence platform.</span>
           </h1>
           <p className="mt-6 text-lg text-slate-400 leading-relaxed">
             Assess readiness, benchmark cost, rank opportunities and route trusted trade — connecting owners with the builders, specialist suppliers and operators who deliver.
