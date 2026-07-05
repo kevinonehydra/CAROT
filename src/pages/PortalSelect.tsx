@@ -4,6 +4,7 @@ import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { Shield, Building2, LogOut, Globe2 } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
+import { Logo } from '@/components/Logo';
 
 const PortalSelect = () => {
   const navigate = useNavigate();
