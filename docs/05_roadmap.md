@@ -2,40 +2,44 @@
 
 ## Phase 1 — Foundation
 
-- Authentication
-- Organisation-level profiles
-- Role-based access direction
-- Supabase-backed data model
+- Authentication and organisation-level profiles
+- Role-based access control
+- Supabase-backed data model with row-level security
 - Initial audit workspace interface
-- Security review of database access rules
+- Security review and hardening of database access rules
 
-## Phase 2 — Evidence Workflow
+## Phase 2 — Trust & Evidence
 
-- Evidence upload
-- Evidence categorisation
-- Audit checklist mapping
-- Commenting and review workflow
-- Readiness status tracking
+- Evidence upload, categorisation, and *aggregate, don't store* referencing
+- 10-point Turnkey Qualification gate
+- Trust Engine tier badges (Leader / Established / Verified)
+- Audit checklist mapping and readiness status tracking
 
-## Phase 3 — Reporting
+## Phase 3 — Match & Sourcing
 
-- Audit-readiness report generator
-- Evidence gap summary
-- Exportable PDF reports
-- Management dashboard
+- Match Engine: weighted, requirement-based relevance scoring
+- Partner and opportunity discovery
+- Invitation-gated RFP / RFI exchange
+- Private supplier price lists and builder-specific pricing
 
-## Phase 4 — AI Assistance
+## Phase 4 — Trade & Logistics
+
+- Logistics exchange: container visualization and HS-code auto-pull
+- Incoterms-based bidding
+- Talent marketplace with tier-gated rate and CV visibility
+
+## Phase 5 — AI Assistance
 
 - Document summarisation
 - Evidence-to-control matching
-- Missing evidence detection
+- Missing-evidence detection
 - Risk and readiness scoring
 - Human-reviewed recommendations
 
-## Phase 5 — Commercial Validation
+## Phase 6 — Commercial Validation
 
-- Pilot with one data center or engineering team
-- Measure audit preparation time saved
-- Measure evidence completeness improvement
+- Pilot with a data center or engineering team
+- Measure audit-preparation time saved and evidence-completeness gains
+- Validate sourcing and trade throughput
 - Refine pricing model
 - Prepare enterprise security and privacy documentation
