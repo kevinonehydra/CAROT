@@ -7,7 +7,7 @@ It runs **alongside** your other existing services and does **not** touch,
 modify, depend on, stop, restart, or interfere with anything else on the VPS
 (including the unrelated system already running on the machine).
 
-The backend (database, auth, storage, functions) stays hosted on Lovable Cloud.
+The backend (database, auth, storage, functions) stays hosted on the managed cloud backend.
 Only the **frontend** is served from your VPS. The Node server in this repo
 serves the built static files and exposes a `/health` route.
 
