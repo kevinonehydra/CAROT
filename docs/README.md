@@ -1,12 +1,11 @@
 # CAROT Documentation
 
-This folder contains supporting documentation for the CAROT audit-readiness platform.
+Supporting documentation for **CAROT** — the closed-loop capability-intelligence platform for the mission-critical data center industry.
 
 ## Documents
 
-- `02_product_architecture.md` — technical architecture and design principles
-- `05_roadmap.md` — product development roadmap
-- `06_fellowship_case_study.md` — fellowship-facing case study
-- `07_mit_application_positioning.md` — MBA and fellowship application positioning
+- `02_product_architecture.md` — technical architecture, system layers, and design principles
+- `05_roadmap.md` — phased product and commercial roadmap
+- `08_one_page_portfolio_summary.md` — one-page overview of the problem, solution, and vision
 
-These documents show the product rationale, technical direction, commercial learning, and long-term leadership case behind CAROT.
+Together these outline the product rationale, technical direction, and long-term vision behind CAROT.

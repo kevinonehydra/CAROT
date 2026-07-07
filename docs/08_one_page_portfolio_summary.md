@@ -1,50 +1,45 @@
-# CAROT — One-Page Portfolio Summary
+# CAROT — One-Page Summary
 
 ## Project
 
-CAROT is an AI-assisted audit-readiness platform for data center certification preparation, evidence organisation, and technical compliance workflows.
+CAROT is a closed-loop capability-intelligence platform for the mission-critical data center industry, connecting audit readiness, trusted sourcing, and cross-border trade in one system.
 
 ## Problem
 
-Data center audit preparation is often manual, fragmented, and document-heavy. Engineering and operations teams must coordinate drawings, reports, procedures, photos, test records, asset information, and compliance evidence across multiple stakeholders.
+Building, certifying, and operating data centers is capital-intensive and trust-sensitive, yet the surrounding workflow is fragmented and opaque:
 
-This creates delays, inconsistent evidence quality, weak readiness visibility, and increased preparation cost.
+- Audit preparation is manual — evidence lives across email, spreadsheets, and drives.
+- Trust is unstructured — no consistent way to tell a genuinely qualified builder from one that markets well.
+- Sourcing is opaque, especially across borders — slow, relationship-locked, and hard to verify.
+- The loop is broken — audits find gaps, but there is no direct path from *"what's missing"* to *"the vetted partner who can remediate it and the executed trade."*
+
+The result: delayed certifications, mispriced risk, and capital deployed on unverified trust.
 
 ## Solution
 
-CAROT is designed to provide a structured audit-readiness workspace where teams can organise evidence, manage organisation-level access, track readiness, and prepare compliance-aligned outputs before formal certification or audit review.
+CAROT closes the loop: **Assure Readiness → Rank Opportunities → Route Trusted Trade.** Teams structure audit evidence, qualify and rank partners through verified capability, and route needs straight to vetted builders and specialists — including logistics and cross-border terms.
 
 ## Current Build
 
-Current implemented or documented areas include:
-
-- Authentication workflow
-- Organisation-level access direction
-- Supabase-backed data layer
+- Authentication and organisation-level access control
+- Supabase-backed data layer with row-level security
 - Audit workspace interface
+- Trust Engine direction: 10-point Turnkey Qualification gate and tier badges
+- Match Engine direction: weighted relevance scoring
 - Security review and access-rule hardening
-- Product architecture documentation
-- Roadmap for evidence workflow, reporting, and AI-assisted review
+- Product architecture and roadmap documentation
 
 ## Future AI Direction
 
-The future AI layer is intended to support:
-
-- Evidence classification
-- Document summarisation
-- Evidence-to-control matching
-- Missing evidence detection
-- Readiness scoring
+- Evidence classification and document summarisation
+- Evidence-to-control matching and missing-evidence detection
+- Readiness and risk scoring
 - Human-reviewed recommendations
 
 ## Why This Matters
 
-Data centers are critical infrastructure. As digital infrastructure grows across emerging markets, operators will need better tools to manage compliance, evidence quality, audit preparation, and operational risk.
-
-## Why This Supports My MBA Goal
-
-CAROT has moved me beyond technical engineering into product design, security thinking, workflow modelling, commercial validation, and enterprise software strategy. An MBA would help me develop the business capabilities needed to scale this type of product: enterprise sales, pricing, partnerships, venture financing, product strategy, and organisational leadership.
+Data centers are critical infrastructure. As digital infrastructure expands across emerging markets, operators need better tools to manage compliance, evidence quality, trusted sourcing, and operational risk — with verification built in.
 
 ## Long-Term Vision
 
-My long-term goal is to build AI-powered decision infrastructure for data centers, industrial facilities, property portfolios, and financial workflows across emerging markets.
+To build AI-powered decision infrastructure for data centers, industrial facilities, property portfolios, and financial workflows across emerging markets.
