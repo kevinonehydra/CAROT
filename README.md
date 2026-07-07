@@ -1,56 +1,85 @@
-# CAROT — AI Audit Intelligence for Data Center Certification Readiness
+# CAROT
 
-CAROT is an enterprise-grade audit-readiness platform for data center teams preparing for technical certification and compliance reviews.
+**Capability Intelligence that Assures Readiness, Ranks Opportunities, and Routes Trusted Trade for data centers.**
 
-The platform is designed to help engineering and operations teams structure audit evidence, identify documentation gaps, manage organisation-level access, and generate readiness outputs aligned with data center standards and industry best practice.
+CAROT is a capability-intelligence platform for the mission-critical data center industry. It closes the loop between *audit readiness*, *trusted sourcing*, and *cross-border trade* — moving teams from "are we compliant?" to "who do we build with, and how do we execute?" inside a single system.
 
-## Problem
+---
 
-Data center audit preparation is often manual, fragmented, and document-heavy. Teams must coordinate drawings, photos, test records, asset data, design documents, operational procedures, and stakeholder approvals across multiple departments.
+## The Problem
 
-This creates delays, inconsistent evidence quality, and weak visibility before formal certification or compliance review.
+Building, certifying, and operating data centers is one of the most capital-intensive and trust-sensitive activities in modern infrastructure — yet the workflow around it is fragmented and opaque:
 
-## Solution
+- **Audit preparation is manual and brittle.** Evidence lives across email, spreadsheets, shared drives, and people's heads. Teams scramble to assemble documentation before every technical or compliance review.
+- **Trust is unstructured.** There is no consistent way to tell a genuinely qualified, turnkey-capable builder or specialist from one that simply markets well.
+- **Sourcing is opaque, especially across borders.** Finding, vetting, and transacting with the right partners in emerging and cross-border markets is slow, relationship-locked, and hard to verify.
+- **The loop is broken.** Audits identify gaps, but there is no direct path from *"here's what's missing"* to *"here's the vetted partner who can remediate it and here's the executed trade."*
 
-CAROT provides a structured workspace for:
+The result: delayed certifications, mispriced risk, and capital deployed on trust that was never actually verified.
 
-- Evidence capture and document organisation
-- Audit-readiness workflows
-- Role-based access control
-- Organisation-level data separation
-- Compliance-aligned report generation
-- Future AI-assisted evidence review and gap detection
+---
 
-## Target Standards
+## What CAROT Is
 
-The platform is being designed with reference to:
+CAROT is a **closed-loop intelligence operating system** for the data center category. It connects three capabilities that the market currently treats as separate tools:
 
-- TIA-942 data center infrastructure requirements
-- Uptime Institute tier-readiness workflows
-- ISO 27001-style evidence and security-control thinking
-- Internal engineering audit and technical review processes
+1. **Assure Readiness** — structure audit evidence, run a rigorous qualification gate, and surface documentation gaps against recognized data center standards and best practice.
+2. **Rank Opportunities** — score partners and opportunities with a transparent, weighted relevance model so decisions are driven by fit and verified capability, not marketing.
+3. **Route Trusted Trade** — take a qualified need straight to vetted builders and specialists, and execute the transaction — including logistics and cross-border terms.
 
-This project is not a certification body and does not replace formal auditors. It is a preparation and decision-support tool.
+Everything is organized around a guided journey — **Plan & Design → Source & Build → Verify & Trust → Intelligence** — so users always know where they are and what comes next.
 
-## Current Build Status
+---
 
-Current implemented areas include:
+## What Makes CAROT Different
 
-- Authentication workflow
-- Organisation profile controls
-- Role-based access direction
-- Supabase-backed data layer
-- Initial audit workspace interface
-- Security review and database access-rule hardening
+- **Closed-loop, not point-solution.** Most tools do audit *or* sourcing *or* logistics. CAROT connects readiness → qualification → sourcing → trade in one continuous flow.
+- **A real Trust Engine.** Partners earn structured tier badges (**Leader / Established / Verified**) through a **10-point Turnkey Qualification gate** — not self-reported claims.
+- **Aggregate, don't store.** Sensitive evidence is referenced from where it already lives (e.g. secure document stores) rather than duplicated — reducing risk and respecting confidentiality.
+- **A transparent Match Engine.** Opportunities are ranked with a weighted percentage based on stated requirements, so relevance is explainable.
+- **Privacy by design for a real market.** Sensitive commercial data (rates, full CVs, private RFPs/RFIs) is gated to qualified, invited participants only.
+- **Built for cross-border reality.** Logistics tooling — container planning, HS-code lookups, and Incoterms-based bidding — treats emerging and cross-border markets as first-class, not an afterthought.
 
-## Product Vision
+---
 
-The long-term goal is to create AI-powered decision infrastructure for mission-critical facilities, helping data center operators and engineering teams improve compliance readiness, technical documentation quality, and operational risk visibility.
+## Platform Capabilities
 
-## Founder Context
+**Assure Readiness**
+- Structured audit-evidence workspace with gap detection
+- 10-point Turnkey Qualification gate
+- Readiness outputs aligned to recognized data center standards
 
-This project is being developed by Kevin Chabangu, a South African data center design engineer building AI and automation systems for infrastructure, compliance, and financial decision workflows in emerging markets.
+**Rank Opportunities**
+- Match Engine: weighted, requirement-based relevance scoring
+- Trust Engine: tiered capability badges from verified qualification
 
-## Disclaimer
+**Route Trusted Trade**
+- Invitation-gated RFP / RFI exchange
+- Private supplier price lists and builder-specific pricing
+- Talent marketplace with role- and tier-gated visibility of rates and CVs
+- Logistics exchange: container visualization, HS-code auto-pull, Incoterms bidding
 
-CAROT is an independent audit-readiness and decision-support platform. It is not affiliated with, endorsed by, or authorised by TIA, Uptime Institute, ISO, or any formal certification body.
+---
+
+## Who It's For
+
+- **Owners & Operators** preparing for certification and needing to source and trade with genuinely qualified partners.
+- **Builders & Specialists** who want their verified capability to translate into ranked, high-fit opportunities.
+
+---
+
+## Vision
+
+CAROT's long-term goal is to become the **capability-intelligence operating system** for mission-critical infrastructure — the trusted layer that assures readiness, ranks who to build with, and routes the trade to execution, across borders.
+
+---
+
+## Founder
+
+CAROT is being developed by **Kevin Chabangu**, a data center design engineer building at the intersection of infrastructure expertise, compliance, and commercial trade — with a deliberate focus on emerging and cross-border markets.
+
+---
+
+## Status & Disclaimer
+
+CAROT is under active development. It is an independent capability-intelligence and decision-support platform. It is not a certification body and does not itself issue formal certifications, nor is it affiliated with or endorsed by any standards or certification authority.
